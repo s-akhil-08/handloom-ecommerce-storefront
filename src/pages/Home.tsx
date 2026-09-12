@@ -1,0 +1,118 @@
+import { useRef } from 'react';
+import { motion, useScroll } from 'framer-motion';
+import PageTransition from '../components/PageTransition';
+import CategoryTile from '../components/CategoryTile';
+import ProductCard from '../components/ProductCard';
+import { mockCategories, mockProducts } from '../data/mockData';
+import { MoveRight } from 'lucide-react';
+
+export default function Home() {
+  const newArrivals = mockProducts.slice(0, 4);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  
+  const { scrollXProgress } = useScroll({ 
+    container: scrollRef 
+  });
+
+  return (
+    <PageTransition>
+      <main className="w-full">
+        {/* Categories Horizontal Scroll */}
+        <section className="container-custom py-[48px] overflow-hidden">
+          <div className="flex justify-between items-end mb-[24px]">
+            <h2 className="text-[12px] font-bold uppercase tracking-widest text-carbon">Shop by Category</h2>
+            <div className="hidden md:flex items-center gap-[8px] text-[10px] uppercase tracking-widest text-graphite/60 font-semibold">
+              <span>Scroll to explore</span>
+              <MoveRight className="w-[12px] h-[12px]" />
+            </div>
+          </div>
+          
+          <div 
+            ref={scrollRef}
+            className="flex overflow-x-auto gap-[24px] snap-x snap-mandatory scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0"
+          >
+            {mockCategories.map((category, i) => (
+              <motion.div 
+                key={category.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                className="w-[80vw] md:w-[320px] lg:w-[400px] shrink-0 snap-center md:snap-start"
+              >
+                <CategoryTile 
+                  id={category.id}
+                  name={category.name}
+                  image={category.image}
+                />
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Minimalist Scroll Progress Bar */}
+          <div className="hidden md:block w-full h-[1px] bg-smoke mt-[8px]">
+            <motion.div 
+              className="h-full bg-carbon origin-left"
+              style={{ scaleX: scrollXProgress }}
+            />
+          </div>
+        </section>
+
+        {/* New Arrivals Rail */}
+        <section className="container-custom py-[48px] border-t border-smoke">
+          <motion.h2 
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            className="text-display"
+          >
+            New Arrivals
+          </motion.h2>
+          <div className="grid grid-cols-1 sm:grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[16px] gap-y-[32px]">
+            {newArrivals.map((product, i) => (
+              <motion.div
+                key={product.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+              >
+                <ProductCard product={product} showDescription={true} />
+              </motion.div>
+            ))}
+          </div>
+        </section>
+        
+        {/* Editorial Section */}
+        <section className="container-custom py-[48px] border-t border-smoke">
+           <div className="grid grid-cols-1 md:grid-cols-2 gap-[24px] items-center">
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.98 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.7 }}
+                className="aspect-[4/3] bg-stone rounded-xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.08)]"
+              >
+                <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=1200&h=900" alt="Editorial" className="w-full h-full object-cover" />
+              </motion.div>
+              <motion.div 
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.7, delay: 0.2 }}
+                className="flex flex-col items-center text-center px-[48px]"
+              >
+                <h2 className="text-display !my-[24px]">Minimalist Style</h2>
+                <p className="text-body text-graphite mb-[24px] max-w-md">
+                  Discover our selection of key pieces designed with pure lines and timeless aesthetics. Elegance lies in simplicity.
+                </p>
+                <a href="/products" className="text-nav uppercase font-bold border-b border-carbon pb-1 hover:border-transparent transition-colors">
+                  Shop the edit
+                </a>
+              </motion.div>
+           </div>
+        </section>
+      </main>
+    </PageTransition>
+  );
+}

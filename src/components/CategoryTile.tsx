@@ -1,0 +1,23 @@
+import { Link } from 'react-router-dom';
+
+interface CategoryTileProps {
+  id: string;
+  name: string;
+  image: string;
+}
+
+export default function CategoryTile({ id, name, image }: CategoryTileProps) {
+  return (
+    <Link to={`/products?category=${id}`} className="group relative block w-full aspect-[3/4] overflow-hidden rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300">
+      <img 
+        src={image} 
+        alt={name} 
+        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+      />
+      <div className="absolute inset-0 bg-carbon/10 transition-opacity duration-300 group-hover:bg-carbon/20" />
+      <div className="absolute inset-0 flex items-center justify-center">
+        <h2 className="text-paper text-heading-lg font-sans tracking-heading-lg">{name}</h2>
+      </div>
+    </Link>
+  );
+}
