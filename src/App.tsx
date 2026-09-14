@@ -9,6 +9,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import AnnouncementBar from './components/AnnouncementBar';
 import VideoConsultation from './components/VideoConsultation';
+import AmbientBackground from './components/AmbientBackground';
 
 import Home from './pages/Home';
 import Products from './pages/Products';
@@ -21,11 +22,12 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import OtpVerification from './pages/OtpVerification';
 import AboutUs from './pages/AboutUs';
+
 function AnimatedRoutes() {
   const location = useLocation();
   
   return (
-    <div className="flex-1">
+    <div className="flex-1 relative z-10">
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<Home />} />
@@ -54,6 +56,7 @@ export default function App() {
             <CartProvider>
               <Router>
                 <VideoConsultation />
+                <AmbientBackground />
                 <div className="flex flex-col min-h-screen">
                   <AnnouncementBar />
                   <Header />
