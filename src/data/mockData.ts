@@ -7,6 +7,9 @@ export interface Category {
 export interface ProductVariant {
   color: string;
   id: string;
+  is_main?: boolean;
+  image?: string;
+  images?: string[];
 }
 
 export interface Product {

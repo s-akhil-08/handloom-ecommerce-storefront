@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart } from 'lucide-react';
+import { Heart, Loader2 } from 'lucide-react';
 import { useWishlist } from '../context/WishlistContext';
 import { useToast } from '../context/ToastContext';
 import { fetchApi } from '../api';
@@ -88,10 +88,19 @@ export default function ProductCard({ product, showDescription = true }: Product
         
         <div className="mt-auto flex gap-[8px]">
           <button 
+            type="button"
             onClick={handleContactNow}
-            className="flex-1 py-[8px] text-[10px] font-bold uppercase rounded border border-carbon bg-carbon text-paper hover:bg-carbon/90 transition-colors flex items-center justify-center"
+            disabled={isContacting}
+            className="flex-1 py-[8px] text-[10px] font-bold uppercase rounded border border-carbon bg-carbon text-paper hover:bg-carbon/90 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-75"
           >
-            Contact Now
+            {isContacting ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>Connecting...</span>
+              </>
+            ) : (
+              'Contact Now'
+            )}
           </button>
           
           <button 

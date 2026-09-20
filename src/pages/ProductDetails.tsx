@@ -1,10 +1,10 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Heart, X, ChevronLeft, ChevronRight } from 'lucide-react';
-import type { Product } from '../data/mockData';
+import { Heart, X, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import type { Product, ProductVariant } from '../data/mockData';
 import { useWishlist } from '../context/WishlistContext';
 import { useToast } from '../context/ToastContext';
 import { useGuestLimit } from '../context/GuestLimitContext';
@@ -23,11 +23,13 @@ export default function ProductDetails() {
   const [product, setProduct] = useState<Product | null>(null);
   const [recommendations, setRecommendations] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
       if (!id) return;
       setLoading(true);
+      setSelectedVariant(null);
       try {
         const prodData = await fetchApi(`/api/products/${id}/`);
         setProduct(prodData);
@@ -55,7 +57,49 @@ export default function ProductDetails() {
   const recommendationsRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const allImagesLength = Array.isArray(product?.images) && product.images.length > 0 ? product.images.length : 1;
+  const activeGallery = useMemo(() => {
+    if (selectedVariant) {
+      if (Array.isArray(selectedVariant.images) && selectedVariant.images.length > 0) {
+        return selectedVariant.images;
+      }
+      if (selectedVariant.image) {
+        return [selectedVariant.image];
+      }
+    }
+    const list: string[] = [];
+    if (product?.image) {
+      list.push(product.image);
+    }
+    if (Array.isArray(product?.images)) {
+      product.images.forEach((img: string) => {
+        if (img && !list.includes(img)) {
+          list.push(img);
+        }
+      });
+    }
+    return list.length > 0 ? list : [''];
+  }, [product, selectedVariant]);
+
+  const orderedVariants = useMemo(() => {
+    if (!Array.isArray(product?.variants)) return [];
+    
+    const map = new Map<string, ProductVariant>();
+    product.variants.forEach((v) => {
+      const key = (v.color || '').trim().toLowerCase();
+      if (key && !map.has(key)) {
+        map.set(key, v);
+      } else if (key && v.is_main) {
+        map.set(key, v);
+      }
+    });
+
+    const list = Array.from(map.values());
+    list.sort((a, b) => (b.is_main ? 1 : 0) - (a.is_main ? 1 : 0));
+    return list;
+  }, [product]);
+
+  const isMainActive = selectedVariant === null;
+  const allImagesLength = activeGallery.length;
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -89,11 +133,23 @@ export default function ProductDetails() {
     );
   }
 
-  const handleVariantSelect = (variantId: string) => {
-    navigate(`/product/${variantId}`);
+  const handleVariantSelect = (v: ProductVariant) => {
+    if ((v.images && v.images.length > 0) || v.image) {
+      setSelectedVariant(v);
+      setActiveImageIndex(0);
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+      }
+    } else if (v.id && v.id !== product?.id) {
+      navigate(`/product/${v.id}`);
+    }
   };
 
-  const handleContactNow = async () => {
+  const handleContactNow = async (e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     if (isContacting || !product) return;
     
     setIsContacting(true);
@@ -120,7 +176,7 @@ export default function ProductDetails() {
       const scrollWidth = container.scrollWidth;
       const clientWidth = container.clientWidth;
       const maxScroll = scrollWidth - clientWidth;
-      const imagesLength = Array.isArray(product.images) ? product.images.length : 1;
+      const imagesLength = activeGallery.length;
       const scrollAmount = (maxScroll / (imagesLength > 1 ? imagesLength - 1 : 1)) * index;
       
       container.scrollTo({
@@ -144,7 +200,7 @@ export default function ProductDetails() {
     }
   };
 
-  const allImages = Array.isArray(product?.images) && product.images.length > 0 ? product.images : [product?.image || ''];
+  const allImages = activeGallery;
 
   const openFullScreen = (index: number) => {
     setFullScreenIndex(index);
@@ -181,85 +237,92 @@ export default function ProductDetails() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-[48px] lg:gap-[64px]">
-            {/* Horizontal Swipeable Gallery */}
+            {/* Gallery Section */}
             <div className="w-full flex flex-col items-center">
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={`gallery-${product.id}`}
+                  key={`gallery-${product.id}-${selectedVariant?.color || 'main'}`}
                   initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.96 }}
                   transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="w-full flex flex-col items-center"
+                  className="w-full flex flex-col-reverse md:flex-row gap-[16px] items-center md:items-start justify-center"
                 >
-                  <div 
-                    ref={scrollContainerRef}
-                    onScroll={handleScroll}
-                    className="w-full max-w-[380px] aspect-[3/4] bg-stone rounded-xl overflow-x-auto overflow-y-hidden snap-x snap-mandatory flex scrollbar-hide"
-                  >
-                    <div className="w-full h-full shrink-0 snap-center relative">
-                      {isVideo(product.image) ? (
-                        <video 
-                          src={product.image}
-                          className="w-full h-full object-cover cursor-pointer"
-                          onClick={() => openFullScreen(0)}
-                          autoPlay
-                          muted
-                          loop
-                          playsInline
-                        />
-                      ) : (
-                        <img 
-                          src={product.image} 
-                          alt={`${product.name} - View 1`} 
-                          className="w-full h-full object-cover cursor-pointer"
-                          onClick={() => openFullScreen(0)}
-                        />
-                      )}
-                    </div>
-                    {(Array.isArray(product.images) ? product.images.slice(1) : []).map((mediaUrl, idx) => (
-                      <div key={idx} className="w-full h-full shrink-0 snap-center relative">
-                        {isVideo(mediaUrl) ? (
-                          <video 
-                            src={mediaUrl}
-                            className="w-full h-full object-cover cursor-pointer"
-                            onClick={() => openFullScreen(idx + 1)}
-                            autoPlay
-                            muted
-                            loop
-                            playsInline
-                          />
-                        ) : (
-                          <img 
-                            src={mediaUrl} 
-                            alt={`${product.name} - View ${idx + 2}`} 
-                            className="w-full h-full object-cover cursor-pointer"
-                            onClick={() => openFullScreen(idx + 1)}
-                          />
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                  
-                  {/* Pagination Dots */}
-                  {Array.isArray(product.images) && product.images.length > 1 && (
-                    <div className="flex gap-[12px] mt-[16px]">
-                      {product.images.map((_, index) => (
+                  {/* Vertical (Desktop) / Horizontal (Mobile) Gallery Thumbnails */}
+                  {activeGallery.length > 1 && (
+                    <div className="flex md:flex-col gap-[10px] overflow-x-auto md:overflow-y-auto max-w-full md:max-h-[480px] scrollbar-hide p-[2px]">
+                      {activeGallery.map((mediaUrl, index) => (
                         <button
                           key={index}
                           onClick={() => scrollToImage(index)}
-                          className={`h-[8px] rounded-full transition-all duration-300 ${activeImageIndex === index ? 'w-[24px] bg-carbon' : 'w-[8px] bg-graphite/40 hover:bg-graphite/70'}`}
-                          aria-label={`Go to slide ${index + 1}`}
-                        />
+                          className={`w-[60px] h-[75px] sm:w-[68px] sm:h-[86px] rounded-lg overflow-hidden shrink-0 border-2 transition-all duration-200 ${
+                            activeImageIndex === index 
+                              ? 'border-carbon shadow-md scale-105' 
+                              : 'border-transparent opacity-70 hover:opacity-100 hover:border-smoke'
+                          }`}
+                          aria-label={`Select image ${index + 1}`}
+                        >
+                          {isVideo(mediaUrl) ? (
+                            <video src={mediaUrl} className="w-full h-full object-cover pointer-events-none" />
+                          ) : (
+                            <img src={mediaUrl} alt={`Thumbnail ${index + 1}`} className="w-full h-full object-cover" />
+                          )}
+                        </button>
                       ))}
                     </div>
                   )}
+
+                  {/* Main Image Viewport */}
+                  <div className="w-full flex flex-col items-center flex-1 max-w-[380px]">
+                    <div 
+                      ref={scrollContainerRef}
+                      onScroll={handleScroll}
+                      className="w-full aspect-[3/4] bg-stone rounded-xl overflow-x-auto overflow-y-hidden snap-x snap-mandatory flex scrollbar-hide shadow-sm"
+                    >
+                      {activeGallery.map((mediaUrl, idx) => (
+                        <div key={idx} className="w-full h-full shrink-0 snap-center relative">
+                          {isVideo(mediaUrl) ? (
+                            <video 
+                              src={mediaUrl}
+                              className="w-full h-full object-cover cursor-pointer"
+                              onClick={() => openFullScreen(idx)}
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                            />
+                          ) : (
+                            <img 
+                              src={mediaUrl} 
+                              alt={`${product.name} - View ${idx + 1}`} 
+                              className="w-full h-full object-cover cursor-pointer"
+                              onClick={() => openFullScreen(idx)}
+                            />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    
+                    {/* Pagination Dots for Mobile */}
+                    {activeGallery.length > 1 && (
+                      <div className="flex md:hidden gap-[12px] mt-[16px]">
+                        {activeGallery.map((_, index) => (
+                          <button
+                            key={index}
+                            onClick={() => scrollToImage(index)}
+                            className={`h-[8px] rounded-full transition-all duration-300 ${activeImageIndex === index ? 'w-[24px] bg-carbon' : 'w-[8px] bg-graphite/40 hover:bg-graphite/70'}`}
+                            aria-label={`Go to slide ${index + 1}`}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </motion.div>
               </AnimatePresence>
             </div>
 
             {/* Details */}
-            <div className="w-full lg:w-[45%] flex flex-col pt-[16px] lg:pt-[32px]">
+            <div className="w-full flex flex-col pt-[16px] lg:pt-[32px]">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={`details-${product.id}`}
@@ -279,30 +342,51 @@ export default function ProductDetails() {
                   </div>
 
                   {/* Variants Selector */}
-                  {Array.isArray(product.variants) && product.variants.length > 0 && (
+                  {orderedVariants.length > 0 && (
                     <div className="mb-[32px]">
-                      <h3 className="text-[11px] font-bold uppercase mb-[12px] tracking-widest text-carbon">Colors</h3>
-                      <div className="flex overflow-x-auto gap-[24px] pb-[8px] scrollbar-hide w-full max-w-full relative">
-                        {product.variants.map((v) => {
-                          const isSelected = v.id === product.id;
+                      <div className="flex items-center justify-between mb-[12px]">
+                        <h3 className="text-[11px] font-bold uppercase tracking-widest text-carbon">Colors / Variants</h3>
+                        <button
+                          onClick={() => {
+                            if (!isMainActive) {
+                              setSelectedVariant(null);
+                              setActiveImageIndex(0);
+                            }
+                          }}
+                          disabled={isMainActive}
+                          className={`text-[11px] uppercase tracking-wider transition-colors font-medium ${
+                            isMainActive
+                              ? 'text-graphite/30 cursor-not-allowed no-underline pointer-events-none'
+                              : 'text-graphite hover:text-carbon underline cursor-pointer'
+                          }`}
+                        >
+                          Main Gallery
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-[10px] sm:gap-[12px] pb-[8px] w-full relative">
+                        {orderedVariants.map((v, idx) => {
+                          const isSelected = selectedVariant ? selectedVariant.color === v.color : (v.is_main && isMainActive);
+                          const thumb = v.image || product?.image;
                           return (
                             <button
-                              key={v.id}
-                              onClick={() => handleVariantSelect(v.id)}
-                              className={`text-[12px] uppercase tracking-wider whitespace-nowrap transition-colors pb-1 relative ${
+                              key={v.id || idx}
+                              onClick={() => handleVariantSelect(v)}
+                              className={`flex items-center gap-[8px] px-[12px] py-[6px] rounded-full border transition-all duration-200 shrink-0 ${
                                 isSelected 
-                                  ? 'font-bold text-carbon' 
-                                  : 'font-medium text-graphite hover:text-carbon'
+                                  ? 'border-carbon bg-carbon text-paper shadow-sm font-bold' 
+                                  : 'border-smoke hover:border-carbon bg-white text-graphite hover:text-carbon font-medium'
                               }`}
                             >
-                              {v.color}
-                              {isSelected && (
-                                <motion.div
-                                  layoutId="variantIndicator"
-                                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-carbon"
-                                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                              {thumb && (
+                                <img 
+                                  src={thumb} 
+                                  alt={v.color} 
+                                  className="w-[22px] h-[22px] rounded-full object-cover border border-paper/40"
                                 />
                               )}
+                              <span className="text-[12px] uppercase tracking-wider whitespace-nowrap">
+                                {v.color}
+                              </span>
                             </button>
                           );
                         })}
@@ -313,11 +397,20 @@ export default function ProductDetails() {
                   <div className="flex flex-col gap-[12px] mb-[32px] border-t border-smoke pt-[32px]">
                     <div className="flex gap-[12px]">
                       <button 
+                        type="button"
                         onClick={handleContactNow}
-                        className="flex-1 btn-primary"
+                        disabled={isContacting}
+                        className="flex-1 btn-primary flex items-center justify-center gap-2 disabled:opacity-75"
                         style={{ minWidth: 0, padding: '12px 16px' }}
                       >
-                        Contact Now
+                        {isContacting ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <span>Connecting...</span>
+                          </>
+                        ) : (
+                          'Contact Now'
+                        )}
                       </button>
                       <button 
                         onClick={() => {

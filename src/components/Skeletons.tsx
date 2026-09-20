@@ -34,27 +34,36 @@ export function CategoryTileSkeleton() {
 export function ProductDetailsSkeleton() {
   return (
     <div className="container-custom py-[48px]">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-[32px] lg:gap-[64px]">
-        <div className="lg:col-span-7 flex flex-col-reverse md:flex-row gap-[16px]">
-          <div className="flex md:flex-col gap-[12px] overflow-x-auto">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[48px] lg:gap-[64px]">
+        {/* Gallery Skeleton */}
+        <div className="w-full flex flex-col-reverse md:flex-row gap-[16px] items-center md:items-start justify-center">
+          <div className="flex md:flex-col gap-[10px] overflow-x-auto">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="w-[70px] h-[90px] rounded-md shrink-0" />
+              <Skeleton key={i} className="w-[60px] h-[75px] sm:w-[68px] sm:h-[86px] rounded-lg shrink-0" />
             ))}
           </div>
-          <div className="flex-1 aspect-[3/4] rounded-lg">
-            <Skeleton className="w-full h-full rounded-lg" />
+          <div className="w-full max-w-[380px] aspect-[3/4] rounded-xl shrink-0">
+            <Skeleton className="w-full h-full rounded-xl" />
           </div>
         </div>
-        <div className="lg:col-span-5 flex flex-col space-y-6">
+
+        {/* Details Skeleton */}
+        <div className="w-full flex flex-col space-y-6 pt-[16px]">
           <Skeleton className="h-[14px] w-[30%] rounded" />
-          <Skeleton className="h-[38px] w-[85%] rounded" />
+          <Skeleton className="h-[38px] w-[80%] rounded" />
+          <div className="flex gap-[12px] pt-2">
+            <Skeleton className="h-[34px] w-[90px] rounded-full" />
+            <Skeleton className="h-[34px] w-[90px] rounded-full" />
+            <Skeleton className="h-[34px] w-[90px] rounded-full" />
+          </div>
           <div className="space-y-2 pt-4">
             <Skeleton className="h-[14px] w-[100%] rounded" />
             <Skeleton className="h-[14px] w-[95%] rounded" />
             <Skeleton className="h-[14px] w-[70%] rounded" />
           </div>
-          <div className="pt-6">
-            <Skeleton className="h-[48px] w-full rounded" />
+          <div className="pt-4 flex gap-[12px]">
+            <Skeleton className="h-[48px] flex-1 rounded" />
+            <Skeleton className="h-[48px] w-[48px] rounded" />
           </div>
         </div>
       </div>
