@@ -161,7 +161,7 @@ export default function Home() {
                 transition={{ duration: 0.7 }}
                 className="aspect-[4/3] bg-stone rounded-xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.08)]"
               >
-                <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=1200&h=900" alt="Editorial" className="w-full h-full object-cover" />
+                <img src="https://supabase.com/dashboard/project/uytbsuhxcnswyeiybnyd/storage/files/buckets/product-images?preview=WhatsApp+Image+2026-09-01+at+10.23.13+PM-1200x900.jpeg" alt="Editorial" className="w-full h-full object-cover" />
               </motion.div>
               <motion.div 
                 initial={{ opacity: 0, x: 20 }}
@@ -170,9 +170,9 @@ export default function Home() {
                 transition={{ duration: 0.7, delay: 0.2 }}
                 className="flex flex-col items-center text-center px-[48px]"
               >
-                <h2 className="text-display !my-[24px]">Minimalist Style</h2>
+                <h2 className="text-display !my-[24px]">The Art of Gadwal Weaving</h2>
                 <p className="text-body text-graphite mb-[24px] max-w-md">
-                  Discover our selection of key pieces designed with pure lines and timeless aesthetics. Elegance lies in simplicity.
+                  Discover our exquisite collection of Gadwal sarees, where traditional craftsmanship meets timeless elegance. Woven with rich heritage and intricate detailing, each saree reflects the beauty of simplicity, tradition, and enduring style.
                 </p>
                 <a href="/products" className="text-nav uppercase font-bold border-b border-carbon pb-1 hover:border-transparent transition-colors">
                   Shop the edit
