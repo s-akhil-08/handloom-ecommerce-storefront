@@ -1,8 +1,9 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { allMockProducts } from '../data/mockData';
 import type { Product } from '../data/mockData';
 import { useAuth } from './AuthContext';
+import { useToast } from './ToastContext';
+import { fetchApi } from '../api';
 
 interface WishlistContextType {
   items: Product[];
@@ -15,30 +16,66 @@ interface WishlistContextType {
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined);
 
 export function WishlistProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<Product[]>(() => {
-    const saved = localStorage.getItem('wishlist');
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed.length > 0) return parsed;
-    }
-    return [allMockProducts[2], allMockProducts[3]];
-  });
-
+  const [items, setItems] = useState<Product[]>([]);
   const { user, showAuthPrompt } = useAuth();
+  const { addToast } = useToast();
+
+  // Load from local storage immediately for guests, but wait for user to load if logged in.
+  useEffect(() => {
+    const fetchWishlist = async () => {
+      if (user) {
+        const token = localStorage.getItem('access');
+        if (token) {
+          try {
+            const data = await fetchApi('/api/wishlist/');
+            setItems(data.map((item: any) => item.product || item)); // Adapt based on standard nested serializers
+          } catch (error: any) {
+            addToast(error.message || 'Error fetching wishlist', 'error');
+          }
+        }
+      } else {
+        const saved = localStorage.getItem('wishlist');
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            setItems(parsed);
+          } catch (e) {}
+        }
+      }
+    };
+    fetchWishlist();
+  }, [user, addToast]);
 
   useEffect(() => {
-    localStorage.setItem('wishlist', JSON.stringify(items));
-  }, [items]);
+    if (!user) {
+      localStorage.setItem('wishlist', JSON.stringify(items));
+    }
+  }, [items, user]);
 
-  const addToWishlist = (product: Product) => {
-    setItems((prev) => {
-      if (prev.find((item) => item.id === product.id)) return prev;
-      return [...prev, product];
-    });
+  const addToWishlist = async (product: Product) => {
+    if (user) {
+      try {
+        await fetchApi(`/api/wishlist/${product.id}/`, { method: 'POST' });
+        setItems((prev) => prev.find((item) => item.id === product.id) ? prev : [...prev, product]);
+      } catch (error: any) {
+        addToast(error.message || 'Failed to add to wishlist', 'error');
+      }
+    } else {
+      setItems((prev) => prev.find((item) => item.id === product.id) ? prev : [...prev, product]);
+    }
   };
 
-  const removeFromWishlist = (productId: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== productId));
+  const removeFromWishlist = async (productId: string) => {
+    if (user) {
+      try {
+        await fetchApi(`/api/wishlist/${productId}/`, { method: 'DELETE' });
+        setItems((prev) => prev.filter((item) => item.id !== productId));
+      } catch (error: any) {
+        addToast(error.message || 'Failed to remove from wishlist', 'error');
+      }
+    } else {
+      setItems((prev) => prev.filter((item) => item.id !== productId));
+    }
   };
 
   const isInWishlist = (productId: string) => {

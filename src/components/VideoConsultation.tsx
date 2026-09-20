@@ -1,5 +1,6 @@
-﻿import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { fetchApi } from '../api';
 import { Video, X, ChevronLeft, ChevronRight, CheckCircle2, Phone, Mail, MessageCircle } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 
@@ -8,6 +9,12 @@ export default function VideoConsultation() {
   const [isHovered, setIsHovered] = useState(false);
   const [selectedDate, setSelectedDate] = useState<number | null>(null);
   const { addToast } = useToast();
+
+  useEffect(() => {
+    const handleOpen = () => setIsOpen(true);
+    window.addEventListener('open-consultation', handleOpen);
+    return () => window.removeEventListener('open-consultation', handleOpen);
+  }, []);
 
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
   const [formData, setFormData] = useState({
@@ -112,14 +119,29 @@ export default function VideoConsultation() {
     return true;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
     
     setStatus('submitting');
-    setTimeout(() => {
+    try {
+      await fetchApi('/api/consultations/', {
+        method: 'POST',
+        body: JSON.stringify({
+          full_name: formData.fullName,
+          email: formData.email,
+          mobile: formData.mobile,
+          date: `2026-09-${String(selectedDate).padStart(2, '0')}`,
+          time_slot: formData.time,
+          topic: formData.topic,
+          notes: formData.notes
+        })
+      });
       setStatus('success');
-    }, 1500);
+    } catch (error: any) {
+      addToast(error.message || 'Failed to submit request', 'error');
+      setStatus('idle');
+    }
   };
 
   const resetAndClose = () => {
@@ -417,7 +439,7 @@ export default function VideoConsultation() {
                         <button 
                           type="submit"
                           disabled={status === 'submitting'}
-                          className="relative w-full h-[40px] bg-[var(--color-gold)] hover:bg-[color-mix(in srgb, var(--color-gold) 85%, black)] disabled:opacity-70 text-white rounded-full font-bold text-[14px] transition-colors flex items-center justify-center overflow-hidden"
+                          className="relative w-full h-[40px] bg-[#18181A] hover:bg-[#18181A]/85 disabled:opacity-70 text-white rounded-full font-bold text-[14px] transition-colors flex items-center justify-center overflow-hidden"
                         >
                           <span className={`transition-opacity duration-300 ${status === 'submitting' ? 'opacity-0' : 'opacity-100'}`}>
                             Request video call

@@ -1,18 +1,86 @@
-import { useRef } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { motion, useScroll } from 'framer-motion';
 import PageTransition from '../components/PageTransition';
 import CategoryTile from '../components/CategoryTile';
 import ProductCard from '../components/ProductCard';
-import { mockCategories, mockProducts } from '../data/mockData';
 import { MoveRight } from 'lucide-react';
+import { CategoryTileSkeleton, ProductCardSkeleton } from '../components/Skeletons';
+import { fetchApi } from '../api';
+import { useToast } from '../context/ToastContext';
+import type { Product, Category } from '../data/mockData';
 
 export default function Home() {
-  const newArrivals = mockProducts.slice(0, 4);
+  const [newArrivals, setNewArrivals] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { addToast } = useToast();
+  
   const scrollRef = useRef<HTMLDivElement>(null);
   
   const { scrollXProgress } = useScroll({ 
     container: scrollRef 
   });
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [productsData, categoriesData] = await Promise.all([
+          fetchApi('/api/products/?isNewArrival=true'),
+          fetchApi('/api/categories/')
+        ]);
+        
+        let fetchedNewArrivals = productsData.results || productsData || [];
+        if (!Array.isArray(fetchedNewArrivals)) fetchedNewArrivals = [];
+        
+        fetchedNewArrivals = fetchedNewArrivals
+          .sort((a: Product, b: Product) => {
+            if (a.createdAt && b.createdAt) {
+              return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+            }
+            return 0;
+          })
+          .slice(0, 4);
+
+        setNewArrivals(fetchedNewArrivals);
+        setCategories(categoriesData);
+      } catch (error: any) {
+        addToast(error.message || 'Failed to fetch home data. Please try again.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return (
+      <PageTransition>
+        <main className="w-full">
+          {/* Categories Skeleton Rail */}
+          <section className="container-custom py-[48px] overflow-hidden">
+            <div className="flex justify-between items-end mb-[24px]">
+              <div className="h-[14px] w-[140px] animate-pulse bg-stone/60 rounded" />
+            </div>
+            <div className="flex overflow-x-auto gap-[24px] pb-[16px] scrollbar-hide">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <CategoryTileSkeleton key={i} />
+              ))}
+            </div>
+          </section>
+
+          {/* New Arrivals Skeleton Grid */}
+          <section className="container-custom py-[48px] border-t border-smoke">
+            <div className="h-[32px] w-[200px] animate-pulse bg-stone/60 rounded mb-[32px]" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[16px] gap-y-[32px]">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <ProductCardSkeleton key={i} />
+              ))}
+            </div>
+          </section>
+        </main>
+      </PageTransition>
+    );
+  }
 
   return (
     <PageTransition>
@@ -31,7 +99,7 @@ export default function Home() {
             ref={scrollRef}
             className="flex overflow-x-auto gap-[24px] snap-x snap-mandatory scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0"
           >
-            {mockCategories.map((category, i) => (
+            {categories.map((category, i) => (
               <motion.div 
                 key={category.id}
                 initial={{ opacity: 0, y: 20 }}

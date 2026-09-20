@@ -1,21 +1,19 @@
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { AuthProvider } from './context/AuthContext';
-import { CartProvider } from './context/CartContext';
+import { GuestLimitProvider } from './context/GuestLimitContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { ToastProvider } from './context/ToastContext';
 import { ThemeProvider } from './context/ThemeContext';
+import GuestLimitPopup from './components/GuestLimitPopup';
 import Header from './components/Header';
 import Footer from './components/Footer';
-import AnnouncementBar from './components/AnnouncementBar';
 import VideoConsultation from './components/VideoConsultation';
 import AmbientBackground from './components/AmbientBackground';
 
 import Home from './pages/Home';
 import Products from './pages/Products';
 import ProductDetails from './pages/ProductDetails';
-import Cart from './pages/Cart';
-import Checkout from './pages/Checkout';
 import Wishlist from './pages/Wishlist';
 import Profile from './pages/Profile';
 import Login from './pages/Login';
@@ -33,8 +31,6 @@ function AnimatedRoutes() {
           <Route path="/" element={<Home />} />
           <Route path="/products" element={<Products />} />
           <Route path="/product/:id" element={<ProductDetails />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<Checkout />} />
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/login" element={<Login />} />
@@ -52,20 +48,20 @@ export default function App() {
     <ThemeProvider>
       <ToastProvider>
         <AuthProvider>
-          <WishlistProvider>
-            <CartProvider>
+          <GuestLimitProvider>
+            <WishlistProvider>
               <Router>
+                <GuestLimitPopup />
                 <VideoConsultation />
                 <AmbientBackground />
                 <div className="flex flex-col min-h-screen">
-                  <AnnouncementBar />
                   <Header />
                   <AnimatedRoutes />
                   <Footer />
                 </div>
               </Router>
-            </CartProvider>
-          </WishlistProvider>
+            </WishlistProvider>
+          </GuestLimitProvider>
         </AuthProvider>
       </ToastProvider>
     </ThemeProvider>

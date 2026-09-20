@@ -147,7 +147,7 @@ export const OrbitOtp: React.FC<OrbitOtpProps> = ({
               transition={childTransition}
               className={`
                 relative w-[48px] h-[56px] sm:w-[56px] sm:h-[64px] 
-                border ${borderColor} bg-paper
+                border ${isLoading ? 'border-carbon bg-carbon' : borderColor + ' bg-paper'}
                 transition-colors duration-300 z-10
                 ${ringColor} focus-within:ring-2
                 overflow-hidden shadow-sm

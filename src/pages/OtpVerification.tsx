@@ -6,6 +6,7 @@ import PageTransition from '../components/PageTransition';
 import { OrbitOtp } from '../components/OrbitOtp';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { fetchApi } from '../api';
 
 export default function OtpVerification() {
   const location = useLocation();
@@ -20,33 +21,90 @@ export default function OtpVerification() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const [resendTimer, setResendTimer] = useState(120);
 
-  // Auto-focus first input on mount
+  useEffect(() => {
+    let interval: ReturnType<typeof setInterval>;
+    if (resendTimer > 0 && !isSuccess) {
+      interval = setInterval(() => {
+        setResendTimer(prev => prev - 1);
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [resendTimer, isSuccess]);
+
+  const handleResendOtp = async () => {
+    if (resendTimer > 0) return;
+    setIsLoading(true);
+    setErrorMsg(null);
+    
+    try {
+      await fetchApi('/api/auth/resend-otp/', {
+        method: 'POST',
+        body: JSON.stringify({ email, purpose: 'register' })
+      });
+      setResendTimer(120);
+      addToast('OTP resent successfully', 'success');
+    } catch (error: any) {
+      const msg = error.message || 'Error resending OTP';
+      setErrorMsg(msg);
+      addToast(msg, 'error');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (otpInputRefs.current[0]) {
       otpInputRefs.current[0].focus();
     }
   }, []);
 
+  const verifyOtp = async (code: string) => {
+    setIsLoading(true);
+    setErrorMsg(null);
+
+    try {
+      const data = await fetchApi('/api/auth/verify-otp/', {
+        method: 'POST',
+        body: JSON.stringify({ email, otp: code })
+      });
+      
+      await new Promise(r => setTimeout(r, 1200)); // Preserve animation
+      localStorage.setItem('access', data.tokens.access);
+      localStorage.setItem('refresh', data.tokens.refresh);
+      
+      setIsSuccess(true);
+      addToast("Verification successful", "success");
+      setTimeout(() => {
+        login(data.user.email, data.user.name || data.user.first_name || data.user.email);
+        navigate('/');
+      }, 1500);
+    } catch (error: any) {
+      await new Promise(r => setTimeout(r, 500)); // Preserve animation
+      const msg = error.message || 'Please enter the correct OTP';
+      setErrorMsg(msg);
+      addToast(msg, 'error');
+      setOtp(['', '', '', '']);
+      otpInputRefs.current[0]?.focus();
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleChange = (index: number, value: string) => {
     if (isLoading || isSuccess) return;
-    
-    // Only allow numbers
     if (value && !/^\d+$/.test(value)) return;
-    
-    // Clear error on change
     if (errorMsg) setErrorMsg(null);
 
     const newOtp = [...otp];
     newOtp[index] = value;
     setOtp(newOtp);
 
-    // Auto-advance
     if (value && index < 3) {
       otpInputRefs.current[index + 1]?.focus();
     }
 
-    // Auto-submit when complete
     if (index === 3 && value && newOtp.every(digit => digit !== '')) {
       verifyOtp(newOtp.join(''));
     }
@@ -75,32 +133,9 @@ export default function OtpVerification() {
     }
   };
 
-  const verifyOtp = (code: string) => {
-    setIsLoading(true);
-    setErrorMsg(null);
-
-    // Simulate network verification
-    setTimeout(() => {
-      setIsLoading(false);
-      if (code === '1234') {
-        setIsSuccess(true);
-        addToast("Verification successful", "success");
-        setTimeout(() => {
-          login(email, 'Guest User');
-          navigate('/');
-        }, 1500);
-      } else {
-        setErrorMsg('Please enter the correct OTP.');
-        addToast("Please enter the correct OTP", "error");
-        setOtp(['', '', '', '']); // Clear on fail
-        otpInputRefs.current[0]?.focus(); // Refocus first
-      }
-    }, 1500); // Orbital animation duration
-  };
-
   return (
     <PageTransition>
-      <main className="w-full flex-grow flex items-center justify-center py-[72px] bg-stone/30 min-h-screen">
+      <main className="w-full flex-grow flex items-center justify-center py-[72px] bg-stone/30 min-h-[calc(100vh-72px)]">
         <div className="w-full max-w-[540px] px-[16px]">
           <div className="bg-paper p-[40px] md:p-[64px] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-smoke min-h-[440px] flex flex-col justify-center relative overflow-hidden">
             
@@ -140,11 +175,22 @@ export default function OtpVerification() {
                       {errorMsg}
                     </motion.p>
                   )}
-                  {!errorMsg && (
-                    <p className="text-[12px] text-graphite mt-[16px]">
-                      Hint: Use <strong className="text-carbon">1234</strong> for mock success
-                    </p>
-                  )}
+                  
+                  <div className="mt-[24px] text-[13px] text-graphite">
+                    Didn't receive the code?{' '}
+                    {resendTimer > 0 ? (
+                      <span className="text-carbon font-semibold">Resend in {resendTimer}s</span>
+                    ) : (
+                      <button 
+                        type="button" 
+                        onClick={handleResendOtp}
+                        disabled={isLoading}
+                        className="text-carbon font-semibold hover:underline decoration-1 underline-offset-4"
+                      >
+                        Resend OTP
+                      </button>
+                    )}
+                  </div>
 
                 </motion.div>
               ) : (

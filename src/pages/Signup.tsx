@@ -2,11 +2,14 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import PageTransition from '../components/PageTransition';
+import { fetchApi } from '../api';
+import { useToast } from '../context/ToastContext';
 
 export default function Signup() {
   const navigate = useNavigate();
+  const { addToast } = useToast();
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -43,13 +46,45 @@ export default function Signup() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [globalError, setGlobalError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setGlobalError(null);
     if (validateForm()) {
-      // Pass data to OTP verification page via state
-      navigate('/verify-otp', {
-        state: { email, firstName, lastName }
-      });
+      setIsLoading(true);
+      
+      try {
+        await fetchApi('/api/auth/register/', {
+          method: 'POST',
+          body: JSON.stringify({ 
+            first_name: firstName, 
+            last_name: lastName, 
+            mobile: mobile, 
+            email: email, 
+            password: password,
+            confirm_password: confirmPassword
+          })
+        });
+        
+        await new Promise(r => setTimeout(r, 800)); // Preserve animation
+        setIsLoading(false);
+        navigate('/verify-otp', {
+          state: { email, firstName, lastName }
+        });
+      } catch (err: any) {
+        await new Promise(r => setTimeout(r, 500)); // Preserve animation
+        setIsLoading(false);
+        const msg = err.message || 'Registration failed. Please try again.';
+        setGlobalError(msg);
+        if (msg.toLowerCase().includes('number') || msg.toLowerCase().includes('mobile') || msg.toLowerCase().includes('exist')) {
+          setErrors(prev => ({ ...prev, mobile: 'This number already exists' }));
+        }
+        addToast(msg, 'error');
+      }
     }
   };
 
@@ -77,7 +112,6 @@ export default function Signup() {
                   <label className="block text-[11px] font-bold uppercase tracking-widest text-graphite mb-[8px]">First Name</label>
                   <input 
                     type="text" 
-                    placeholder="Jane" 
                     required
                     value={firstName}
                     onChange={e => setFirstName(e.target.value)}
@@ -88,7 +122,6 @@ export default function Signup() {
                   <label className="block text-[11px] font-bold uppercase tracking-widest text-graphite mb-[8px]">Last Name</label>
                   <input 
                     type="text" 
-                    placeholder="Doe" 
                     required
                     value={lastName}
                     onChange={e => setLastName(e.target.value)}
@@ -99,22 +132,17 @@ export default function Signup() {
 
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-widest text-graphite mb-[8px]">Mobile Number</label>
-                <div className="relative">
-                  <span className="absolute left-[16px] top-1/2 -translate-y-1/2 text-[14px] text-graphite font-medium">+91</span>
-                  <input 
-                    type="tel" 
-                    placeholder="9876543210" 
-                    required
-                    maxLength={10}
-                    value={mobile}
-                    onChange={e => {
-                      const val = e.target.value.replace(/\D/g, '');
-                      setMobile(val);
-                      if (errors.mobile) setErrors(prev => ({ ...prev, mobile: '' }));
-                    }}
-                    className={`input-field !bg-transparent pl-[48px] text-[14px] py-[12px] outline-none transition-shadow ${errors.mobile ? 'border-red-500 focus:ring-red-500' : 'focus:ring-1 focus:ring-carbon'}`}
-                  />
-                </div>
+                <input 
+                  type="tel" 
+                  placeholder="+91" 
+                  required
+                  value={mobile}
+                  onChange={e => {
+                    setMobile(e.target.value);
+                    if (errors.mobile) setErrors(prev => ({ ...prev, mobile: '' }));
+                  }}
+                  className={`input-field !bg-transparent text-[14px] py-[12px] outline-none transition-shadow ${errors.mobile ? 'border-red-500 focus:ring-red-500' : 'focus:ring-1 focus:ring-carbon'}`}
+                />
                 {errors.mobile && (
                   <motion.p initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} className="text-[11px] text-red-500 mt-[6px]">
                     {errors.mobile}
@@ -144,17 +172,22 @@ export default function Signup() {
 
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-widest text-graphite mb-[8px]">Password</label>
-                <input 
-                  type="password" 
-                  placeholder="••••••••" 
-                  required
-                  value={password}
-                  onChange={e => {
-                    setPassword(e.target.value);
-                    if (errors.password) setErrors(prev => ({ ...prev, password: '' }));
-                  }}
-                  className={`input-field !bg-transparent text-[14px] py-[12px] outline-none transition-shadow ${errors.password ? 'border-red-500 focus:ring-red-500' : 'focus:ring-1 focus:ring-carbon'}`}
-                />
+                <div className="relative">
+                  <input 
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="••••••••" 
+                    required
+                    value={password}
+                    onChange={e => {
+                      setPassword(e.target.value);
+                      if (errors.password) setErrors(prev => ({ ...prev, password: '' }));
+                    }}
+                    className={`input-field !bg-transparent text-[14px] py-[12px] outline-none transition-shadow pr-[40px] ${errors.password ? 'border-red-500 focus:ring-red-500' : 'focus:ring-1 focus:ring-carbon'}`}
+                  />
+                  <button type="button" tabIndex={-1} onClick={() => setShowPassword(!showPassword)} className="absolute right-[12px] top-1/2 -translate-y-1/2 text-graphite hover:text-carbon transition-colors">
+                    {showPassword ? <EyeOff className="w-[16px] h-[16px]" /> : <Eye className="w-[16px] h-[16px]" />}
+                  </button>
+                </div>
                 {errors.password && (
                   <motion.p initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} className="text-[11px] text-red-500 mt-[6px]">
                     {errors.password}
@@ -164,17 +197,22 @@ export default function Signup() {
 
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-widest text-graphite mb-[8px]">Confirm Password</label>
-                <input 
-                  type="password" 
-                  placeholder="••••••••" 
-                  required
-                  value={confirmPassword}
-                  onChange={e => {
-                    setConfirmPassword(e.target.value);
-                    if (errors.confirmPassword) setErrors(prev => ({ ...prev, confirmPassword: '' }));
-                  }}
-                  className={`input-field !bg-transparent text-[14px] py-[12px] outline-none transition-shadow ${errors.confirmPassword ? 'border-red-500 focus:ring-red-500' : 'focus:ring-1 focus:ring-carbon'}`}
-                />
+                <div className="relative">
+                  <input 
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    placeholder="••••••••" 
+                    required
+                    value={confirmPassword}
+                    onChange={e => {
+                      setConfirmPassword(e.target.value);
+                      if (errors.confirmPassword) setErrors(prev => ({ ...prev, confirmPassword: '' }));
+                    }}
+                    className={`input-field !bg-transparent text-[14px] py-[12px] outline-none transition-shadow pr-[40px] ${errors.confirmPassword ? 'border-red-500 focus:ring-red-500' : 'focus:ring-1 focus:ring-carbon'}`}
+                  />
+                  <button type="button" tabIndex={-1} onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-[12px] top-1/2 -translate-y-1/2 text-graphite hover:text-carbon transition-colors">
+                    {showConfirmPassword ? <EyeOff className="w-[16px] h-[16px]" /> : <Eye className="w-[16px] h-[16px]" />}
+                  </button>
+                </div>
                 {errors.confirmPassword && (
                   <motion.p initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} className="text-[11px] text-red-500 mt-[6px]">
                     {errors.confirmPassword}
@@ -182,11 +220,17 @@ export default function Signup() {
                 )}
               </div>
 
+              {globalError && (
+                <div className="text-red-500 text-[13px] font-medium text-center">
+                  {globalError}
+                </div>
+              )}
               <button 
                 type="submit"
+                disabled={isLoading}
                 className="btn-primary mt-[16px] py-[14px]"
               >
-                VERIFY DETAILS
+                {isLoading ? 'PLEASE WAIT...' : 'VERIFY DETAILS'}
               </button>
             </form>
             
