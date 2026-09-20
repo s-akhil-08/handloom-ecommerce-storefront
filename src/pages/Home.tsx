@@ -161,7 +161,7 @@ export default function Home() {
                 transition={{ duration: 0.7 }}
                 className="aspect-[4/3] bg-stone rounded-xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.08)]"
               >
-                <img src="https://supabase.com/dashboard/project/uytbsuhxcnswyeiybnyd/storage/files/buckets/product-images?preview=WhatsApp+Image+2026-09-01+at+10.23.13+PM-1200x900.jpeg" alt="Editorial" className="w-full h-full object-cover" />
+                <img src="https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/WhatsApp%20Image%202026-09-01%20at%2010.23.13%20PM-1200x900.jpeg" alt="Editorial" className="w-full h-full object-cover" />
               </motion.div>
               <motion.div 
                 initial={{ opacity: 0, x: 20 }}
