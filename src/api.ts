@@ -3,8 +3,8 @@ export const SECONDARY_API_URL = (import.meta.env.VITE_SECONDARY_API_URL || impo
 
 export const API_BASE_URL = PRIMARY_API_URL;
 
-function isOtpEndpoint(endpoint: string): boolean {
-  const otpKeywords = [
+function isSecondaryEndpoint(endpoint: string): boolean {
+  const secondaryKeywords = [
     '/verify-otp',
     '/resend-otp',
     '/forgot-password',
@@ -13,9 +13,10 @@ function isOtpEndpoint(endpoint: string): boolean {
     '/change-mobile',
     '/change-email',
     '/confirm-change',
-    '/register'
+    '/register',
+    '/consultation'
   ];
-  return otpKeywords.some(keyword => endpoint.includes(keyword));
+  return secondaryKeywords.some(keyword => endpoint.includes(keyword));
 }
 
 export async function fetchApi(endpoint: string, options: RequestInit = {}) {
@@ -29,8 +30,8 @@ export async function fetchApi(endpoint: string, options: RequestInit = {}) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  // All OTP endpoints (send, resend, verify, etc.) use SECONDARY_API_URL; all remaining use PRIMARY_API_URL
-  const baseUrl = isOtpEndpoint(endpoint) ? SECONDARY_API_URL : PRIMARY_API_URL;
+  // OTP and Consultation endpoints use SECONDARY_API_URL; all remaining use PRIMARY_API_URL
+  const baseUrl = isSecondaryEndpoint(endpoint) ? SECONDARY_API_URL : PRIMARY_API_URL;
 
   const response = await fetch(`${baseUrl}${endpoint}`, {
     ...options,
