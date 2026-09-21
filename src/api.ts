@@ -1,4 +1,4 @@
-export const PRIMARY_API_URL = (import.meta.env.PRIMARY_API_URL || import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
+export const PRIMARY_API_URL = (import.meta.env.PRIMARY_API_URL || import.meta.env.VITE_API_BASE_URL || 'https://backend-application-q9i2.onrender.com').replace(/\/$/, '');
 export const SECONDARY_API_URL = (import.meta.env.SECONDARY_API_URL || PRIMARY_API_URL).replace(/\/$/, '');
 
 export const API_BASE_URL = PRIMARY_API_URL;
