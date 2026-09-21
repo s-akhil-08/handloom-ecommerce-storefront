@@ -269,7 +269,7 @@ export default function VideoConsultation() {
                             </div>
                             <div className="flex flex-col">
                               <span className="text-[10px] text-graphite uppercase font-bold tracking-wide">Mobile</span>
-                              <span className="text-[13px] font-medium text-carbon">+91 98765 43210</span>
+                              <span className="text-[13px] font-medium text-carbon">+91 93815 13921</span>
                             </div>
                           </div>
                           <div className="flex items-center gap-[12px]">
@@ -278,7 +278,7 @@ export default function VideoConsultation() {
                             </div>
                             <div className="flex flex-col">
                               <span className="text-[10px] text-graphite uppercase font-bold tracking-wide">Email</span>
-                              <span className="text-[13px] font-medium text-carbon">support@suryatejahandlooms.com</span>
+                              <span className="text-[13px] font-medium text-carbon">suryatejagadwalsareehouse@gmail.com</span>
                             </div>
                           </div>
                           <div className="flex items-center gap-[12px]">
@@ -287,7 +287,7 @@ export default function VideoConsultation() {
                             </div>
                             <div className="flex flex-col">
                               <span className="text-[10px] text-graphite uppercase font-bold tracking-wide">WhatsApp</span>
-                              <span className="text-[13px] font-medium text-carbon">+91 98765 43210</span>
+                              <span className="text-[13px] font-medium text-carbon">+91 93815 13921</span>
                             </div>
                           </div>
                         </div>
