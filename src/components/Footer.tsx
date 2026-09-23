@@ -30,9 +30,9 @@ export default function Footer() {
       <div className="container-custom grid grid-cols-1 md:grid-cols-4 gap-[48px]">
         
         <div>
-          <h3 className="font-sans text-[13px] font-bold mb-[24px] uppercase tracking-wider">SURYA TEJA APP</h3>
+          <h3 className="font-sans text-[13px] font-bold mb-[24px] uppercase tracking-wider">SURYA TEJA HANDLOOM</h3>
           <p className="font-sans text-[13px] text-graphite mb-[16px] leading-relaxed pr-[16px]">
-            Handlooms in your pocket. Shop easily and quickly with our app.
+            Handlooms in your pocket. Shop easily and quickly on our website.
           </p>
         </div>
 
