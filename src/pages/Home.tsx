@@ -194,7 +194,7 @@ export default function Home() {
                   Discover our exquisite collection of Gadwal sarees, where traditional craftsmanship meets timeless elegance. Woven with rich heritage and intricate detailing, each saree reflects the beauty of simplicity, tradition, and enduring style.
                 </p>
                 <a href="/products" className="text-nav uppercase font-bold border-b border-carbon pb-1 hover:border-transparent transition-colors">
-                  Shop the edit
+                  View The Collection
                 </a>
               </motion.div>
            </div>
