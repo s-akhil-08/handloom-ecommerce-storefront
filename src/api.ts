@@ -3,6 +3,14 @@ export const SECONDARY_API_URL = (import.meta.env.VITE_SECONDARY_API_URL || impo
 
 export const API_BASE_URL = PRIMARY_API_URL;
 
+// Silent background pre-warm to wake up serverless backend instance immediately on site load
+if (typeof window !== 'undefined') {
+  setTimeout(() => {
+    fetch(`${PRIMARY_API_URL}/api/categories/`, { method: 'HEAD' }).catch(() => {});
+  }, 0);
+}
+
+
 function isSecondaryEndpoint(endpoint: string): boolean {
   const secondaryKeywords = [
     '/verify-otp',
