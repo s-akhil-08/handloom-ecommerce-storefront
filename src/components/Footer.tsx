@@ -88,9 +88,13 @@ export default function Footer() {
                           +91 93815 13921
                         </a>
                       </div>
-                      <a href="mailto:suryatejagadwalsareehouse@gmail.com" className="flex items-center gap-[8px] hover:text-carbon transition-colors text-graphite">
-                        <Mail className="w-[14px] h-[14px]" />
-                        suryatejagadwalsareehouse@gmail.com
+                      <a href="mailto:suryatejagadwalsareehouse@gmail.com"
+                        className="flex w-full min-w-0 items-start gap-2 text-graphite transition-colors hover:text-carbon">
+                        <Mail className="mt-[2px] h-[14px] w-[14px] shrink-0" />
+                        <span className="min-w-0 break-all">
+                          suryatejagadwalsareehouse@gmail.com
+                        </span>
+                        
                       </a>
                     </div>
                   </motion.div>
