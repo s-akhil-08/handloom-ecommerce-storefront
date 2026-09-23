@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from 'react';
-import { motion, useScroll } from 'framer-motion';
+import { motion } from 'framer-motion';
 import PageTransition from '../components/PageTransition';
 import CategoryTile from '../components/CategoryTile';
 import ProductCard from '../components/ProductCard';
