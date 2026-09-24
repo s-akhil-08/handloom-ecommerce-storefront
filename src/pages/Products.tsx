@@ -1,24 +1,29 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import ProductCard from '../components/ProductCard';
 import { ProductCardSkeleton } from '../components/Skeletons';
 import PageTransition from '../components/PageTransition';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Filter, ArrowUpDown } from 'lucide-react';
 import { fetchApi } from '../api';
 import { useToast } from '../context/ToastContext';
 import type { Product, Category } from '../data/mockData';
 
-const ITEMS_PER_PAGE = 12;
-
 export default function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const categoryId = searchParams.get('category');
+
+  const categoryId = searchParams.get('category') || '';
+  const sortParam = searchParams.get('sort') || '-createdAt';
   const pageParam = searchParams.get('page');
-  const currentPage = pageParam ? parseInt(pageParam, 10) : 1;
+  const pageSizeParam = searchParams.get('page_size');
+
+  const currentPage = pageParam ? Math.max(1, parseInt(pageParam, 10)) : 1;
+  const pageSize = pageSizeParam ? Math.max(4, parseInt(pageSizeParam, 10)) : 12;
 
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [totalCount, setTotalCount] = useState<number>(0);
+  const [totalPages, setTotalPages] = useState<number>(1);
   const [loading, setLoading] = useState(true);
   const { addToast } = useToast();
 
@@ -26,11 +31,32 @@ export default function Products() {
     const fetchData = async () => {
       setLoading(true);
       try {
+        const queryParams = new URLSearchParams();
+        if (categoryId) queryParams.set('category', categoryId);
+        if (sortParam) queryParams.set('sort', sortParam);
+        queryParams.set('page', currentPage.toString());
+        queryParams.set('page_size', pageSize.toString());
+
         const [productsData, categoriesData] = await Promise.all([
-          fetchApi(`/api/products/${categoryId ? `?category=${categoryId}` : ''}`),
+          fetchApi(`/api/products/?${queryParams.toString()}`),
           fetchApi('/api/categories/')
         ]);
-        setProducts(productsData.results || productsData || []);
+
+        if (productsData && typeof productsData === 'object' && 'results' in productsData) {
+          setProducts(productsData.results || []);
+          setTotalCount(productsData.count || 0);
+          setTotalPages(productsData.total_pages || Math.ceil((productsData.count || 0) / pageSize) || 1);
+        } else if (Array.isArray(productsData)) {
+          // Client-side fallback if unpaginated backend
+          setProducts(productsData);
+          setTotalCount(productsData.length);
+          setTotalPages(Math.ceil(productsData.length / pageSize) || 1);
+        } else {
+          setProducts([]);
+          setTotalCount(0);
+          setTotalPages(1);
+        }
+
         setCategories(categoriesData);
       } catch (error: any) {
         addToast(error.message || 'Error fetching products. Please try again.', 'error');
@@ -40,32 +66,63 @@ export default function Products() {
     };
 
     fetchData();
-  }, [categoryId]);
+  }, [categoryId, sortParam, currentPage, pageSize]);
 
   const category = categories.find(c => c.id === categoryId);
-  
-  // Pagination logic
-  const totalPages = Math.ceil(products.length / ITEMS_PER_PAGE);
-  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const currentProducts = products.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
+  const handleParamChange = (key: string, value: string) => {
+    setSearchParams(prev => {
+      const newParams = new URLSearchParams(prev);
+      if (value) {
+        newParams.set(key, value);
+      } else {
+        newParams.delete(key);
+      }
+      // Reset page to 1 whenever filters or sort change
+      if (key !== 'page') {
+        newParams.set('page', '1');
+      }
+      return newParams;
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= totalPages) {
-      setSearchParams(prev => {
-        const newParams = new URLSearchParams(prev);
-        newParams.set('page', newPage.toString());
-        return newParams;
-      });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      handleParamChange('page', newPage.toString());
     }
   };
 
-  useEffect(() => {
-    // Reset to page 1 if category changes
-    if (currentPage !== 1 && currentProducts.length === 0 && !loading) {
-      handlePageChange(1);
+  // Smart scalable page number generator
+  const paginationRange = useMemo(() => {
+    const delta = 1; // Number of pages surrounding current page
+    const range: (number | string)[] = [];
+
+    for (
+      let i = Math.max(2, currentPage - delta);
+      i <= Math.min(totalPages - 1, currentPage + delta);
+      i++
+    ) {
+      range.push(i);
     }
-  }, [categoryId, currentProducts.length, currentPage, loading]);
+
+    if (currentPage - delta > 2) {
+      range.unshift('...');
+    }
+    if (currentPage + delta < totalPages - 1) {
+      range.push('...');
+    }
+
+    range.unshift(1);
+    if (totalPages > 1) {
+      range.push(totalPages);
+    }
+
+    return range;
+  }, [currentPage, totalPages]);
+
+  const startItem = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const endItem = Math.min(totalCount, currentPage * pageSize);
 
   return (
     <PageTransition>
@@ -85,35 +142,81 @@ export default function Products() {
             {category ? `${category.name}'S FASHION` : 'ALL PIECES'}
           </motion.h1>
 
-          {/* Filters/Sort Bar */}
-          <div className="flex justify-between items-center py-[16px] border-y border-smoke mb-[32px]">
-            <span className="text-[12px] font-medium text-graphite">{products.length} Results</span>
-            <div className="flex gap-[24px]">
-              <button className="text-[12px] font-medium text-carbon hover:underline decoration-1 underline-offset-4">Filters</button>
-              <button className="text-[12px] font-medium text-carbon hover:underline decoration-1 underline-offset-4">Sort</button>
+          {/* Scalable Filters & Sorting Control Bar */}
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 py-[16px] border-y border-smoke mb-[32px]">
+            <span className="text-[13px] font-medium text-graphite">
+              {loading ? 'Loading...' : `Showing ${startItem}–${endItem} of ${totalCount} Products`}
+            </span>
+
+            <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+              {/* Category Filter Dropdown */}
+              <div className="flex items-center gap-2 border border-smoke rounded px-3 py-1.5 bg-paper">
+                <Filter className="w-3.5 h-3.5 text-graphite" />
+                <select
+                  value={categoryId}
+                  onChange={(e) => handleParamChange('category', e.target.value)}
+                  className="bg-transparent text-[12px] font-medium text-carbon outline-none cursor-pointer pr-1"
+                >
+                  <option value="">All Categories</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Sort Order Dropdown */}
+              <div className="flex items-center gap-2 border border-smoke rounded px-3 py-1.5 bg-paper">
+                <ArrowUpDown className="w-3.5 h-3.5 text-graphite" />
+                <select
+                  value={sortParam}
+                  onChange={(e) => handleParamChange('sort', e.target.value)}
+                  className="bg-transparent text-[12px] font-medium text-carbon outline-none cursor-pointer pr-1"
+                >
+                  <option value="-createdAt">Newest First</option>
+                  <option value="createdAt">Oldest First</option>
+                  <option value="name_asc">Name: A to Z</option>
+                  <option value="name_desc">Name: Z to A</option>
+                </select>
+              </div>
+
+              {/* Items Per Page Dropdown */}
+              <div className="flex items-center gap-2 border border-smoke rounded px-3 py-1.5 bg-paper">
+                <span className="text-[12px] text-graphite font-medium">Show:</span>
+                <select
+                  value={pageSize}
+                  onChange={(e) => handleParamChange('page_size', e.target.value)}
+                  className="bg-transparent text-[12px] font-medium text-carbon outline-none cursor-pointer pr-1"
+                >
+                  <option value="12">12 per page</option>
+                  <option value="24">24 per page</option>
+                  <option value="48">48 per page</option>
+                </select>
+              </div>
             </div>
           </div>
 
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[16px] gap-y-[32px]">
-              {Array.from({ length: 8 }).map((_, i) => (
+              {Array.from({ length: pageSize > 12 ? 12 : pageSize }).map((_, i) => (
                 <ProductCardSkeleton key={i} />
               ))}
             </div>
-          ) : currentProducts.length === 0 ? (
+          ) : products.length === 0 ? (
             <div className="text-center py-20 text-graphite text-[14px]">
-              {categoryId ? "No products available in this category." : "No products found."}
+              {categoryId ? "No products available in this category." : "No products found matching your filter."}
             </div>
           ) : (
             <>
-              {/* Grid */}
+              {/* Product Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[16px] gap-y-[32px]">
-                {currentProducts.map((product, i) => (
+                {products.map((product, i) => (
                   <motion.div
                     key={product.id}
                     initial={{ opacity: 0, y: 15 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: i * 0.05 }}
+                    transition={{ duration: 0.4, delay: i * 0.03 }}
                     className="flex"
                   >
                     <ProductCard product={product} showDescription={true} />
@@ -121,44 +224,79 @@ export default function Products() {
                 ))}
               </div>
 
-              {/* Pagination */}
+              {/* Scalable Dynamic Pagination Bar */}
               {totalPages > 1 && (
-                <div className="mt-[64px] flex justify-center items-center gap-[16px]">
+                <div className="mt-[64px] flex flex-wrap justify-center items-center gap-[8px]">
+                  {/* First Page */}
+                  <button
+                    onClick={() => handlePageChange(1)}
+                    disabled={currentPage === 1}
+                    className="w-[34px] h-[34px] flex items-center justify-center border border-smoke rounded hover:border-carbon hover:bg-stone disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    title="First Page"
+                    aria-label="First Page"
+                  >
+                    <ChevronsLeft className="w-[16px] h-[16px]" />
+                  </button>
+
+                  {/* Previous Page */}
                   <button 
                     onClick={() => handlePageChange(currentPage - 1)}
                     disabled={currentPage === 1}
-                    className="w-[32px] h-[32px] flex items-center justify-center border border-smoke rounded hover:border-carbon hover:bg-stone disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="w-[34px] h-[34px] flex items-center justify-center border border-smoke rounded hover:border-carbon hover:bg-stone disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    title="Previous Page"
                     aria-label="Previous Page"
                   >
                     <ChevronLeft className="w-[16px] h-[16px]" />
                   </button>
-                  
-                  <div className="flex gap-[8px]">
-                    {Array.from({ length: totalPages }).map((_, idx) => {
-                      const page = idx + 1;
+
+                  {/* Smart Page Numbers */}
+                  <div className="flex items-center gap-[6px]">
+                    {paginationRange.map((page, idx) => {
+                      if (page === '...') {
+                        return (
+                          <span key={`ellipsis-${idx}`} className="px-1 text-graphite text-[13px] font-medium">
+                            ...
+                          </span>
+                        );
+                      }
+                      const pageNum = page as number;
+                      const isActive = currentPage === pageNum;
                       return (
                         <button
-                          key={page}
-                          onClick={() => handlePageChange(page)}
-                          className={`w-[32px] h-[32px] flex items-center justify-center rounded text-[12px] font-medium transition-colors ${
-                            currentPage === page
-                              ? 'bg-carbon text-paper border border-carbon'
-                              : 'border border-transparent text-carbon hover:border-smoke hover:bg-stone'
+                          key={pageNum}
+                          onClick={() => handlePageChange(pageNum)}
+                          className={`w-[34px] h-[34px] flex items-center justify-center rounded text-[12px] font-medium transition-colors ${
+                            isActive
+                              ? 'bg-carbon text-paper border border-carbon font-semibold'
+                              : 'border border-smoke text-carbon hover:border-carbon hover:bg-stone'
                           }`}
                         >
-                          {page}
+                          {pageNum}
                         </button>
                       );
                     })}
                   </div>
 
+                  {/* Next Page */}
                   <button 
                     onClick={() => handlePageChange(currentPage + 1)}
                     disabled={currentPage === totalPages}
-                    className="w-[32px] h-[32px] flex items-center justify-center border border-smoke rounded hover:border-carbon hover:bg-stone disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="w-[34px] h-[34px] flex items-center justify-center border border-smoke rounded hover:border-carbon hover:bg-stone disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    title="Next Page"
                     aria-label="Next Page"
                   >
                     <ChevronRight className="w-[16px] h-[16px]" />
+                  </button>
+
+                  {/* Last Page */}
+                  <button
+                    onClick={() => handlePageChange(totalPages)}
+                    disabled={currentPage === totalPages}
+                    className="w-[34px] h-[34px] flex items-center justify-center border border-smoke rounded hover:border-carbon hover:bg-stone disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    title="Last Page"
+                    aria-label="Last Page"
+                  >
+                    <ChevronsRight className="w-[16px] h-[16px]" />
                   </button>
                 </div>
               )}
