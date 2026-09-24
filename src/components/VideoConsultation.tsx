@@ -185,6 +185,7 @@ export default function VideoConsultation() {
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
           onClick={() => setIsOpen(true)}
+          aria-label="Open Video Consultation"
           className="w-[56px] h-[56px] bg-carbon text-paper rounded-full flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.15)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.2)] transition-shadow pointer-events-auto shrink-0"
         >
           <Video className="w-[24px] h-[24px] stroke-[1.5px]" />
@@ -213,6 +214,7 @@ export default function VideoConsultation() {
               >
                 <button 
                   onClick={resetAndClose}
+                  aria-label="Close consultation modal"
                   className="absolute top-[24px] right-[24px] text-graphite hover:text-carbon transition-colors"
                 >
                   <X className="w-[20px] h-[20px] stroke-[1.5px]" />

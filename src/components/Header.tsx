@@ -672,9 +672,9 @@ export default function Header() {
                   </motion.div>
                 )}
               </AnimatePresence>
-              <div className="p-1 hover:opacity-70 transition-opacity cursor-pointer" aria-label="Search">
+              <button type="button" className="p-1 hover:opacity-70 transition-opacity cursor-pointer" aria-label="Search">
                 <Search className="w-[18px] h-[18px] text-carbon stroke-[1.5px]" />
-              </div>
+              </button>
             </div>
 
             {/* Account / Login */}
@@ -686,9 +686,9 @@ export default function Header() {
                 onMouseEnter={() => setIsProfileOpen(true)}
                 onMouseLeave={() => setIsProfileOpen(false)}
               >
-                <div className="p-1 hover:opacity-70 transition-opacity cursor-pointer" aria-label="Account">
+                <button type="button" className="p-1 hover:opacity-70 transition-opacity cursor-pointer text-left" aria-label="Account">
                   <User className="w-[18px] h-[18px] text-carbon stroke-[1.5px]" />
-                </div>
+                </button>
                 
                 <AnimatePresence>
                   {isProfileOpen && (

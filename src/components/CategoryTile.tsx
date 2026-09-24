@@ -24,6 +24,7 @@ export default function CategoryTile({ id, name, image }: CategoryTileProps) {
         <img 
           src={image} 
           alt={name} 
+          decoding="async"
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
       )}
