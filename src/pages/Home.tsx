@@ -122,6 +122,7 @@ export default function Home() {
                   id={category.id}
                   name={category.name}
                   image={category.image}
+                  priority={i < 2}
                 />
               </motion.div>
             ))}
@@ -164,7 +165,7 @@ export default function Home() {
                 transition={{ duration: 0.5, delay: i * 0.08 }}
                 className="w-[260px] sm:w-[280px] md:w-[300px] shrink-0"
               >
-                <ProductCard product={product} showDescription={true} />
+                <ProductCard product={product} showDescription={true} priority={i === 0} />
               </motion.div>
             ))}
           </div>

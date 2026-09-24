@@ -9,9 +9,10 @@ import type { Product } from '../data/mockData';
 interface ProductCardProps {
   product: Product;
   showDescription?: boolean;
+  priority?: boolean;
 }
 
-export default function ProductCard({ product, showDescription = true }: ProductCardProps) {
+export default function ProductCard({ product, showDescription = true, priority = false }: ProductCardProps) {
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToast } = useToast();
   
@@ -71,8 +72,8 @@ export default function ProductCard({ product, showDescription = true }: Product
             <img 
               src={product.image} 
               alt={product.name} 
-              loading="lazy"
               decoding="async"
+              {...(priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
               className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
           )}

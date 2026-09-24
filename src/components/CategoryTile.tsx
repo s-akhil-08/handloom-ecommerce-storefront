@@ -4,9 +4,10 @@ interface CategoryTileProps {
   id: string;
   name: string;
   image: string;
+  priority?: boolean;
 }
 
-export default function CategoryTile({ id, name, image }: CategoryTileProps) {
+export default function CategoryTile({ id, name, image, priority = false }: CategoryTileProps) {
   const isVideo = (url: string) => /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
 
   return (
@@ -25,6 +26,7 @@ export default function CategoryTile({ id, name, image }: CategoryTileProps) {
           src={image} 
           alt={name} 
           decoding="async"
+          {...(priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
       )}
