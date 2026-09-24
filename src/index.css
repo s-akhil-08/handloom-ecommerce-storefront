@@ -40,6 +40,28 @@
   --container-max: 1280px;
 }
 
+@keyframes floatOrb1 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(80px, -80px, 0) scale(1.05); }
+  66% { transform: translate3d(-40px, 40px, 0) scale(0.95); }
+}
+
+@keyframes floatOrb2 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(-60px, 100px, 0) scale(1.1); }
+  66% { transform: translate3d(40px, -30px, 0) scale(0.9); }
+}
+
+.animate-orb-1 {
+  animation: floatOrb1 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-orb-2 {
+  animation: floatOrb2 22s ease-in-out infinite;
+  will-change: transform;
+}
+
 @layer base {
   a, button, input, select, textarea, [role="button"] {
     transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, box-shadow, backdrop-filter;

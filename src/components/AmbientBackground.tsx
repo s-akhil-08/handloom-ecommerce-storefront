@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
 
 export default function AmbientBackground() {
   const orbRef = useRef<HTMLDivElement>(null);
@@ -93,25 +92,8 @@ export default function AmbientBackground() {
     <div className="fixed inset-0 pointer-events-none z-[-1] overflow-hidden bg-transparent">
       
       {/* Background Layer 1: Ambient Environment Orbs */}
-      <motion.div
-        animate={{
-          x: [0, 80, -40, 0],
-          y: [0, -80, 40, 0],
-          scale: [1, 1.05, 0.95, 1],
-        }}
-        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-[5%] left-[10%] w-[50vw] h-[50vw] rounded-full bg-[var(--color-ash-gray)]/20 dark:bg-[var(--color-smoke)]/20 blur-[120px]"
-      />
-      
-      <motion.div
-        animate={{
-          x: [0, -60, 40, 0],
-          y: [0, 100, -30, 0],
-          scale: [1, 1.1, 0.9, 1],
-        }}
-        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute bottom-[5%] right-[5%] w-[60vw] h-[60vw] rounded-full bg-[var(--color-smoke)]/20 dark:bg-[var(--color-graphite)]/15 blur-[120px]"
-      />
+      <div className="absolute top-[5%] left-[10%] w-[50vw] h-[50vw] rounded-full bg-[var(--color-ash-gray)]/20 dark:bg-[var(--color-smoke)]/20 blur-[120px] animate-orb-1 pointer-events-none" />
+      <div className="absolute bottom-[5%] right-[5%] w-[60vw] h-[60vw] rounded-full bg-[var(--color-smoke)]/20 dark:bg-[var(--color-graphite)]/15 blur-[120px] animate-orb-2 pointer-events-none" />
 
       {/* 
         Background Layer 2: The Black Blurry Cursor Orb
