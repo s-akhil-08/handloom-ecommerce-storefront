@@ -632,8 +632,9 @@ export default function ProductDetails() {
 
         // Fetch recommendations based on category
         if (prodData.category) {
-          const allProducts = await fetchApi(`/api/products/?category=${prodData.category}`);
-          setRecommendations(allProducts.filter((p: Product) => p.id !== prodData.id).slice(0, 4));
+          const allProductsData = await fetchApi(`/api/products/?category=${prodData.category}`);
+          const productList = Array.isArray(allProductsData) ? allProductsData : (allProductsData?.results || []);
+          setRecommendations(productList.filter((p: Product) => p.id !== prodData.id).slice(0, 4));
         }
       } catch (error: any) {
         addToast(error.message || 'Error fetching product data. Please try again.', 'error');

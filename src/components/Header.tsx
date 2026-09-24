@@ -458,7 +458,10 @@ export default function Header() {
     if (isSearchOpen && allProducts.length === 0) {
       setIsFetchingProducts(true);
       fetchApi('/api/products/')
-        .then(data => setAllProducts(data))
+        .then(data => {
+          const productList = Array.isArray(data) ? data : (data?.results || []);
+          setAllProducts(productList);
+        })
         .catch((err: any) => addToast(err.message || "Failed to fetch products for search", "error"))
         .finally(() => setIsFetchingProducts(false));
     }
