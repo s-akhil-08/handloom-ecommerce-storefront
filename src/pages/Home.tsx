@@ -66,7 +66,7 @@ export default function Home() {
       <PageTransition>
         <main className="w-full">
           {/* Categories Skeleton Rail */}
-          <section className="container-custom py-[48px] overflow-hidden">
+          <section className="container-custom py-[48px] min-h-[460px] overflow-hidden">
             <div className="flex justify-between items-end mb-[24px]">
               <div className="h-[14px] w-[140px] animate-pulse bg-stone/60 rounded" />
             </div>
@@ -78,7 +78,7 @@ export default function Home() {
           </section>
 
           {/* New Arrivals Skeleton Grid */}
-          <section className="container-custom py-[48px] border-t border-smoke">
+          <section className="container-custom py-[48px] min-h-[420px] border-t border-smoke">
             <div className="h-[32px] w-[200px] animate-pulse bg-stone/60 rounded mb-[32px]" />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[16px] gap-y-[32px]">
               {Array.from({ length: 4 }).map((_, i) => (
@@ -95,7 +95,7 @@ export default function Home() {
     <PageTransition>
       <main className="w-full">
         {/* Categories Horizontal Scroll */}
-        <section className="container-custom py-[48px] overflow-hidden">
+        <section className="container-custom py-[48px] min-h-[460px] overflow-hidden">
           <div className="flex justify-between items-end mb-[24px]">
             <h2 className="text-[12px] font-bold uppercase tracking-widest text-carbon">Shop by Category</h2>
             <div className="hidden md:flex items-center gap-[8px] text-[10px] uppercase tracking-widest text-graphite/60 font-semibold">
@@ -138,7 +138,7 @@ export default function Home() {
         </section>
 
         {/* New Arrivals Rail */}
-        <section className="container-custom py-[48px] border-t border-smoke overflow-hidden">
+        <section className="container-custom py-[48px] min-h-[420px] border-t border-smoke overflow-hidden">
           <div className="flex justify-between items-end mb-[24px]">
             <motion.h2 
               initial={{ opacity: 0 }}

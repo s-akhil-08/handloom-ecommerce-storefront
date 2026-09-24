@@ -66,7 +66,9 @@ export default function AmbientBackground() {
       animationFrameId = requestAnimationFrame(animate);
     };
 
-    animate();
+    const startTimer = setTimeout(() => {
+      animate();
+    }, 1000);
 
     const handleResize = () => {
       if (!hasFinePointer) {
@@ -78,6 +80,7 @@ export default function AmbientBackground() {
     window.addEventListener('resize', handleResize);
 
     return () => {
+      clearTimeout(startTimer);
       if (hasFinePointer && handlePointerMove) {
         window.removeEventListener('pointermove', handlePointerMove);
       }

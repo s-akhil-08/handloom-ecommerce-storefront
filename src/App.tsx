@@ -6,13 +6,14 @@ import { GuestLimitProvider } from './context/GuestLimitContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { ToastProvider } from './context/ToastContext';
 import { ThemeProvider } from './context/ThemeContext';
-import GuestLimitPopup from './components/GuestLimitPopup';
 import Header from './components/Header';
 import Footer from './components/Footer';
-import VideoConsultation from './components/VideoConsultation';
 import AmbientBackground from './components/AmbientBackground';
 
 import Home from './pages/Home';
+
+const GuestLimitPopup = lazy(() => import('./components/GuestLimitPopup'));
+const VideoConsultation = lazy(() => import('./components/VideoConsultation'));
 
 const Products = lazy(() => import('./pages/Products'));
 const ProductDetails = lazy(() => import('./pages/ProductDetails'));
@@ -55,8 +56,10 @@ export default function App() {
           <GuestLimitProvider>
             <WishlistProvider>
               <Router>
-                <GuestLimitPopup />
-                <VideoConsultation />
+                <Suspense fallback={null}>
+                  <GuestLimitPopup />
+                  <VideoConsultation />
+                </Suspense>
                 <AmbientBackground />
                 <div className="flex flex-col min-h-screen">
                   <Header />
