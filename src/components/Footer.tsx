@@ -1,29 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Phone, Mail, ChevronDown } from 'lucide-react';
-import { fetchApi } from '../api';
-import { useToast } from '../context/ToastContext';
+
+const DEFAULT_CATEGORIES = [
+  { id: "1", name: "Cotton Slik" },
+  { id: "4", name: "Mirror Work Saree" },
+  { id: "3", name: "Semi-Gadwal" },
+  { id: "2", name: "Silk" }
+];
 
 export default function Footer() {
   const [isContactOpen, setIsContactOpen] = useState(false);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [loadingCats, setLoadingCats] = useState(true);
-  const { addToast } = useToast();
-
-  useEffect(() => {
-    const loadCategories = async () => {
-      try {
-        const data = await fetchApi('/api/categories/');
-        setCategories(data);
-      } catch (e: any) {
-        addToast(e.message || "Failed to load categories in footer", "error");
-      } finally {
-        setLoadingCats(false);
-      }
-    };
-    loadCategories();
-  }, []);
+  const categories = DEFAULT_CATEGORIES;
+  const loadingCats = false;
 
   return (
     <footer className="bg-stone text-carbon pt-[72px] pb-[48px] w-full mt-[72px] border-t border-smoke">

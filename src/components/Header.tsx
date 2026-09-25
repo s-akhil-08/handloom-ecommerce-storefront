@@ -436,23 +436,14 @@ export default function Header() {
   const [allProducts, setAllProducts] = useState<any[]>([]);
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [isFetchingProducts, setIsFetchingProducts] = useState(false);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [loadingCats, setLoadingCats] = useState(true);
+  const categories = [
+    { id: "1", name: "Cotton Slik" },
+    { id: "4", name: "Mirror Work Saree" },
+    { id: "3", name: "Semi-Gadwal" },
+    { id: "2", name: "Silk" }
+  ];
+  const loadingCats = false;
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const fetchCats = async () => {
-      try {
-        const data = await fetchApi('/api/categories/');
-        setCategories(data);
-      } catch (e: any) {
-        addToast(e.message || "Failed to load categories", "error");
-      } finally {
-        setLoadingCats(false);
-      }
-    };
-    fetchCats();
-  }, [addToast]);
 
   useEffect(() => {
     if (isSearchOpen && allProducts.length === 0) {

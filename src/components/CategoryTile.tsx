@@ -26,7 +26,8 @@ export default function CategoryTile({ id, name, image, priority = false }: Cate
           src={image} 
           alt={name} 
           decoding="async"
-          {...(priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
+          fetchPriority={priority ? "high" : "auto"}
+          loading={priority ? "eager" : "lazy"}
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
       )}
