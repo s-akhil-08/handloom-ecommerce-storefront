@@ -97,7 +97,7 @@ export default function Home() {
         <section className="container-custom py-[48px] min-h-[460px] overflow-hidden">
           <div className="flex justify-between items-end mb-[24px]">
             <h2 className="text-[12px] font-bold uppercase tracking-widest text-carbon">Shop by Category</h2>
-            <div className="hidden md:flex items-center gap-[8px] text-[10px] uppercase tracking-widest text-graphite/60 font-semibold">
+            <div className="hidden md:flex items-center gap-[8px] text-[10px] uppercase tracking-widest text-graphite font-bold">
               <span>Scroll to explore</span>
               <MoveRight className="w-[12px] h-[12px]" />
             </div>
@@ -157,7 +157,7 @@ export default function Home() {
               New Arrivals
             </h2>
             {newArrivals.length > 4 && (
-              <div className="hidden md:flex items-center gap-[8px] text-[10px] uppercase tracking-widest text-graphite/60 font-semibold mb-[8px]">
+              <div className="hidden md:flex items-center gap-[8px] text-[10px] uppercase tracking-widest text-graphite font-bold mb-[8px]">
                 <span>Scroll to explore</span>
                 <MoveRight className="w-[12px] h-[12px]" />
               </div>

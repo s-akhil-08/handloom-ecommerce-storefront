@@ -89,7 +89,7 @@ export default function AmbientBackground() {
   }, []);
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-[-1] overflow-hidden bg-transparent">
+    <div className="fixed inset-0 pointer-events-none z-[-1] overflow-hidden bg-transparent" aria-hidden="true">
       
       {/* Background Layer 1: Ambient Environment Orbs */}
       <div className="absolute top-[5%] left-[10%] w-[50vw] h-[50vw] rounded-full bg-[var(--color-ash-gray)]/20 dark:bg-[var(--color-smoke)]/20 blur-[120px] animate-orb-1 pointer-events-none" />
