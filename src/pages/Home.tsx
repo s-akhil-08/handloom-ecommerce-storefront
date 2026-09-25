@@ -11,24 +11,24 @@ import type { Product, Category } from '../data/mockData';
 
 const INITIAL_CATEGORIES: Category[] = [
   {
-    id: '1',
-    name: 'Cotton Slik',
-    image: 'https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/1/71eWiUOrpZL._SY741_.jpg'
+    id: "1",
+    name: "Cotton Slik",
+    image: "https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/1/71eWiUOrpZL._SY741_.jpg"
   },
   {
-    id: '2',
-    name: 'Semi Silk',
-    image: 'https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/2/51tArsrBPYL.jpg'
+    id: "4",
+    name: "Mirror Work Saree",
+    image: "https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/4/81mVOiReVKL._SY741_.jpg"
   },
   {
-    id: '3',
-    name: 'Length Saree',
-    image: 'https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/3/81mVOiReVKL._SY741_.jpg'
+    id: "3",
+    name: "Semi-Gadwal",
+    image: "https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/Semi-Gadwal/71ueW8d3SEL._SX569_.jpg"
   },
   {
-    id: '4',
-    name: 'Semi-Gadwal',
-    image: 'https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/Semi-Gadwal/71ueW8d3SEL._SX569_.jpg'
+    id: "2",
+    name: "Silk",
+    image: "https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/2/51tArsrBPYL.jpg"
   }
 ];
 
@@ -108,23 +108,37 @@ export default function Home() {
             onScroll={handleScroll}
             className="flex overflow-x-auto gap-[24px] scroll-smooth scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0"
           >
-            {categories.map((category, i) => (
-              <motion.div 
-                key={category.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="w-[80vw] md:w-[320px] lg:w-[400px] shrink-0"
-              >
-                <CategoryTile 
-                  id={category.id}
-                  name={category.name}
-                  image={category.image}
-                  priority={i < 2}
-                />
-              </motion.div>
-            ))}
+            {categories.map((category, i) => {
+              if (i === 0) {
+                return (
+                  <div key={category.id} className="w-[80vw] md:w-[320px] lg:w-[400px] shrink-0">
+                    <CategoryTile 
+                      id={category.id}
+                      name={category.name}
+                      image={category.image}
+                      priority={true}
+                    />
+                  </div>
+                );
+              }
+              return (
+                <motion.div 
+                  key={category.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-50px" }}
+                  transition={{ duration: 0.5, delay: i * 0.1 }}
+                  className="w-[80vw] md:w-[320px] lg:w-[400px] shrink-0"
+                >
+                  <CategoryTile 
+                    id={category.id}
+                    name={category.name}
+                    image={category.image}
+                    priority={i < 2}
+                  />
+                </motion.div>
+              );
+            })}
           </div>
 
           {/* Minimalist Scroll Progress Bar */}
