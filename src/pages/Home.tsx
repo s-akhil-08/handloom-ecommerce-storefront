@@ -153,14 +153,9 @@ export default function Home() {
         {/* New Arrivals Rail */}
         <section className="container-custom py-[48px] min-h-[420px] border-t border-smoke overflow-hidden">
           <div className="flex justify-between items-end mb-[24px]">
-            <motion.h2 
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              className="text-display"
-            >
+            <h2 className="text-display">
               New Arrivals
-            </motion.h2>
+            </h2>
             {newArrivals.length > 4 && (
               <div className="hidden md:flex items-center gap-[8px] text-[10px] uppercase tracking-widest text-graphite/60 font-semibold mb-[8px]">
                 <span>Scroll to explore</span>
