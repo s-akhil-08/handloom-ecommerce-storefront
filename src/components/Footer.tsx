@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Phone, Mail, ChevronDown } from 'lucide-react';
 
 const DEFAULT_CATEGORIES = [
@@ -57,39 +56,28 @@ export default function Footer() {
                 <ChevronDown className={`w-[14px] h-[14px] transition-transform duration-300 ${isContactOpen ? 'rotate-180' : ''}`} />
               </button>
               
-              <AnimatePresence>
-                {isContactOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: "easeInOut" }}
-                    className="overflow-hidden"
-                  >
-                    <div className="pt-[16px] pb-[4px] flex flex-col gap-[16px]">
-                      <div className="flex flex-col gap-[8px]">
-                        <span className="text-[16px] font-bold text-carbon">C. Santhosh Kumar</span>
-                        <a href="tel:+919885878551" className="flex items-center gap-[8px] hover:text-carbon transition-colors text-graphite">
-                          <Phone className="w-[14px] h-[14px]" />
-                          +91 98858 78551
-                        </a>
-                        <a href="tel:+919381513921" className="flex items-center gap-[8px] hover:text-carbon transition-colors text-graphite">
-                          <Phone className="w-[14px] h-[14px]" />
-                          +91 93815 13921
-                        </a>
-                      </div>
-                      <a href="mailto:suryatejagadwalsareehouse@gmail.com"
-                        className="flex w-full min-w-0 items-start gap-2 text-graphite transition-colors hover:text-carbon">
-                        <Mail className="mt-[2px] h-[14px] w-[14px] shrink-0" />
-                        <span className="min-w-0 break-all">
-                          suryatejagadwalsareehouse@gmail.com
-                        </span>
-                        
-                      </a>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {isContactOpen && (
+                <div className="pt-[16px] pb-[4px] flex flex-col gap-[16px] overflow-hidden transition-all duration-300">
+                  <div className="flex flex-col gap-[8px]">
+                    <span className="text-[16px] font-bold text-carbon">C. Santhosh Kumar</span>
+                    <a href="tel:+919885878551" className="flex items-center gap-[8px] hover:text-carbon transition-colors text-graphite">
+                      <Phone className="w-[14px] h-[14px]" />
+                      +91 98858 78551
+                    </a>
+                    <a href="tel:+919381513921" className="flex items-center gap-[8px] hover:text-carbon transition-colors text-graphite">
+                      <Phone className="w-[14px] h-[14px]" />
+                      +91 93815 13921
+                    </a>
+                  </div>
+                  <a href="mailto:suryatejagadwalsareehouse@gmail.com"
+                    className="flex w-full min-w-0 items-start gap-2 text-graphite transition-colors hover:text-carbon">
+                    <Mail className="mt-[2px] h-[14px] w-[14px] shrink-0" />
+                    <span className="min-w-0 break-all">
+                      suryatejagadwalsareehouse@gmail.com
+                    </span>
+                  </a>
+                </div>
+              )}
             </li>
             {/* <li><Link to="#" className="hover:text-carbon hover:translate-x-1 transition-all duration-300 inline-block">FAQs</Link></li> */}
           </ul>

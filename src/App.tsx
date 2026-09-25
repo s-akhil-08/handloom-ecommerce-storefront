@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
 import { AuthProvider } from './context/AuthContext';
 import { GuestLimitProvider } from './context/GuestLimitContext';
 import { WishlistProvider } from './context/WishlistContext';
@@ -29,21 +28,19 @@ function AnimatedRoutes() {
   
   return (
     <div className="flex-1 relative z-10">
-      <AnimatePresence mode="wait">
-        <Suspense fallback={null}>
-          <Routes location={location} key={location.pathname}>
-            <Route path="/" element={<Home />} />
-            <Route path="/products" element={<Products />} />
-            <Route path="/product/:id" element={<ProductDetails />} />
-            <Route path="/wishlist" element={<Wishlist />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route path="/verify-otp" element={<OtpVerification />} />
-            <Route path="/about" element={<AboutUs />} />
-          </Routes>
-        </Suspense>
-      </AnimatePresence>
+      <Suspense fallback={null}>
+        <Routes location={location} key={location.pathname}>
+          <Route path="/" element={<Home />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/product/:id" element={<ProductDetails />} />
+          <Route path="/wishlist" element={<Wishlist />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/verify-otp" element={<OtpVerification />} />
+          <Route path="/about" element={<AboutUs />} />
+        </Routes>
+      </Suspense>
     </div>
   );
 }
