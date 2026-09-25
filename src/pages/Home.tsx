@@ -4,14 +4,37 @@ import PageTransition from '../components/PageTransition';
 import CategoryTile from '../components/CategoryTile';
 import ProductCard from '../components/ProductCard';
 import { MoveRight } from 'lucide-react';
-import { CategoryTileSkeleton, ProductCardSkeleton } from '../components/Skeletons';
+import { ProductCardSkeleton } from '../components/Skeletons';
 import { fetchApi } from '../api';
 import { useToast } from '../context/ToastContext';
 import type { Product, Category } from '../data/mockData';
 
+const INITIAL_CATEGORIES: Category[] = [
+  {
+    id: '1',
+    name: 'Cotton Slik',
+    image: 'https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/1/71eWiUOrpZL._SY741_.jpg'
+  },
+  {
+    id: '2',
+    name: 'Semi Silk',
+    image: 'https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/2/51tArsrBPYL.jpg'
+  },
+  {
+    id: '3',
+    name: 'Length Saree',
+    image: 'https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/3/81mVOiReVKL._SY741_.jpg'
+  },
+  {
+    id: '4',
+    name: 'Semi-Gadwal',
+    image: 'https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/Semi-Gadwal/71ueW8d3SEL._SX569_.jpg'
+  }
+];
+
 export default function Home() {
   const [newArrivals, setNewArrivals] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<Category[]>(INITIAL_CATEGORIES);
   const [loading, setLoading] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
   const { addToast } = useToast();
@@ -20,17 +43,21 @@ export default function Home() {
 
   const handleScroll = () => {
     if (scrollRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
-      const maxScroll = scrollWidth - clientWidth;
-      setScrollProgress(maxScroll > 0 ? scrollLeft / maxScroll : 0);
+      requestAnimationFrame(() => {
+        if (scrollRef.current) {
+          const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
+          const maxScroll = scrollWidth - clientWidth;
+          setScrollProgress(maxScroll > 0 ? scrollLeft / maxScroll : 0);
+        }
+      });
     }
   };
 
   useEffect(() => {
-    if (!loading && scrollRef.current) {
+    if (scrollRef.current) {
       handleScroll();
     }
-  }, [loading, categories]);
+  }, [categories]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -51,7 +78,9 @@ export default function Home() {
         });
 
         setNewArrivals(fetchedNewArrivals);
-        setCategories(categoriesData);
+        if (Array.isArray(categoriesData) && categoriesData.length > 0) {
+          setCategories(categoriesData);
+        }
       } catch (error: any) {
         addToast(error.message || 'Failed to fetch home data. Please try again.', 'error');
       } finally {
@@ -60,36 +89,6 @@ export default function Home() {
     };
     fetchData();
   }, []);
-
-  if (loading) {
-    return (
-      <PageTransition>
-        <main className="w-full">
-          {/* Categories Skeleton Rail */}
-          <section className="container-custom py-[48px] min-h-[460px] overflow-hidden">
-            <div className="flex justify-between items-end mb-[24px]">
-              <div className="h-[14px] w-[140px] animate-pulse bg-stone/60 rounded" />
-            </div>
-            <div className="flex overflow-x-auto gap-[24px] pb-[16px] scrollbar-hide">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <CategoryTileSkeleton key={i} />
-              ))}
-            </div>
-          </section>
-
-          {/* New Arrivals Skeleton Grid */}
-          <section className="container-custom py-[48px] min-h-[420px] border-t border-smoke">
-            <div className="h-[32px] w-[200px] animate-pulse bg-stone/60 rounded mb-[32px]" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[16px] gap-y-[32px]">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <ProductCardSkeleton key={i} />
-              ))}
-            </div>
-          </section>
-        </main>
-      </PageTransition>
-    );
-  }
 
   return (
     <PageTransition>
@@ -155,20 +154,28 @@ export default function Home() {
               </div>
             )}
           </div>
-          <div className="flex overflow-x-auto gap-[20px] md:gap-[24px] scroll-smooth scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0">
-            {newArrivals.map((product, i) => (
-              <motion.div
-                key={product.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.08 }}
-                className="w-[260px] sm:w-[280px] md:w-[300px] shrink-0"
-              >
-                <ProductCard product={product} showDescription={true} priority={i === 0} />
-              </motion.div>
-            ))}
-          </div>
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[16px] gap-y-[32px]">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <ProductCardSkeleton key={i} />
+              ))}
+            </div>
+          ) : (
+            <div className="flex overflow-x-auto gap-[20px] md:gap-[24px] scroll-smooth scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0">
+              {newArrivals.map((product, i) => (
+                <motion.div
+                  key={product.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: i * 0.08 }}
+                  className="w-[260px] sm:w-[280px] md:w-[300px] shrink-0"
+                >
+                  <ProductCard product={product} showDescription={true} priority={i === 0} />
+                </motion.div>
+              ))}
+            </div>
+          )}
         </section>
         
         {/* Editorial Section */}
