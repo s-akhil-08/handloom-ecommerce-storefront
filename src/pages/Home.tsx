@@ -1,5 +1,4 @@
 import { useRef, useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import PageTransition from '../components/PageTransition';
 import CategoryTile from '../components/CategoryTile';
 import ProductCard from '../components/ProductCard';
@@ -108,37 +107,16 @@ export default function Home() {
             onScroll={handleScroll}
             className="flex overflow-x-auto gap-[24px] scroll-smooth scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0"
           >
-            {categories.map((category, i) => {
-              if (i === 0) {
-                return (
-                  <div key={category.id} className="w-[80vw] md:w-[320px] lg:w-[400px] shrink-0">
-                    <CategoryTile 
-                      id={category.id}
-                      name={category.name}
-                      image={category.image}
-                      priority={true}
-                    />
-                  </div>
-                );
-              }
-              return (
-                <motion.div 
-                  key={category.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ duration: 0.5, delay: i * 0.1 }}
-                  className="w-[80vw] md:w-[320px] lg:w-[400px] shrink-0"
-                >
-                  <CategoryTile 
-                    id={category.id}
-                    name={category.name}
-                    image={category.image}
-                    priority={i < 2}
-                  />
-                </motion.div>
-              );
-            })}
+            {categories.map((category, i) => (
+              <div key={category.id} className="w-[80vw] md:w-[320px] lg:w-[400px] shrink-0">
+                <CategoryTile 
+                  id={category.id}
+                  name={category.name}
+                  image={category.image}
+                  priority={i < 2}
+                />
+              </div>
+            ))}
           </div>
 
           {/* Minimalist Scroll Progress Bar */}
@@ -172,16 +150,9 @@ export default function Home() {
           ) : (
             <div className="flex overflow-x-auto gap-[20px] md:gap-[24px] scroll-smooth scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0">
               {newArrivals.map((product, i) => (
-                <motion.div
-                  key={product.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.08 }}
-                  className="w-[260px] sm:w-[280px] md:w-[300px] shrink-0"
-                >
+                <div key={product.id} className="w-[260px] sm:w-[280px] md:w-[300px] shrink-0">
                   <ProductCard product={product} showDescription={true} priority={i === 0} />
-                </motion.div>
+                </div>
               ))}
             </div>
           )}
@@ -190,22 +161,10 @@ export default function Home() {
         {/* Editorial Section */}
         <section className="container-custom py-[48px] border-t border-smoke">
            <div className="grid grid-cols-1 md:grid-cols-2 gap-[24px] items-center">
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.98 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7 }}
-                className="aspect-[4/3] bg-stone rounded-xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.08)]"
-              >
+              <div className="aspect-[4/3] bg-stone rounded-xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
                 <img src="https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/WhatsApp%20Image%202026-09-01%20at%2010.23.13%20PM-1200x900.jpeg" alt="Editorial" loading="lazy" decoding="async" className="w-full h-full object-cover" />
-              </motion.div>
-              <motion.div 
-                initial={{ opacity: 0, x: 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7, delay: 0.2 }}
-                className="flex flex-col items-center text-center px-[48px]"
-              >
+              </div>
+              <div className="flex flex-col items-center text-center px-[48px]">
                 <h2 className="text-display !my-[24px]">The Art of Gadwal Weaving</h2>
                 <p className="text-body text-graphite mb-[24px] max-w-md">
                   Discover our exquisite collection of Gadwal sarees, where traditional craftsmanship meets timeless elegance. Woven with rich heritage and intricate detailing, each saree reflects the beauty of simplicity, tradition, and enduring style.
@@ -213,7 +172,7 @@ export default function Home() {
                 <a href="/products" className="text-nav uppercase font-bold border-b border-carbon pb-1 hover:border-transparent transition-colors">
                   View The Collection
                 </a>
-              </motion.div>
+              </div>
            </div>
         </section>
       </main>
