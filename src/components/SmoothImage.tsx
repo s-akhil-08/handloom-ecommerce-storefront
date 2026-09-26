@@ -42,6 +42,7 @@ export default function SmoothImage({
       alt={alt}
       width={width || 400}
       height={height || 533}
+      decoding={props.decoding || (props.fetchPriority === 'high' ? 'sync' : 'async')}
       style={{ aspectRatio: '3 / 4', ...style }}
       onLoad={(e) => {
         setIsLoaded(true);
