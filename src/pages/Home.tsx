@@ -133,9 +133,11 @@ export default function Home() {
             )}
           </div>
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[16px] gap-y-[32px]">
+            <div className="flex overflow-x-auto gap-[20px] md:gap-[24px] scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0">
               {Array.from({ length: 4 }).map((_, i) => (
-                <ProductCardSkeleton key={i} />
+                <div key={i} className="w-[260px] sm:w-[280px] md:w-[300px] shrink-0">
+                  <ProductCardSkeleton />
+                </div>
               ))}
             </div>
           ) : (
