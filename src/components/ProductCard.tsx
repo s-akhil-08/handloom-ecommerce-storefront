@@ -72,7 +72,10 @@ export default function ProductCard({ product, showDescription = true, priority 
           ) : (
             <SmoothImage 
               src={product.image} 
-              alt={product.name} 
+              alt="" 
+              aria-hidden="true"
+              width={300}
+              height={400}
               decoding="async"
               {...(priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
               className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
@@ -86,7 +89,7 @@ export default function ProductCard({ product, showDescription = true, priority 
           <h3 className="font-serif text-[18px] md:text-[20px] text-carbon leading-tight truncate mb-[4px]">{product.name}</h3>
           <span className="font-sans font-bold text-[10px] text-graphite uppercase tracking-widest mb-[8px]">{product.brand}</span>
           {showDescription && (
-            <span className="font-sans text-[12px] text-graphite/80 line-clamp-2 leading-relaxed min-h-[36px]">{product.description}</span>
+            <span className="font-sans text-[12px] text-graphite line-clamp-2 leading-relaxed min-h-[36px]">{product.description}</span>
           )}
         </Link>
         

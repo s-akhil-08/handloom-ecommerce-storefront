@@ -12,24 +12,19 @@ import SmoothImage from '../components/SmoothImage';
 
 const INITIAL_CATEGORIES: Category[] = [
   {
+    id: "3",
+    name: "Cotton Sarre",
+    image: "https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/3/81PZqp4VDnL._SY741_.webp"
+  },
+  {
     id: "1",
     name: "Cotton Slik",
-    image: "https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/1/71eWiUOrpZL._SY741_.jpg"
-  },
-  {
-    id: "4",
-    name: "Mirror Work Saree",
-    image: "https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/4/81mVOiReVKL._SY741_.jpg"
-  },
-  {
-    id: "3",
-    name: "Semi-Gadwal",
-    image: "https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/Semi-Gadwal/71ueW8d3SEL._SX569_.jpg"
+    image: "https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/1/71eWiUOrpZL._SY741_.webp"
   },
   {
     id: "2",
-    name: "Silk",
-    image: "https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/2/51tArsrBPYL.jpg"
+    name: "Modal Silk Saree",
+    image: "https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/2/51vVITCOZAL.webp"
   }
 ];
 

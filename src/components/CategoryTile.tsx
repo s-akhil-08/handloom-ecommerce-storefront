@@ -25,7 +25,10 @@ export default function CategoryTile({ id, name, image, priority = false }: Cate
       ) : (
         <SmoothImage 
           src={image} 
-          alt={name} 
+          alt="" 
+          aria-hidden="true"
+          width={400}
+          height={533}
           decoding="async"
           {...(priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
