@@ -12,7 +12,7 @@ export default function CategoryTile({ id, name, image, priority = false }: Cate
   const isVideo = (url: string) => /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
 
   return (
-    <Link to={`/products?category=${id}`} className="group relative block w-full aspect-[3/4] overflow-hidden rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300">
+    <Link to={`/products?category=${id}`} aria-label={name} className="group relative block w-full aspect-[3/4] overflow-hidden rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300">
       {isVideo(image) ? (
         <video 
           src={image} 
@@ -25,8 +25,7 @@ export default function CategoryTile({ id, name, image, priority = false }: Cate
       ) : (
         <SmoothImage 
           src={image} 
-          alt="" 
-          aria-hidden="true"
+          alt={name} 
           width={400}
           height={533}
           decoding="async"

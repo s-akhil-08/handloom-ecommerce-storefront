@@ -58,8 +58,8 @@ export default function ProductCard({ product, showDescription = true, priority 
 
   return (
     <div className="group flex flex-col w-full card-hover bg-paper p-[16px] relative h-full">
-      <Link to={`/product/${product.id}`} className="block w-full mb-[16px] relative">
-        <div className="w-full aspect-[3/4] bg-stone rounded-md overflow-hidden shadow-sm relative">
+      <Link to={`/product/${product.id}`} aria-label={product.name} className="flex flex-col flex-1 mb-[16px] text-left">
+        <div className="w-full aspect-[3/4] bg-stone rounded-md overflow-hidden shadow-sm relative mb-[16px]">
           {isVideo(product.image) ? (
             <video 
               src={product.image} 
@@ -72,8 +72,7 @@ export default function ProductCard({ product, showDescription = true, priority 
           ) : (
             <SmoothImage 
               src={product.image} 
-              alt="" 
-              aria-hidden="true"
+              alt={product.name} 
               width={300}
               height={400}
               decoding="async"
@@ -82,46 +81,45 @@ export default function ProductCard({ product, showDescription = true, priority 
             />
           )}
         </div>
-      </Link>
-      
-      <div className="flex flex-col flex-1 text-left">
-        <Link to={`/product/${product.id}`} className="flex flex-col mb-[16px]">
+        
+        <div className="flex flex-col flex-1">
           <h3 className="font-serif text-[18px] md:text-[20px] text-carbon leading-tight truncate mb-[4px]">{product.name}</h3>
           <span className="font-sans font-bold text-[10px] text-graphite uppercase tracking-widest mb-[8px]">{product.brand}</span>
           {showDescription && (
             <span className="font-sans text-[12px] text-graphite line-clamp-2 leading-relaxed min-h-[36px]">{product.description}</span>
           )}
-        </Link>
-        
-        <div className="mt-auto flex gap-[8px]">
-          <button 
-            type="button"
-            onClick={handleContactNow}
-            disabled={isContacting}
-            className="flex-1 py-[8px] text-[10px] font-bold uppercase rounded border border-carbon bg-carbon text-paper hover:bg-carbon/90 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-75"
-          >
-            {isContacting ? (
-              <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Connecting...</span>
-              </>
-            ) : (
-              'Contact Now'
-            )}
-          </button>
-          
-          <button 
-            onClick={handleWishlistToggle}
-            className={`w-[36px] flex items-center justify-center rounded border transition-all duration-300 ${
-              isWishlisted 
-                ? 'border-red-500 bg-red-50 text-red-500' 
-                : 'border-smoke text-carbon hover:border-carbon hover:bg-stone'
-            }`}
-            aria-label="Wishlist"
-          >
-            <Heart className={`w-[14px] h-[14px] transition-transform duration-300 ${isWishlisted ? 'fill-current scale-110' : 'scale-100 active:scale-90'}`} />
-          </button>
         </div>
+      </Link>
+      
+      <div className="mt-auto flex gap-[8px] relative z-10">
+        <button 
+          type="button"
+          onClick={handleContactNow}
+          disabled={isContacting}
+          className="flex-1 py-[8px] text-[10px] font-bold uppercase rounded border border-carbon bg-carbon text-paper hover:bg-carbon/90 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-75"
+        >
+          {isContacting ? (
+            <>
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <span>Connecting...</span>
+            </>
+          ) : (
+            'Contact Now'
+          )}
+        </button>
+        
+        <button 
+          type="button"
+          onClick={handleWishlistToggle}
+          className={`w-[36px] flex items-center justify-center rounded border transition-all duration-300 ${
+            isWishlisted 
+              ? 'border-red-500 bg-red-50 text-red-500' 
+              : 'border-smoke text-carbon hover:border-carbon hover:bg-stone'
+          }`}
+          aria-label={`Add ${product.name} to wishlist`}
+        >
+          <Heart className={`w-[14px] h-[14px] transition-transform duration-300 ${isWishlisted ? 'fill-current scale-110' : 'scale-100 active:scale-90'}`} />
+        </button>
       </div>
     </div>
   );
