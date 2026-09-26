@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, Mail, ChevronDown } from 'lucide-react';
+import { Phone, Mail, ChevronDown, ArrowRight } from 'lucide-react';
+import { fetchApi } from '../api';
 
 const DEFAULT_CATEGORIES = [
   { id: "1", name: "Cotton Slik" },
@@ -11,8 +12,35 @@ const DEFAULT_CATEGORIES = [
 
 export default function Footer() {
   const [isContactOpen, setIsContactOpen] = useState(false);
-  const categories = DEFAULT_CATEGORIES;
-  const loadingCats = false;
+  const [categories, setCategories] = useState<any[]>(DEFAULT_CATEGORIES);
+  const [loadingCats, setLoadingCats] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    setLoadingCats(true);
+    fetchApi('/api/categories/')
+      .then((data) => {
+        if (!isMounted) return;
+        const catList = Array.isArray(data) ? data : (data?.results || []);
+        if (catList.length > 0) {
+          setCategories(catList);
+        }
+      })
+      .catch(() => {
+        // Fallback to default categories silently
+      })
+      .finally(() => {
+        if (isMounted) setLoadingCats(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Display top 6 categories in footer for clean vertical balance
+  const displayedCategories = categories.slice(0, 6);
+  const hasMoreCategories = categories.length > 6;
 
   return (
     <footer className="bg-stone text-carbon pt-[72px] pb-[48px] w-full mt-[72px] border-t border-smoke">
@@ -27,21 +55,37 @@ export default function Footer() {
 
         <div>
           <h3 className="font-sans text-[13px] font-bold mb-[24px] uppercase tracking-wider">CATEGORIES</h3>
-          <ul className="flex flex-col gap-[16px] font-sans text-[13px] text-graphite">
-            {loadingCats ? (
-              <li>Loading categories...</li>
+          <div className="flex flex-col gap-[16px] font-sans text-[13px] text-graphite">
+            {loadingCats && categories.length === 0 ? (
+              <span className="text-graphite/70 animate-pulse">Loading categories...</span>
             ) : categories.length === 0 ? (
-              <li>No categories available</li>
+              <span>No categories available</span>
             ) : (
-              categories.map((cat) => (
-                <li key={cat.id}>
-                  <Link to={`/products?category=${cat.id}`} className="hover:text-carbon hover:translate-x-1 transition-all duration-300 inline-block">
-                    {cat.name}
-                  </Link>
-                </li>
-              ))
+              <>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-[12px] md:gap-[16px]">
+                  {displayedCategories.map((cat) => (
+                    <li key={cat.id}>
+                      <Link 
+                        to={`/products?category=${cat.id}`} 
+                        className="hover:text-carbon hover:translate-x-1 transition-all duration-300 inline-block font-medium truncate max-w-full"
+                        title={cat.name}
+                      >
+                        {cat.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                
+                <Link 
+                  to="/products" 
+                  className="mt-[4px] inline-flex items-center gap-[6px] text-[11px] font-bold uppercase tracking-wider text-carbon hover:text-carbon/70 transition-colors group"
+                >
+                  <span>{hasMoreCategories ? `View All Categories (${categories.length})` : 'Browse All Products'}</span>
+                  <ArrowRight className="w-[12px] h-[12px] group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </>
             )}
-          </ul>
+          </div>
         </div>
 
         <div>

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import SmoothImage from './SmoothImage';
 
 interface CategoryTileProps {
   id: string;
@@ -22,12 +23,11 @@ export default function CategoryTile({ id, name, image, priority = false }: Cate
           playsInline
         />
       ) : (
-        <img 
+        <SmoothImage 
           src={image} 
           alt={name} 
           decoding="async"
-          fetchPriority={priority ? "high" : "auto"}
-          loading={priority ? "eager" : "lazy"}
+          {...(priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
       )}

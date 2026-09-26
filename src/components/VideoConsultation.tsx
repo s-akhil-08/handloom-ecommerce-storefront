@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { fetchApi } from '../api';
 import { Video, X, ChevronLeft, ChevronRight, CheckCircle2, Phone, Mail, MessageCircle } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
+import MobileInputField, { formatFullMobile, validateIndianMobile } from './MobileInputField';
 
 export default function VideoConsultation() {
   const [isOpen, setIsOpen] = useState(false);
@@ -103,9 +104,9 @@ export default function VideoConsultation() {
       addToast('Please enter a valid email address.', 'error');
       return false;
     }
-    const mobileRegex = /^\d{10}$/;
-    if (!mobileRegex.test(formData.mobile)) {
-      addToast('Please enter a valid 10-digit mobile number.', 'error');
+    const mobileErr = validateIndianMobile(formData.mobile);
+    if (mobileErr) {
+      addToast(mobileErr, 'error');
       return false;
     }
     if (!selectedDate) {
@@ -130,7 +131,7 @@ export default function VideoConsultation() {
         body: JSON.stringify({
           full_name: formData.fullName,
           email: formData.email,
-          mobile: formData.mobile,
+          mobile: formatFullMobile(formData.mobile),
           date: `2026-09-${String(selectedDate).padStart(2, '0')}`,
           time_slot: formData.time,
           topic: formData.topic,
@@ -352,20 +353,16 @@ export default function VideoConsultation() {
                             value={formData.email}
                             onChange={handleChange}
                             type="email" 
-                            placeholder="you@email.com" 
+                            placeholder="Enter your Gmail address" 
                             className="w-full h-[44px] px-[16px] bg-paper border border-[var(--color-smoke)] rounded-[10px] text-[14px] text-[var(--color-carbon)] placeholder:text-[var(--color-ash-gray)] outline-none focus:border-[var(--color-gold)] transition-colors"
                           />
                         </div>
 
                         <div className="flex flex-col gap-[6px]">
                           <label className="text-[12px] font-bold text-[var(--color-carbon)]">Mobile</label>
-                          <input 
-                            name="mobile"
+                          <MobileInputField
                             value={formData.mobile}
-                            onChange={handleChange}
-                            type="tel" 
-                            placeholder="10-digit mobile" 
-                            className="w-full h-[44px] px-[16px] bg-paper border border-[var(--color-smoke)] rounded-[10px] text-[14px] text-[var(--color-carbon)] placeholder:text-[var(--color-ash-gray)] outline-none focus:border-[var(--color-gold)] transition-colors"
+                            onChange={(digits) => setFormData(prev => ({ ...prev, mobile: digits }))}
                           />
                         </div>
 

@@ -273,7 +273,7 @@ export default function Login() {
                       <label className="block text-[11px] font-bold uppercase tracking-widest text-graphite mb-[8px]">Email Address</label>
                       <input 
                         type="email" 
-                        placeholder="you@example.com" 
+                        placeholder="Enter your Gmail address" 
                         required
                         disabled={status === 'loading'}
                         value={email}
@@ -363,6 +363,7 @@ export default function Login() {
                       <label className="block text-[11px] font-bold uppercase tracking-widest text-graphite mb-[8px]">Registered Email</label>
                       <input 
                         type="email" required disabled={forgotStatus === 'loading'}
+                        placeholder="Enter your registered Gmail address"
                         value={forgotEmail} onChange={e => { setForgotEmail(e.target.value); if(forgotError) setForgotError(null); }}
                         className={`input-field !bg-transparent text-[14px] py-[12px] outline-none transition-shadow ${forgotError ? 'border-red-500 focus:ring-red-500' : 'focus:ring-1 focus:ring-carbon'}`}
                       />

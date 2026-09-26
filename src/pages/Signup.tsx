@@ -6,6 +6,7 @@ import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import PageTransition from '../components/PageTransition';
 import { fetchApi } from '../api';
 import { useToast } from '../context/ToastContext';
+import MobileInputField, { formatFullMobile, validateIndianMobile } from '../components/MobileInputField';
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -23,10 +24,10 @@ export default function Signup() {
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
 
-    // Mobile Validation (Indian 10-digit number starting with 6-9)
-    const mobileRegex = /^[6-9]\d{9}$/;
-    if (!mobileRegex.test(mobile)) {
-      newErrors.mobile = 'Please enter a valid 10-digit Indian mobile number.';
+    // Mobile Validation (Indian 10-digit number)
+    const mobileErr = validateIndianMobile(mobile);
+    if (mobileErr) {
+      newErrors.mobile = mobileErr;
     }
 
     // Email Validation (Gmail only)
@@ -63,7 +64,7 @@ export default function Signup() {
           body: JSON.stringify({ 
             first_name: firstName, 
             last_name: lastName, 
-            mobile: mobile, 
+            mobile: formatFullMobile(mobile), 
             email: email, 
             password: password,
             confirm_password: confirmPassword
@@ -132,16 +133,13 @@ export default function Signup() {
 
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-widest text-graphite mb-[8px]">Mobile Number</label>
-                <input 
-                  type="tel" 
-                  placeholder="+91" 
-                  required
+                <MobileInputField
                   value={mobile}
-                  onChange={e => {
-                    setMobile(e.target.value);
+                  onChange={(digits) => {
+                    setMobile(digits);
                     if (errors.mobile) setErrors(prev => ({ ...prev, mobile: '' }));
                   }}
-                  className={`input-field !bg-transparent text-[14px] py-[12px] outline-none transition-shadow ${errors.mobile ? 'border-red-500 focus:ring-red-500' : 'focus:ring-1 focus:ring-carbon'}`}
+                  error={errors.mobile}
                 />
                 {errors.mobile && (
                   <motion.p initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} className="text-[11px] text-red-500 mt-[6px]">
@@ -154,7 +152,7 @@ export default function Signup() {
                 <label className="block text-[11px] font-bold uppercase tracking-widest text-graphite mb-[8px]">Email Address</label>
                 <input 
                   type="email" 
-                  placeholder="you@gmail.com" 
+                  placeholder="Enter your Gmail address" 
                   required
                   value={email}
                   onChange={e => {

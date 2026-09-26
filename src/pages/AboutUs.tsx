@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Truck, CreditCard, RefreshCw, Phone, ArrowLeft } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import PageTransition from '../components/PageTransition';
+import SmoothImage from '../components/SmoothImage';
 
 export default function AboutUs() {
   const navigate = useNavigate();
@@ -49,7 +50,7 @@ export default function AboutUs() {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="w-full aspect-[4/5] bg-stone rounded-2xl overflow-hidden relative"
             >
-              <img 
+              <SmoothImage 
                 src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=2070&auto=format&fit=crop" 
                 alt="Heritage style clothing" 
                 className="w-full h-full object-cover"
@@ -173,7 +174,7 @@ export default function AboutUs() {
               transition={{ duration: 0.6 }}
               className="w-full aspect-square md:aspect-[4/3] lg:aspect-square bg-stone rounded-2xl overflow-hidden order-2 lg:order-1"
             >
-              <img 
+              <SmoothImage 
                 src="https://images.unsplash.com/photo-1445205170230-053b83016050?q=80&w=2071&auto=format&fit=crop" 
                 alt="Elegance and story" 
                 className="w-full h-full object-cover"

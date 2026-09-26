@@ -1,110 +1,161 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export default function AmbientBackground() {
   const orbRef = useRef<HTMLDivElement>(null);
+  const [orbSize, setOrbSize] = useState<number>(300);
 
   useEffect(() => {
-    // Determine if device has a precise pointer (desktop) vs touch (mobile/tablet)
-    const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
-    
-    // Initialize target and current positions in center of viewport
-    let targetX = typeof window !== 'undefined' ? window.innerWidth / 2 : 0;
-    let targetY = typeof window !== 'undefined' ? window.innerHeight / 2 : 0;
-    let currentX = targetX;
-    let currentY = targetY;
-    
-    let animationFrameId: number;
+    // Detect if device is a touch screen (mobile, tablet, iPad, etc.) or desktop with fine pointer
+    const isTouchDevice =
+      !window.matchMedia('(pointer: fine)').matches ||
+      'ontouchstart' in window ||
+      (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
 
-    const setRandomTarget = () => {
-      targetX = Math.random() * window.innerWidth;
-      targetY = Math.random() * window.innerHeight;
+    let W = typeof window !== 'undefined' ? window.innerWidth : 800;
+    let H = typeof window !== 'undefined' ? window.innerHeight : 600;
+
+    // Calculate appropriate orb size based on viewport size & device type
+    const calculateOrbRadius = (width: number, height: number) => {
+      if (isTouchDevice) {
+        // Mobile / Tablet: Prominent size (250px - 320px) matching Desktop presence, bouncing strictly within screen boundaries
+        const diameter = Math.min(320, Math.max(250, Math.min(width, height) * 0.72));
+        setOrbSize(diameter);
+        return diameter / 2;
+      } else {
+        setOrbSize(350);
+        return 175;
+      }
     };
 
-    let handlePointerMove: (e: PointerEvent) => void;
+    let radius = calculateOrbRadius(W, H);
 
-    if (hasFinePointer) {
-      // Desktop: precise pointer tracking
-      handlePointerMove = (e: PointerEvent) => {
+    // Initial position: center of screen clamped to boundary limits
+    let x = Math.max(radius, Math.min(W - radius, W / 2));
+    let y = Math.max(radius, Math.min(H - radius, H / 2));
+
+    // Target for desktop pointer tracking
+    let targetX = x;
+    let targetY = y;
+
+    // Random initial bounce velocity vector for mobile/tablet
+    const targetSpeed = 1.6;
+    const initialAngle = Math.random() * Math.PI * 2;
+    let vx = Math.cos(initialAngle) * targetSpeed;
+    let vy = Math.sin(initialAngle) * targetSpeed;
+
+    let animationFrameId: number;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (!isTouchDevice) {
         targetX = e.clientX;
         targetY = e.clientY;
-      };
+      }
+    };
+
+    if (!isTouchDevice) {
       window.addEventListener('pointermove', handlePointerMove);
-    } else {
-      // Mobile: set initial random target
-      setRandomTarget();
     }
 
     const animate = () => {
-      if (!hasFinePointer) {
-        // --- MOBILE/TABLET BEHAVIOR ---
-        // Calculate distance to current random target
-        const dx = targetX - currentX;
-        const dy = targetY - currentY;
-        const dist = Math.hypot(dx, dy);
-        
-        // If the orb gets within 150px of its target, pick a new random target BEFORE it stops.
-        // This guarantees continuous, smooth, organic curving movement without sudden stops or jumps.
-        if (dist < 150) {
-          setRandomTarget();
+      if (isTouchDevice) {
+        // --- MOBILE / TABLET RANDOM BOUNCE BEHAVIOR ---
+        x += vx;
+        y += vy;
+
+        // Bounce off left boundary (strictly inside screen)
+        if (x - radius <= 0) {
+          x = radius;
+          vx = Math.abs(vx) * (0.9 + Math.random() * 0.2);
+          vy += (Math.random() - 0.5) * 0.4;
+        } 
+        // Bounce off right boundary (strictly inside screen)
+        else if (x + radius >= W) {
+          x = W - radius;
+          vx = -Math.abs(vx) * (0.9 + Math.random() * 0.2);
+          vy += (Math.random() - 0.5) * 0.4;
         }
 
-        // Extremely slow lerp for a floating, ambient drift
-        currentX += (targetX - currentX) * 0.006;
-        currentY += (targetY - currentY) * 0.006;
+        // Bounce off top boundary (strictly inside screen)
+        if (y - radius <= 0) {
+          y = radius;
+          vy = Math.abs(vy) * (0.9 + Math.random() * 0.2);
+          vx += (Math.random() - 0.5) * 0.4;
+        } 
+        // Bounce off bottom boundary (strictly inside screen)
+        else if (y + radius >= H) {
+          y = H - radius;
+          vy = -Math.abs(vy) * (0.9 + Math.random() * 0.2);
+          vx += (Math.random() - 0.5) * 0.4;
+        }
+
+        // Normalize velocity vector to maintain smooth, constant ambient motion
+        const currSpeed = Math.hypot(vx, vy);
+        if (currSpeed > 0) {
+          vx = (vx / currSpeed) * targetSpeed;
+          vy = (vy / currSpeed) * targetSpeed;
+        }
       } else {
-        // --- DESKTOP BEHAVIOR ---
-        // Faster magnetic lag to follow the cursor smoothly
-        currentX += (targetX - currentX) * 0.08;
-        currentY += (targetY - currentY) * 0.08;
+        // --- DESKTOP POINTER BEHAVIOR ---
+        x += (targetX - x) * 0.08;
+        y += (targetY - y) * 0.08;
       }
 
+      // Render transform
       if (orbRef.current) {
-        orbRef.current.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
+        orbRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
       }
 
       animationFrameId = requestAnimationFrame(animate);
     };
 
-    const startTimer = setTimeout(() => {
-      animate();
-    }, 1000);
+    animationFrameId = requestAnimationFrame(animate);
 
     const handleResize = () => {
-      if (!hasFinePointer) {
-        // Ensure targets stay within visible boundaries if device is rotated
-        targetX = Math.min(targetX, window.innerWidth);
-        targetY = Math.min(targetY, window.innerHeight);
-      }
+      W = window.innerWidth;
+      H = window.innerHeight;
+      radius = calculateOrbRadius(W, H);
+
+      // Clamp position strictly within screen boundaries on screen rotate/resize
+      x = Math.max(radius, Math.min(W - radius, x));
+      y = Math.max(radius, Math.min(H - radius, y));
     };
+
     window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleResize);
 
     return () => {
-      clearTimeout(startTimer);
-      if (hasFinePointer && handlePointerMove) {
+      if (!isTouchDevice) {
         window.removeEventListener('pointermove', handlePointerMove);
       }
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleResize);
       cancelAnimationFrame(animationFrameId);
     };
   }, []);
 
   return (
     <div className="fixed inset-0 pointer-events-none z-[-1] overflow-hidden bg-transparent" aria-hidden="true">
-      
       {/* Background Layer 1: Ambient Environment Orbs */}
       <div className="absolute top-[5%] left-[10%] w-[50vw] h-[50vw] rounded-full bg-[var(--color-ash-gray)]/20 dark:bg-[var(--color-smoke)]/20 blur-[120px] animate-orb-1 pointer-events-none" />
       <div className="absolute bottom-[5%] right-[5%] w-[60vw] h-[60vw] rounded-full bg-[var(--color-smoke)]/20 dark:bg-[var(--color-graphite)]/15 blur-[120px] animate-orb-2 pointer-events-none" />
 
       {/* 
-        Background Layer 2: The Black Blurry Cursor Orb
-        Desktop: Magnetic cursor tracking
-        Mobile: Continuous smooth floating path
+        Background Layer 2: The Bouncing / Tracking Orb
+        Mobile & Touch: Bounces randomly 100% inside screen boundaries with rich visibility
+        Desktop: Smooth cursor tracking
       */}
       <div
         ref={orbRef}
-        className="absolute top-0 left-0 w-[350px] h-[350px] rounded-full blur-[80px] bg-[radial-gradient(circle,rgba(0,0,0,0.7)_0%,rgba(0,0,0,0.25)_40%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(0,0,0,1)_0%,rgba(0,0,0,0.6)_45%,transparent_70%)] will-change-transform"
+        style={{ width: `${orbSize}px`, height: `${orbSize}px` }}
+        className="absolute top-0 left-0 rounded-full
+          blur-[45px] sm:blur-[60px] md:blur-[75px]
+          bg-[radial-gradient(circle,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.45)_45%,transparent_70%)]
+          dark:bg-[radial-gradient(circle,rgba(0,0,0,1)_0%,rgba(0,0,0,0.75)_50%,transparent_70%)]
+          max-md:bg-[radial-gradient(circle,rgba(0,0,0,1)_0%,rgba(0,0,0,0.75)_45%,rgba(0,0,0,0.35)_70%,transparent_100%)]
+          max-md:dark:bg-[radial-gradient(circle,rgba(0,0,0,1)_0%,rgba(0,0,0,0.95)_50%,rgba(0,0,0,0.5)_75%,transparent_100%)]
+          will-change-transform opacity-90"
+        // className="absolute top-0 left-0 rounded-full blur-[45px] sm:blur-[60px] md:blur-[75px] bg-[radial-gradient(circle,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.45)_45%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(0,0,0,1)_0%,rgba(0,0,0,0.75)_50%,transparent_70%)] will-change-transform opacity-90"
       />
-      
     </div>
   );
 }

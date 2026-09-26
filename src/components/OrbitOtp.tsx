@@ -32,8 +32,10 @@ export const OrbitOtp: React.FC<OrbitOtpProps> = ({
     const updateDims = () => {
       if (window.innerWidth >= 640) {
         setDimensions({ cellW: 56, gapW: 16 });
+      } else if (window.innerWidth < 380) {
+        setDimensions({ cellW: 36, gapW: 8 });
       } else {
-        setDimensions({ cellW: 48, gapW: 12 });
+        setDimensions({ cellW: 42, gapW: 10 });
       }
     };
     updateDims();
@@ -59,9 +61,9 @@ export const OrbitOtp: React.FC<OrbitOtpProps> = ({
     : { type: "spring" as const, stiffness: 300, damping: 25 };
 
   return (
-    <div className="flex justify-center my-[32px]">
+    <div className="flex justify-center my-[20px] sm:my-[32px] w-full max-w-full overflow-hidden">
       <motion.div 
-        className="relative inline-flex gap-[12px] sm:gap-[16px] items-center justify-center"
+        className="relative inline-flex gap-[8px] xs:gap-[10px] sm:gap-[16px] items-center justify-center max-w-full"
         animate={parentAnimate}
         transition={parentTransition}
       >
@@ -146,11 +148,11 @@ export const OrbitOtp: React.FC<OrbitOtpProps> = ({
               animate={childAnimate}
               transition={childTransition}
               className={`
-                relative w-[48px] h-[56px] sm:w-[56px] sm:h-[64px] 
+                relative w-[36px] h-[46px] xs:w-[42px] xs:h-[52px] sm:w-[56px] sm:h-[64px] 
                 border ${isLoading ? 'border-carbon bg-carbon' : borderColor + ' bg-paper'}
                 transition-colors duration-300 z-10
                 ${ringColor} focus-within:ring-2
-                overflow-hidden shadow-sm
+                overflow-hidden shadow-sm rounded-lg
               `}
             >
               {/* Preserved Rotating Digit Animation */}

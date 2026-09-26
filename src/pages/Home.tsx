@@ -8,6 +8,8 @@ import { fetchApi } from '../api';
 import { useToast } from '../context/ToastContext';
 import type { Product, Category } from '../data/mockData';
 
+import SmoothImage from '../components/SmoothImage';
+
 const INITIAL_CATEGORIES: Category[] = [
   {
     id: "1",
@@ -68,15 +70,9 @@ export default function Home() {
         
         let fetchedNewArrivals = productsData.results || productsData || [];
         if (!Array.isArray(fetchedNewArrivals)) fetchedNewArrivals = [];
-        
-        fetchedNewArrivals = fetchedNewArrivals.sort((a: Product, b: Product) => {
-          if (a.createdAt && b.createdAt) {
-            return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-          }
-          return 0;
-        });
 
         setNewArrivals(fetchedNewArrivals);
+
         if (Array.isArray(categoriesData) && categoriesData.length > 0) {
           setCategories(categoriesData);
         }
@@ -148,7 +144,9 @@ export default function Home() {
               ))}
             </div>
           ) : (
-            <div className="flex overflow-x-auto gap-[20px] md:gap-[24px] scroll-smooth scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0">
+            <div 
+              className="flex overflow-x-auto gap-[20px] md:gap-[24px] scroll-smooth scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0"
+            >
               {newArrivals.map((product, i) => (
                 <div key={product.id} className="w-[260px] sm:w-[280px] md:w-[300px] shrink-0">
                   <ProductCard product={product} showDescription={true} priority={i === 0} />
@@ -162,7 +160,7 @@ export default function Home() {
         <section className="container-custom py-[48px] border-t border-smoke">
            <div className="grid grid-cols-1 md:grid-cols-2 gap-[24px] items-center">
               <div className="aspect-[4/3] bg-stone rounded-xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
-                <img src="https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/WhatsApp%20Image%202026-09-01%20at%2010.23.13%20PM-1200x900.jpeg" alt="Editorial" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                <SmoothImage src="https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/resized-WhatsApp%20Image%202026-09-01%20at%2010.23.13%20PM-1200x900.webp" alt="Editorial" loading="lazy" decoding="async" className="w-full h-full object-cover" />
               </div>
               <div className="flex flex-col items-center text-center px-[48px]">
                 <h2 className="text-display !my-[24px]">The Art of Gadwal Weaving</h2>

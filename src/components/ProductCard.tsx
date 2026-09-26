@@ -5,6 +5,7 @@ import { useWishlist } from '../context/WishlistContext';
 import { useToast } from '../context/ToastContext';
 import { fetchApi } from '../api';
 import type { Product } from '../data/mockData';
+import SmoothImage from './SmoothImage';
 
 interface ProductCardProps {
   product: Product;
@@ -69,7 +70,7 @@ export default function ProductCard({ product, showDescription = true, priority 
               playsInline
             />
           ) : (
-            <img 
+            <SmoothImage 
               src={product.image} 
               alt={product.name} 
               decoding="async"
