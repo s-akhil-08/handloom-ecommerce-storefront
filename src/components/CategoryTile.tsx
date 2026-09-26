@@ -28,7 +28,8 @@ export default function CategoryTile({ id, name, image, priority = false }: Cate
           alt={name} 
           width={400}
           height={533}
-          decoding="async"
+          sizes="(max-width: 640px) 80vw, (max-width: 1024px) 320px, 400px"
+          decoding={priority ? "sync" : "async"}
           {...(priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />

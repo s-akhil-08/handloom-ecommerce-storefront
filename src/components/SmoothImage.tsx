@@ -19,12 +19,16 @@ export default function SmoothImage({
   height,
   ...props
 }: SmoothImageProps) {
-  const [isLoaded, setIsLoaded] = useState(false);
+  const isEager = props.fetchPriority === 'high' || props.loading === 'eager';
+  const [isLoaded, setIsLoaded] = useState(isEager);
   const [hasError, setHasError] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
-    setIsLoaded(false);
+    if (isEager) {
+      setIsLoaded(true);
+      return;
+    }
     setHasError(false);
     if (imgRef.current && imgRef.current.complete) {
       if (imgRef.current.naturalWidth > 0) {
@@ -33,7 +37,7 @@ export default function SmoothImage({
         setHasError(true);
       }
     }
-  }, [src]);
+  }, [src, isEager]);
 
   return (
     <img
@@ -42,7 +46,7 @@ export default function SmoothImage({
       alt={alt}
       width={width || 400}
       height={height || 533}
-      decoding={props.decoding || (props.fetchPriority === 'high' ? 'sync' : 'async')}
+      decoding={props.decoding || (isEager ? 'sync' : 'async')}
       style={{ aspectRatio: '3 / 4', ...style }}
       onLoad={(e) => {
         setIsLoaded(true);
@@ -58,8 +62,10 @@ export default function SmoothImage({
         }
         if (onError) onError(e);
       }}
-      className={`transition-opacity duration-300 ease-in-out ${
-        isLoaded ? 'opacity-100' : 'opacity-0'
+      className={`${
+        isEager
+          ? 'opacity-100'
+          : `transition-opacity duration-300 ease-in-out ${isLoaded ? 'opacity-100' : 'opacity-0'}`
       } ${className}`}
       {...props}
     />

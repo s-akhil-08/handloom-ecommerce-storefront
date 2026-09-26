@@ -75,7 +75,8 @@ export default function ProductCard({ product, showDescription = true, priority 
               alt={product.name} 
               width={300}
               height={400}
-              decoding="async"
+              sizes="(max-width: 640px) 260px, (max-width: 768px) 280px, 300px"
+              decoding={priority ? "sync" : "async"}
               {...(priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
               className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
