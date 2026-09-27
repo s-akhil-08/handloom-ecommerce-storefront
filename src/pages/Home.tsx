@@ -157,7 +157,7 @@ export default function Home() {
         <section className="container-custom py-[48px] border-t border-smoke">
            <div className="grid grid-cols-1 md:grid-cols-2 gap-[24px] items-center">
               <div className="aspect-[4/3] bg-stone rounded-xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
-                <SmoothImage src="https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/resized-WhatsApp%20Image%202026-09-01%20at%2010.23.13%20PM-1200x900.webp" alt="Editorial" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                <SmoothImage src="https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/home-Image.webp" alt="Editorial" loading="lazy" decoding="async" className="w-full h-full object-cover" />
               </div>
               <div className="flex flex-col items-center text-center px-[48px]">
                 <h2 className="text-display !my-[24px]">The Art of Gadwal Weaving</h2>
