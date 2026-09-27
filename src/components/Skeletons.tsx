@@ -6,17 +6,19 @@ export function Skeleton({ className = ' ' }: { className?: string }) {
 
 export function ProductCardSkeleton() {
   return (
-    <div className="flex flex-col w-full bg-paper p-[16px] rounded-md border border-smoke/40 h-full">
-      <Skeleton className="w-full aspect-[3/4] rounded-md mb-[16px]" />
-      <div className="flex flex-col flex-1 space-y-3">
+    <div className="flex flex-col w-full bg-paper p-[16px] relative h-full">
+      <div className="w-full aspect-[3/4] bg-stone rounded-md overflow-hidden relative mb-[16px]">
+        <Skeleton className="w-full h-full" />
+      </div>
+      <div className="flex flex-col flex-1 space-y-2">
         <Skeleton className="h-[20px] w-[80%] rounded" />
-        <Skeleton className="h-[12px] w-[35%] rounded" />
+        <Skeleton className="h-[12px] w-[35%] rounded mb-1" />
         <Skeleton className="h-[14px] w-[95%] rounded" />
         <Skeleton className="h-[14px] w-[65%] rounded" />
-        <div className="mt-auto pt-[16px] flex gap-[8px]">
-          <Skeleton className="h-[34px] flex-1 rounded" />
-          <Skeleton className="h-[34px] w-[36px] rounded" />
-        </div>
+      </div>
+      <div className="mt-auto pt-[16px] flex gap-[8px] relative z-10">
+        <Skeleton className="h-[34px] flex-1 rounded" />
+        <Skeleton className="h-[34px] w-[36px] rounded" />
       </div>
     </div>
   );
