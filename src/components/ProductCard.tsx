@@ -69,6 +69,18 @@ export default function ProductCard({ product, showDescription = true, priority 
               loop
               playsInline
             />
+          ) : priority ? (
+            <img 
+              src={product.image} 
+              alt={product.name} 
+              width={300}
+              height={400}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              sizes="(max-width: 640px) 260px, (max-width: 768px) 280px, 300px"
+              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            />
           ) : (
             <SmoothImage 
               src={product.image} 
@@ -76,8 +88,8 @@ export default function ProductCard({ product, showDescription = true, priority 
               width={300}
               height={400}
               sizes="(max-width: 640px) 260px, (max-width: 768px) 280px, 300px"
-              decoding={priority ? "sync" : "async"}
-              {...(priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
+              decoding="async"
+              loading="lazy"
               className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
           )}

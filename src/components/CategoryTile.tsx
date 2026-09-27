@@ -22,6 +22,18 @@ export default function CategoryTile({ id, name, image, priority = false }: Cate
           loop
           playsInline
         />
+      ) : priority ? (
+        <img 
+          src={image} 
+          alt={name} 
+          width={400}
+          height={533}
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          sizes="(max-width: 640px) 80vw, (max-width: 1024px) 320px, 400px"
+          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+        />
       ) : (
         <SmoothImage 
           src={image} 
@@ -29,8 +41,8 @@ export default function CategoryTile({ id, name, image, priority = false }: Cate
           width={400}
           height={533}
           sizes="(max-width: 640px) 80vw, (max-width: 1024px) 320px, 400px"
-          decoding={priority ? "sync" : "async"}
-          {...(priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
+          decoding="async"
+          loading="lazy"
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
       )}
