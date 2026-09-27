@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 export default function AmbientBackground() {
   const orbRef = useRef<HTMLDivElement>(null);
   const [orbSize, setOrbSize] = useState<number>(300);
+  const [isTouch, setIsTouch] = useState<boolean>(false);
 
   useEffect(() => {
     // Detect if device is a touch screen (mobile, tablet, iPad, etc.) or desktop with fine pointer
@@ -14,19 +15,26 @@ export default function AmbientBackground() {
     let W = typeof window !== 'undefined' ? window.innerWidth : 800;
     let H = typeof window !== 'undefined' ? window.innerHeight : 600;
 
-    // Calculate appropriate orb size based on viewport size & device type
+    // Dedicated orb size calculation: small on mobile, medium on tablet, large on desktop
     const calculateOrbRadius = (width: number, height: number) => {
-      if (isTouchDevice) {
-        // Mobile / Tablet: Prominent size (250px - 320px) matching Desktop presence, bouncing strictly within screen boundaries
-        const diameter = Math.min(320, Math.max(250, Math.min(width, height) * 0.72));
+      if (width < 640) {
+        // Mobile screen: Small compact blur ball (140px - 180px)
+        const diameter = Math.min(185, Math.max(145, Math.min(width, height) * 0.45));
+        setOrbSize(diameter);
+        return diameter / 2;
+      } else if (isTouchDevice) {
+        // Tablet screen: Medium blur ball (220px - 260px)
+        const diameter = Math.min(275, Math.max(235, Math.min(width, height) * 0.55));
         setOrbSize(diameter);
         return diameter / 2;
       } else {
+        // Desktop screen: 350px tracking blur ball
         setOrbSize(350);
         return 175;
       }
     };
 
+    setIsTouch(Boolean(isTouchDevice));
     let radius = calculateOrbRadius(W, H);
 
     // Initial position: center of screen clamped to boundary limits
@@ -37,8 +45,9 @@ export default function AmbientBackground() {
     let targetX = x;
     let targetY = y;
 
-    // Random initial bounce velocity vector for mobile/tablet
-    const targetSpeed = 2.2;
+    // Dedicated bounce speed: Mobile (2.8 - fast & agile), Tablet (2.0), Desktop (cursor tracking)
+    const isMobile = W < 640;
+    const targetSpeed = isMobile ? 2.8 : 2.0;
     const initialAngle = Math.random() * Math.PI * 2;
     let vx = Math.cos(initialAngle) * targetSpeed;
     let vy = Math.sin(initialAngle) * targetSpeed;
@@ -147,14 +156,11 @@ export default function AmbientBackground() {
       <div
         ref={orbRef}
         style={{ width: `${orbSize}px`, height: `${orbSize}px` }}
-        className="absolute top-0 left-0 rounded-full
-          blur-[45px] sm:blur-[60px] md:blur-[75px]
-          bg-[radial-gradient(circle,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.45)_45%,transparent_70%)]
-          dark:bg-[radial-gradient(circle,rgba(255,255,255,0.85)_0%,rgba(255,255,255,0.45)_50%,transparent_70%)]
-          max-md:bg-[radial-gradient(circle,rgba(0,0,0,1)_0%,rgba(0,0,0,0.75)_45%,rgba(0,0,0,0.35)_70%,transparent_100%)]
-          max-md:dark:bg-[radial-gradient(circle,rgba(255,255,255,1)_0%,rgba(255,255,255,0.95)_50%,rgba(255,255,255,0.5)_75%,transparent_100%)]
-          will-change-transform opacity-90"
-        // className="absolute top-0 left-0 rounded-full blur-[45px] sm:blur-[60px] md:blur-[75px] bg-[radial-gradient(circle,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.45)_45%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(0,0,0,1)_0%,rgba(0,0,0,0.75)_50%,transparent_70%)] will-change-transform opacity-90"
+        className={`absolute top-0 left-0 rounded-full blur-[30px] sm:blur-[45px] md:blur-[55px] lg:blur-[75px] will-change-transform opacity-90 ${
+          isTouch
+            ? 'bg-[radial-gradient(circle,rgba(0,0,0,1)_0%,rgba(0,0,0,0.75)_45%,rgba(0,0,0,0.35)_70%,transparent_100%)] dark:bg-[radial-gradient(circle,rgba(255,255,255,1)_0%,rgba(255,255,255,0.95)_50%,rgba(255,255,255,0.5)_75%,transparent_100%)]'
+            : 'bg-[radial-gradient(circle,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.45)_45%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(255,255,255,0.85)_0%,rgba(255,255,255,0.45)_50%,transparent_70%)]'
+        }`}
       />
     </div>
   );
