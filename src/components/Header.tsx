@@ -13,7 +13,7 @@ export default function Header() {
   const { user, logout, isLoading } = useAuth();
   const { items: wishlistItems } = useWishlist();
   const { addToast } = useToast();
-  const { theme, setTheme } = useTheme();
+  const { isDark, toggleTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -238,32 +238,32 @@ export default function Header() {
             
             {/* Theme Toggle */}
             <button 
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              onClick={toggleTheme}
               className="w-[32px] h-[32px] rounded-full flex items-center justify-center hover:bg-stone/50 transition-colors cursor-pointer text-carbon relative overflow-hidden"
               aria-label="Toggle theme"
             >
               <AnimatePresence mode="wait" initial={false}>
-                {theme === 'dark' ? (
+                {isDark ? (
                   <motion.div
-                    key="dark-moon"
+                    key="dark-sun"
                     initial={{ rotate: -180, scale: 0.4, opacity: 0 }}
                     animate={{ rotate: 0, scale: 1, opacity: 1 }}
                     exit={{ rotate: 180, scale: 0.4, opacity: 0 }}
                     transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                     className="flex items-center justify-center"
                   >
-                    <Moon className="w-[18px] h-[18px] stroke-[1.5px]" />
+                    <Sun className="w-[18px] h-[18px] stroke-[1.5px]" />
                   </motion.div>
                 ) : (
                   <motion.div
-                    key="light-sun"
+                    key="light-moon"
                     initial={{ y: -12, scale: 0.4, opacity: 0 }}
                     animate={{ y: 0, scale: 1, opacity: 1 }}
                     exit={{ y: 12, scale: 0.4, opacity: 0 }}
                     transition={{ type: 'spring', stiffness: 380, damping: 22 }}
                     className="flex items-center justify-center"
                   >
-                    <Sun className="w-[18px] h-[18px] stroke-[1.5px]" />
+                    <Moon className="w-[18px] h-[18px] stroke-[1.5px]" />
                   </motion.div>
                 )}
               </AnimatePresence>

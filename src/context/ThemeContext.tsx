@@ -1,4 +1,4 @@
-import { createContext, useContext, useLayoutEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
 type Theme = 'dark' | 'light' | 'system';
@@ -11,48 +11,87 @@ type ThemeProviderProps = {
 
 type ThemeProviderState = {
   theme: Theme;
+  isDark: boolean;
   setTheme: (theme: Theme) => void;
+  toggleTheme: () => void;
 };
 
 const initialState: ThemeProviderState = {
   theme: 'system',
+  isDark: false,
   setTheme: () => null,
+  toggleTheme: () => null,
 };
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 
 export function ThemeProvider({
   children,
-  defaultTheme = 'system',
+  defaultTheme = 'light',
   storageKey = 'vite-ui-theme',
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
+  const [theme, setThemeState] = useState<Theme>(
     () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
   );
 
-  useLayoutEffect(() => {
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    const saved = localStorage.getItem(storageKey) as Theme | null;
+    if (saved === 'dark') return true;
+    if (saved === 'light') return false;
+    return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
+  useEffect(() => {
     const root = window.document.documentElement;
-    root.classList.remove('light', 'dark');
+    
+    const applyTheme = () => {
+      let activeDark = false;
+      if (theme === 'dark') {
+        activeDark = true;
+      } else if (theme === 'light') {
+        activeDark = false;
+      } else {
+        activeDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      }
 
-    if (theme === 'system') {
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
-        .matches
-        ? 'dark'
-        : 'light';
-      root.classList.add(systemTheme);
-      return;
-    }
+      root.classList.remove('light', 'dark');
+      if (activeDark) {
+        root.classList.add('dark');
+      } else {
+        root.classList.add('light');
+      }
+      setIsDark(activeDark);
+    };
 
-    root.classList.add(theme);
+    applyTheme();
+
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = () => {
+      if (theme === 'system') {
+        applyTheme();
+      }
+    };
+
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
   }, [theme]);
+
+  const setTheme = (newTheme: Theme) => {
+    localStorage.setItem(storageKey, newTheme);
+    setThemeState(newTheme);
+  };
+
+  const toggleTheme = () => {
+    const nextTheme = isDark ? 'light' : 'dark';
+    setTheme(nextTheme);
+  };
 
   const value = {
     theme,
-    setTheme: (theme: Theme) => {
-      localStorage.setItem(storageKey, theme);
-      setTheme(theme);
-    },
+    isDark,
+    setTheme,
+    toggleTheme,
   };
 
   return (

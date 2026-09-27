@@ -421,11 +421,11 @@ export default function ProductDetails() {
                             <button
                               key={v.id || idx}
                               onClick={() => handleVariantSelect(v)}
-                              className={`flex items-center gap-[8px] px-[12px] py-[6px] rounded-full border transition-all duration-200 shrink-0 ${
-                                isSelected 
-                                  ? 'border-carbon bg-carbon text-paper shadow-sm font-bold' 
-                                  : 'border-smoke hover:border-carbon bg-white text-graphite hover:text-carbon font-medium'
-                              }`}
+                                className={`flex items-center gap-[8px] px-[12px] py-[6px] rounded-full border transition-all duration-200 shrink-0 ${
+                                  isSelected 
+                                    ? 'border-carbon bg-carbon text-paper shadow-sm font-bold' 
+                                    : 'border-smoke hover:border-carbon bg-paper text-carbon/80 hover:text-carbon font-medium'
+                                }`}
                             >
                               {thumb && (
                                 <SmoothImage 
