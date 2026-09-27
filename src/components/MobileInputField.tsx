@@ -54,6 +54,12 @@ export const formatFullMobile = (digits: string): string => {
   return clean ? `+91${clean}` : '';
 };
 
+export const formatDisplayMobile = (rawMobile: string | null | undefined): string => {
+  if (!rawMobile) return '';
+  const clean = sanitizeIndianMobile(rawMobile);
+  return clean ? `+91 ${clean}` : rawMobile;
+};
+
 export const validateIndianMobile = (digits: string): string | null => {
   const clean = sanitizeIndianMobile(digits);
   if (!clean) {

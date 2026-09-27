@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { fetchApi } from '../api';
-import { Video, X, ChevronLeft, ChevronRight, CheckCircle2, Phone, Mail, MessageCircle } from 'lucide-react';
+import { Video, X, ChevronLeft, ChevronRight, CheckCircle2, Phone, Mail, MessageCircle, ChevronDown, Check } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import MobileInputField, { formatFullMobile, validateIndianMobile } from './MobileInputField';
 
@@ -9,6 +9,7 @@ export default function VideoConsultation() {
   const [isOpen, setIsOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [selectedDate, setSelectedDate] = useState<number | null>(null);
+  const [isTimeDropdownOpen, setIsTimeDropdownOpen] = useState(false);
   const { addToast } = useToast();
 
   useEffect(() => {
@@ -164,7 +165,7 @@ export default function VideoConsultation() {
   return (
     <>
       {/* FAB */}
-      <div className="fixed bottom-[32px] right-[32px] z-[90] flex items-center justify-end gap-[16px] pointer-events-none">
+      <div className="fixed bottom-[20px] right-[20px] md:bottom-[32px] md:right-[32px] z-[90] flex items-center justify-end gap-[16px] pointer-events-none">
         <AnimatePresence>
           {isHovered && (
             <motion.div
@@ -245,7 +246,7 @@ export default function VideoConsultation() {
                         We have received your request and will see you online soon.
                       </p>
 
-                      <div className="w-full border border-smoke rounded-[12px] p-[20px] mb-[32px] bg-stone/30">
+                      <div className="w-full border border-smoke rounded-[12px] p-[16px] sm:p-[20px] mb-[24px] sm:mb-[32px] bg-stone/30">
                         <h3 className="text-[11px] font-bold tracking-widest text-carbon uppercase mb-[16px]">Appointment Summary</h3>
                         <div className="flex flex-col gap-[12px] text-[13px]">
                           <div className="flex justify-between">
@@ -263,34 +264,54 @@ export default function VideoConsultation() {
                         </div>
                       </div>
 
-                      <div className="w-full border border-smoke rounded-[12px] p-[20px] mb-[32px]">
+                      <div className="w-full border border-smoke rounded-[12px] p-[16px] sm:p-[20px] mb-[24px] sm:mb-[32px]">
                         <h3 className="text-[11px] font-bold tracking-widest text-carbon uppercase mb-[16px]">Your Consultation Team</h3>
                         <div className="flex flex-col gap-[16px]">
-                          <div className="flex items-center gap-[12px]">
-                            <div className="w-[32px] h-[32px] rounded-full bg-stone flex items-center justify-center text-graphite">
-                              <Phone className="w-[14px] h-[14px]" />
+                          <div className="flex items-center gap-[12px] min-w-0 w-full">
+                            <div className="w-[36px] h-[36px] rounded-full bg-stone flex items-center justify-center text-graphite shrink-0">
+                              <Phone className="w-[15px] h-[15px]" />
                             </div>
-                            <div className="flex flex-col">
+                            <div className="flex flex-col min-w-0 flex-1">
                               <span className="text-[10px] text-graphite uppercase font-bold tracking-wide">Mobile</span>
-                              <span className="text-[13px] font-medium text-carbon">+91 93815 13921</span>
+                              <a 
+                                href="tel:+919381513921"
+                                className="text-[12px] sm:text-[13px] font-medium text-carbon hover:underline break-all min-w-0"
+                              >
+                                +91 93815 13921
+                              </a>
                             </div>
                           </div>
-                          <div className="flex items-center gap-[12px]">
-                            <div className="w-[32px] h-[32px] rounded-full bg-stone flex items-center justify-center text-graphite">
-                              <Mail className="w-[14px] h-[14px]" />
+
+                          <div className="flex items-center gap-[12px] min-w-0 w-full">
+                            <div className="w-[36px] h-[36px] rounded-full bg-stone flex items-center justify-center text-graphite shrink-0">
+                              <Mail className="w-[15px] h-[15px]" />
                             </div>
-                            <div className="flex flex-col">
+                            <div className="flex flex-col min-w-0 flex-1">
                               <span className="text-[10px] text-graphite uppercase font-bold tracking-wide">Email</span>
-                              <span className="text-[13px] font-medium text-carbon">suryatejagadwalsareehouse@gmail.com</span>
+                              <a 
+                                href="https://mail.google.com/mail/?view=cm&fs=1&to=suryatejagadwalsareehouse@gmail.com" target="_blank" rel="noopener noreferrer"
+                                className="text-[12px] sm:text-[13px] font-medium text-carbon hover:underline break-all min-w-0"
+                                title="suryatejagadwalsareehouse@gmail.com"
+                              >
+                                suryatejagadwalsareehouse@gmail.com
+                              </a>
                             </div>
                           </div>
-                          <div className="flex items-center gap-[12px]">
-                            <div className="w-[32px] h-[32px] rounded-full bg-stone flex items-center justify-center text-graphite">
-                              <MessageCircle className="w-[14px] h-[14px]" />
+
+                          <div className="flex items-center gap-[12px] min-w-0 w-full">
+                            <div className="w-[36px] h-[36px] rounded-full bg-stone flex items-center justify-center text-graphite shrink-0">
+                              <MessageCircle className="w-[15px] h-[15px]" />
                             </div>
-                            <div className="flex flex-col">
+                            <div className="flex flex-col min-w-0 flex-1">
                               <span className="text-[10px] text-graphite uppercase font-bold tracking-wide">WhatsApp</span>
-                              <span className="text-[13px] font-medium text-carbon">+91 93815 13921</span>
+                              <a 
+                                href="https://wa.me/919381513921"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[12px] sm:text-[13px] font-medium text-carbon hover:underline break-all min-w-0"
+                              >
+                                +91 93815 13921
+                              </a>
                             </div>
                           </div>
                         </div>
@@ -384,29 +405,59 @@ export default function VideoConsultation() {
                           </div>
                         </div>
 
-                        <div className="flex flex-col gap-[6px] mt-[8px]">
+                        <div className="flex flex-col gap-[6px] mt-[8px] relative">
                           <label className="text-[12px] font-bold text-[var(--color-carbon)]">Time picker – choose 1 hour</label>
-                          <div className="relative">
-                            <select
-                              name="time"
-                              value={formData.time}
-                              onChange={handleChange}
-                              disabled={!selectedDate}
-                              className={`w-full h-[44px] px-[16px] bg-paper border border-[var(--color-smoke)] rounded-[10px] text-[14px] outline-none focus:border-[var(--color-gold)] transition-colors appearance-none cursor-pointer ${
-                                !selectedDate ? 'text-[var(--color-ash-gray)] cursor-not-allowed bg-stone' : 'text-[var(--color-carbon)]'
-                              }`}
-                            >
-                              <option value="" disabled>
-                                {!selectedDate ? 'Select a date first' : 'Select a time'}
-                              </option>
-                              {timeSlots.map((slot) => (
-                                <option key={slot} value={slot}>{slot}</option>
-                              ))}
-                            </select>
-                            <div className="absolute right-[16px] top-1/2 -translate-y-1/2 pointer-events-none text-graphite">
-                              <ChevronDownIcon />
-                            </div>
-                          </div>
+                          
+                          <button
+                            type="button"
+                            disabled={!selectedDate}
+                            onClick={() => setIsTimeDropdownOpen(!isTimeDropdownOpen)}
+                            className={`w-full h-[44px] px-[16px] bg-paper border border-[var(--color-smoke)] rounded-[10px] text-[14px] flex items-center justify-between outline-none transition-colors ${
+                              !selectedDate 
+                                ? 'text-[var(--color-ash-gray)] cursor-not-allowed bg-stone/50' 
+                                : 'text-[var(--color-carbon)] cursor-pointer hover:border-carbon/40'
+                            }`}
+                          >
+                            <span className={formData.time ? 'font-medium text-carbon' : 'text-graphite'}>
+                              {formData.time || (!selectedDate ? 'Select a date first' : 'Select a time')}
+                            </span>
+                            <ChevronDown className={`w-[16px] h-[16px] text-graphite transition-transform duration-200 ${isTimeDropdownOpen ? 'rotate-180' : ''}`} />
+                          </button>
+
+                          <AnimatePresence>
+                            {isTimeDropdownOpen && selectedDate && (
+                              <motion.div
+                                initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                                transition={{ duration: 0.15 }}
+                                className="absolute top-[100%] left-0 right-0 mt-[6px] bg-paper border border-smoke rounded-[12px] shadow-xl z-50 overflow-hidden py-[6px] max-h-[220px] overflow-y-auto scrollbar-hide"
+                              >
+                                {timeSlots.map((slot) => {
+                                  const isSelected = formData.time === slot;
+                                  return (
+                                    <button
+                                      key={slot}
+                                      type="button"
+                                      onClick={() => {
+                                        setFormData(prev => ({ ...prev, time: slot }));
+                                        setIsTimeDropdownOpen(false);
+                                      }}
+                                      className={`w-full text-left px-[16px] py-[10px] text-[13px] transition-colors flex items-center justify-between ${
+                                        isSelected 
+                                          ? 'bg-stone/80 text-carbon font-bold' 
+                                          : 'text-carbon hover:bg-stone/40'
+                                      }`}
+                                    >
+                                      <span>{slot}</span>
+                                      {isSelected && <Check className="w-[14px] h-[14px] text-carbon" />}
+                                    </button>
+                                  );
+                                })}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+
                           <span className="text-[11px] text-[var(--color-graphite)] mt-[4px]">Tap a date on the calendar to load times.</span>
                         </div>
 
@@ -467,10 +518,3 @@ export default function VideoConsultation() {
   );
 }
 
-function ChevronDownIcon() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m6 9 6 6 6-6"/>
-    </svg>
-  );
-}

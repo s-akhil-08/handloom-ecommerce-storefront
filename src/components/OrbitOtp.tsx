@@ -61,9 +61,9 @@ export const OrbitOtp: React.FC<OrbitOtpProps> = ({
     : { type: "spring" as const, stiffness: 300, damping: 25 };
 
   return (
-    <div className="flex justify-center my-[20px] sm:my-[32px] w-full max-w-full overflow-hidden">
+    <div className="flex justify-center my-[24px] sm:my-[36px] w-full max-w-full py-[16px] px-[8px] overflow-visible">
       <motion.div 
-        className="relative inline-flex gap-[8px] xs:gap-[10px] sm:gap-[16px] items-center justify-center max-w-full"
+        className="relative inline-flex gap-[8px] xs:gap-[10px] sm:gap-[16px] items-center justify-center max-w-full min-h-[80px]"
         animate={parentAnimate}
         transition={parentTransition}
       >
@@ -77,10 +77,10 @@ export const OrbitOtp: React.FC<OrbitOtpProps> = ({
               transition={{ duration: 0.4 }}
               className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none flex items-center justify-center z-0"
             >
-              <svg width="120" height="120" viewBox="0 0 120 120">
+              <svg width="120" height="120" viewBox="0 0 120 120" className="overflow-visible">
                 <circle 
                   cx="60" cy="60" r={orbitalRadius} 
-                  stroke="rgba(0, 0, 0, 0.1)"
+                  className="stroke-carbon/20"
                   strokeWidth="1.5"
                   strokeDasharray="4 6"
                   fill="none" 

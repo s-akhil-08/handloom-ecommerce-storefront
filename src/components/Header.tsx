@@ -149,7 +149,7 @@ export default function Header() {
           <div className="flex flex-1 items-center gap-[16px]">
             {/* Hamburger (Mobile) */}
             <button 
-              className="md:hidden p-1 -ml-1 text-carbon hover:opacity-70 transition-opacity" 
+              className="lg:hidden p-1 -ml-1 text-carbon hover:opacity-70 transition-opacity" 
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Open Menu"
             >
@@ -157,7 +157,7 @@ export default function Header() {
             </button>
             
             {/* Desktop Nav */}
-            <nav className="hidden md:flex gap-[20px] lg:gap-[28px] items-center relative">
+            <nav className="hidden lg:flex gap-[16px] xl:gap-[24px] items-center relative min-w-0 flex-1 overflow-hidden">
               {loadingCats && categories.length === 0 ? (
                 <span className="text-[13px] text-graphite tracking-wide whitespace-nowrap">Loading...</span>
               ) : categories.length === 0 ? (
@@ -226,7 +226,7 @@ export default function Header() {
           </div>
 
           {/* Logo - Center */}
-        <div className="flex-[2] md:flex-1 flex justify-center h-full items-center">
+        <div className="shrink-0 px-[12px] md:px-[20px] flex items-center justify-center h-full select-none">
           <Link to="/" className="flex flex-col items-center justify-center">
             <span className="text-wordmark uppercase tracking-widest text-[18px] md:text-[20px] leading-tight">SURYA TEJA</span>
             <span className="font-serif italic text-[16px] md:text-[18px] text-graphite leading-tight">Handlooms</span>
@@ -270,91 +270,104 @@ export default function Header() {
             </button>
             
             {/* Search */}
-            <div 
-              className="flex items-center h-full py-2 relative"
-              onMouseEnter={() => setIsSearchOpen(true)}
-              onMouseLeave={() => setIsSearchOpen(false)}
-            >
-              <AnimatePresence>
-                {isSearchOpen && (
-                  <motion.div
-                    key="search-container"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="flex items-center"
-                  >
-                    <motion.form
-                      initial={{ width: 0, opacity: 0 }}
-                      animate={{ width: 180, opacity: 1 }}
-                      exit={{ width: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: 'easeOut' }}
-                      onSubmit={handleSearchSubmit}
-                      className="overflow-hidden mr-[8px]"
-                    >
-                      <input
-                        type="text"
-                        placeholder="Search..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full bg-transparent border-b border-carbon outline-none text-[12px] pb-[2px]"
-                        autoFocus
-                      />
-                    </motion.form>
-
-                    {searchQuery.trim() && (
-                      <div className="absolute top-[100%] right-0 mt-[12px] w-[320px] bg-white dark:bg-black border border-smoke shadow-xl rounded-xl overflow-hidden z-50 flex flex-col max-h-[400px]">
-                        <div className="p-3 border-b border-smoke bg-stone/30">
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-graphite">Search Results</span>
-                        </div>
-                        <div className="overflow-y-auto">
-                          {isFetchingProducts ? (
-                            <div className="p-4 text-center text-[12px] text-graphite">Loading...</div>
-                          ) : suggestions.length > 0 ? (
-                            suggestions.map(p => (
-                              <Link 
-                                key={p.id} 
-                                to={`/product/${p.id}`} 
-                                onClick={() => {
-                                  setIsSearchOpen(false);
-                                  setSearchQuery('');
-                                }} 
-                                className="flex items-center gap-3 p-3 hover:bg-stone/50 transition-colors border-b border-smoke last:border-0"
-                              >
-                              {(() => {
-                                const imgSrc = p.image || (Array.isArray(p.images) && p.images.length > 0 ? (typeof p.images[0] === 'string' ? p.images[0] : p.images[0]?.image) : '');
-                                return imgSrc ? (
-                                  <SmoothImage src={imgSrc} alt={p.name} className="w-[40px] h-[40px] object-cover rounded-md shrink-0" />
-                                ) : (
-                                  <div className="w-[40px] h-[40px] bg-stone rounded-md shrink-0" />
-                                );
-                              })()}
-                                <div className="flex-1 min-w-0">
-                                  <h4 className="text-[13px] font-bold font-serif text-carbon truncate">{p.name}</h4>
-                                    <p className="text-[10px] uppercase font-bold tracking-widest text-graphite mt-[2px]">{p.brand}</p>
-                                </div>
-                              </Link>
-                            ))
-                          ) : (
-                            <div className="p-4 text-center text-[12px] text-graphite">No products found.</div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              <button type="button" className="p-1 hover:opacity-70 transition-opacity cursor-pointer" aria-label="Search">
+            <div className="flex items-center h-full py-2 relative">
+              <button 
+                type="button" 
+                onClick={() => setIsSearchOpen(!isSearchOpen)}
+                onMouseEnter={() => {
+                  if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+                    setIsSearchOpen(true);
+                  }
+                }}
+                className="p-1 hover:opacity-70 transition-opacity cursor-pointer flex items-center justify-center" 
+                aria-label="Search"
+              >
                 <Search className="w-[18px] h-[18px] text-carbon stroke-[1.5px]" />
               </button>
+
+              {/* Desktop Inline Search Drawer */}
+              <div 
+                className="hidden lg:flex items-center"
+                onMouseLeave={() => setIsSearchOpen(false)}
+              >
+                <AnimatePresence>
+                  {isSearchOpen && (
+                    <motion.div
+                      key="search-container-desktop"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="flex items-center"
+                    >
+                      <motion.form
+                        initial={{ width: 0, opacity: 0 }}
+                        animate={{ width: 180, opacity: 1 }}
+                        exit={{ width: 0, opacity: 0 }}
+                        transition={{ duration: 0.3, ease: 'easeOut' }}
+                        onSubmit={handleSearchSubmit}
+                        className="overflow-hidden mr-[8px]"
+                      >
+                        <input
+                          type="text"
+                          placeholder="Search..."
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          className="w-full bg-transparent border-b border-carbon outline-none text-[12px] pb-[2px]"
+                          autoFocus
+                        />
+                      </motion.form>
+
+                      {searchQuery.trim() && (
+                        <div className="absolute top-[100%] right-0 mt-[12px] w-[320px] bg-paper border border-smoke shadow-xl rounded-xl overflow-hidden z-50 flex flex-col max-h-[400px]">
+                          <div className="p-3 border-b border-smoke bg-stone/30">
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-graphite">Search Results</span>
+                          </div>
+                          <div className="overflow-y-auto">
+                            {isFetchingProducts ? (
+                              <div className="p-4 text-center text-[12px] text-graphite">Loading...</div>
+                            ) : suggestions.length > 0 ? (
+                              suggestions.map(p => (
+                                <Link 
+                                  key={p.id} 
+                                  to={`/product/${p.id}`} 
+                                  onClick={() => {
+                                    setIsSearchOpen(false);
+                                    setSearchQuery('');
+                                  }} 
+                                  className="flex items-center gap-3 p-3 hover:bg-stone/50 transition-colors border-b border-smoke last:border-0"
+                                >
+                                {(() => {
+                                  const imgSrc = p.image || (Array.isArray(p.images) && p.images.length > 0 ? (typeof p.images[0] === 'string' ? p.images[0] : p.images[0]?.image) : '');
+                                  return imgSrc ? (
+                                    <SmoothImage src={imgSrc} alt={p.name} className="w-[40px] h-[40px] object-cover rounded-md shrink-0" />
+                                  ) : (
+                                    <div className="w-[40px] h-[40px] bg-stone rounded-md shrink-0" />
+                                  );
+                                })()}
+                                  <div className="flex-1 min-w-0">
+                                    <h4 className="text-[13px] font-bold font-serif text-carbon truncate">{p.name}</h4>
+                                      <p className="text-[10px] uppercase font-bold tracking-widest text-graphite mt-[2px]">{p.brand}</p>
+                                  </div>
+                                </Link>
+                              ))
+                            ) : (
+                              <div className="p-4 text-center text-[12px] text-graphite">No products found.</div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
 
             {/* Account / Login */}
             {isLoading ? (
-              <div className="hidden md:flex w-[110px]" />
+              <div className="hidden lg:flex w-[110px]" />
             ) : user ? (
               <div 
-                className="hidden md:flex relative h-full items-center"
+                className="hidden lg:flex relative h-full items-center"
                 onMouseEnter={() => setIsProfileOpen(true)}
                 onMouseLeave={() => setIsProfileOpen(false)}
               >
@@ -399,7 +412,7 @@ export default function Header() {
                 </AnimatePresence>
               </div>
             ) : (
-              <Link to="/login" className="hidden md:flex text-[12px] font-bold uppercase tracking-widest hover:text-graphite transition-colors whitespace-nowrap">
+              <Link to="/login" className="hidden lg:flex text-[11px] xl:text-[12px] font-bold uppercase tracking-wider hover:text-graphite transition-colors whitespace-nowrap shrink-0">
                 Login / Register
               </Link>
             )}
@@ -413,6 +426,83 @@ export default function Header() {
                 </span>
               )}
             </Link>
+            {/* Mobile Full-Width Search Overlay Bar */}
+            <AnimatePresence>
+              {isSearchOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2 }}
+                  className="lg:hidden absolute top-full left-0 right-0 w-full bg-paper px-[16px] py-[10px] sm:py-[12px] z-50 flex items-center gap-[12px] border-b border-smoke shadow-md"
+                >
+                  <form onSubmit={handleSearchSubmit} className="flex-1 flex items-center gap-[10px]">
+                    <Search className="w-[18px] h-[18px] text-graphite shrink-0" />
+                    <input
+                      type="text"
+                      placeholder="Search sarees, collections..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="w-full bg-transparent border-b border-carbon outline-none text-[13px] py-[4px] text-carbon"
+                      autoFocus
+                    />
+                  </form>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSearchOpen(false);
+                      setSearchQuery('');
+                    }}
+                    className="p-[4px] text-carbon hover:opacity-70 shrink-0"
+                    aria-label="Close search"
+                  >
+                    <X className="w-[20px] h-[20px]" />
+                  </button>
+
+                  {/* Mobile Search Suggestions Dropdown */}
+                  {searchQuery.trim() && (
+                    <div className="absolute top-[100%] left-0 right-0 bg-paper border-b border-smoke shadow-xl overflow-hidden z-50 flex flex-col max-h-[70vh]">
+                      <div className="p-3 border-b border-smoke bg-stone/30">
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-graphite">Search Results</span>
+                      </div>
+                      <div className="overflow-y-auto">
+                        {isFetchingProducts ? (
+                          <div className="p-4 text-center text-[12px] text-graphite">Loading...</div>
+                        ) : suggestions.length > 0 ? (
+                          suggestions.map(p => (
+                            <Link 
+                              key={p.id} 
+                              to={`/product/${p.id}`} 
+                              onClick={() => {
+                                setIsSearchOpen(false);
+                                setSearchQuery('');
+                              }} 
+                              className="flex items-center gap-3 p-3 hover:bg-stone/50 transition-colors border-b border-smoke last:border-0"
+                            >
+                              {(() => {
+                                const imgSrc = p.image || (Array.isArray(p.images) && p.images.length > 0 ? (typeof p.images[0] === 'string' ? p.images[0] : p.images[0]?.image) : '');
+                                return imgSrc ? (
+                                  <SmoothImage src={imgSrc} alt={p.name} className="w-[40px] h-[40px] object-cover rounded-md shrink-0" />
+                                ) : (
+                                  <div className="w-[40px] h-[40px] bg-stone rounded-md shrink-0" />
+                                );
+                              })()}
+                              <div className="flex-1 min-w-0">
+                                <h4 className="text-[13px] font-bold font-serif text-carbon truncate">{p.name}</h4>
+                                <p className="text-[10px] uppercase font-bold tracking-widest text-graphite mt-[2px]">{p.brand}</p>
+                              </div>
+                            </Link>
+                          ))
+                        ) : (
+                          <div className="p-4 text-center text-[12px] text-graphite">No products found.</div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
         </div>
@@ -425,7 +515,7 @@ export default function Header() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-paper/95 backdrop-blur-md md:hidden flex flex-col"
+            className="fixed inset-0 z-[100] bg-paper/95 backdrop-blur-md lg:hidden flex flex-col"
           >
             <div className="container-custom h-[72px] flex items-center justify-between border-b border-smoke relative">
               <button 

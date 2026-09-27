@@ -137,7 +137,7 @@ export default function OtpVerification() {
     <PageTransition>
       <main className="w-full flex-grow flex items-center justify-center py-[72px] bg-stone/30 min-h-[calc(100vh-72px)]">
         <div className="w-full max-w-[540px] px-[16px]">
-          <div className="bg-paper p-[40px] md:p-[64px] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-smoke min-h-[440px] flex flex-col justify-center relative overflow-hidden">
+          <div className="bg-paper p-[32px] sm:p-[40px] md:p-[64px] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-smoke min-h-[440px] flex flex-col justify-center relative overflow-visible">
             
             <AnimatePresence mode="wait">
               {!isSuccess ? (

@@ -38,7 +38,7 @@ export default function AmbientBackground() {
     let targetY = y;
 
     // Random initial bounce velocity vector for mobile/tablet
-    const targetSpeed = 1.6;
+    const targetSpeed = 2.2;
     const initialAngle = Math.random() * Math.PI * 2;
     let vx = Math.cos(initialAngle) * targetSpeed;
     let vy = Math.sin(initialAngle) * targetSpeed;
@@ -150,9 +150,9 @@ export default function AmbientBackground() {
         className="absolute top-0 left-0 rounded-full
           blur-[45px] sm:blur-[60px] md:blur-[75px]
           bg-[radial-gradient(circle,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.45)_45%,transparent_70%)]
-          dark:bg-[radial-gradient(circle,rgba(0,0,0,1)_0%,rgba(0,0,0,0.75)_50%,transparent_70%)]
+          dark:bg-[radial-gradient(circle,rgba(255,255,255,0.85)_0%,rgba(255,255,255,0.45)_50%,transparent_70%)]
           max-md:bg-[radial-gradient(circle,rgba(0,0,0,1)_0%,rgba(0,0,0,0.75)_45%,rgba(0,0,0,0.35)_70%,transparent_100%)]
-          max-md:dark:bg-[radial-gradient(circle,rgba(0,0,0,1)_0%,rgba(0,0,0,0.95)_50%,rgba(0,0,0,0.5)_75%,transparent_100%)]
+          max-md:dark:bg-[radial-gradient(circle,rgba(255,255,255,1)_0%,rgba(255,255,255,0.95)_50%,rgba(255,255,255,0.5)_75%,transparent_100%)]
           will-change-transform opacity-90"
         // className="absolute top-0 left-0 rounded-full blur-[45px] sm:blur-[60px] md:blur-[75px] bg-[radial-gradient(circle,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.45)_45%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(0,0,0,1)_0%,rgba(0,0,0,0.75)_50%,transparent_70%)] will-change-transform opacity-90"
       />

@@ -8,7 +8,7 @@ import PageTransition from '../components/PageTransition';
 import { ProfileSkeleton, ConsultationListSkeleton } from '../components/Skeletons';
 import { fetchApi } from '../api';
 import { OrbitOtp } from '../components/OrbitOtp';
-import MobileInputField, { formatFullMobile, sanitizeIndianMobile, validateIndianMobile } from '../components/MobileInputField';
+import MobileInputField, { formatFullMobile, formatDisplayMobile, sanitizeIndianMobile, validateIndianMobile } from '../components/MobileInputField';
 
 type Tab = 'profile' | 'consultations';
 
@@ -392,10 +392,10 @@ export default function Profile() {
                                  </div>
                                </div>
                              ) : (
-                               <div className="flex justify-between items-center mt-[4px]">
-                                 <span className="block text-[15px] text-carbon font-medium">{user?.name}</span>
-                                 <button onClick={() => {setEditingField('name'); setEditName(user?.name || ''); setEditError(null); setShowEmailOtp(false);}} className="text-[12px] font-bold text-carbon hover:underline underline-offset-4">EDIT</button>
-                               </div>
+                               <div className="flex justify-between items-center gap-[12px] mt-[4px] w-full min-w-0">
+                                  <span className="block text-[14px] sm:text-[15px] text-carbon font-medium truncate min-w-0 flex-1" title={user?.name}>{user?.name}</span>
+                                  <button onClick={() => {setEditingField('name'); setEditName(user?.name || ''); setEditError(null); setShowEmailOtp(false);}} className="text-[12px] font-bold text-carbon hover:underline underline-offset-4 shrink-0">EDIT</button>
+                                </div>
                              )}
                            </div>
 
@@ -407,7 +407,7 @@ export default function Profile() {
                                  {showEmailOtp ? (
                                    <div className="bg-stone/30 backdrop-blur-sm p-[14px] sm:p-[24px] rounded-xl border border-smoke shadow-sm flex flex-col items-center mt-[8px] w-full max-w-full overflow-hidden">
                                      <h3 className="text-[16px] sm:text-[18px] font-serif font-semibold mb-[8px]">Verify Mobile Change</h3>
-                                     <p className="text-[12px] sm:text-[13px] text-graphite mb-[16px] sm:mb-[24px] text-center max-w-full break-words px-[4px]">We sent a verification code to your email to authorize changing your mobile to<br/><strong className="text-carbon break-all">{formatFullMobile(editMobile)}</strong></p>
+                                     <p className="text-[12px] sm:text-[13px] text-graphite mb-[16px] sm:mb-[24px] text-center max-w-full break-words px-[4px]">We sent a verification code to your email to authorize changing your mobile to<br/><strong className="text-carbon break-all">{formatDisplayMobile(editMobile)}</strong></p>
                                      
                                      <OrbitOtp otp={emailOtp} onChange={handleOtpChange} onKeyDown={handleOtpKeyDown} onPaste={handleOtpPaste} isLoading={isEditLoading} isSuccess={isOtpSuccess} errorMsg={editError} otpInputRefs={otpInputRefs} />
                                      
@@ -436,7 +436,7 @@ export default function Profile() {
                                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-[16px]">
                                        <div>
                                          <label className="text-[11px] font-semibold text-graphite mb-[4px] block">Old Mobile</label>
-                                         <input type="text" disabled value={user?.mobile || 'N/A'} className="input-field !bg-stone/50 text-[14px] py-[10px] outline-none opacity-70" />
+                                         <input type="text" disabled value={formatDisplayMobile(user?.mobile) || 'N/A'} className="input-field !bg-stone/50 text-[14px] py-[10px] outline-none opacity-70" />
                                        </div>
                                        <div>
                                          <label className="text-[11px] font-semibold text-graphite mb-[4px] block">New Mobile</label>
@@ -459,10 +459,10 @@ export default function Profile() {
                                  )}
                                </div>
                              ) : (
-                               <div className="flex justify-between items-center mt-[4px]">
-                                 <span className="block text-[15px] text-carbon font-medium">{user?.mobile || 'Not set'}</span>
-                                 <button onClick={() => {setEditingField('mobile'); setEditMobile(sanitizeIndianMobile(user?.mobile || '')); setEditError(null); setShowEmailOtp(false);}} className="text-[12px] font-bold text-carbon hover:underline underline-offset-4">EDIT</button>
-                               </div>
+                               <div className="flex justify-between items-center gap-[12px] mt-[4px] w-full min-w-0">
+                                  <span className="block text-[14px] sm:text-[15px] text-carbon font-medium truncate min-w-0 flex-1" title={formatDisplayMobile(user?.mobile) || 'Not set'}>{formatDisplayMobile(user?.mobile) || 'Not set'}</span>
+                                  <button onClick={() => {setEditingField('mobile'); setEditMobile(sanitizeIndianMobile(user?.mobile || '')); setEditError(null); setShowEmailOtp(false);}} className="text-[12px] font-bold text-carbon hover:underline underline-offset-4 shrink-0">EDIT</button>
+                                </div>
                              )}
                            </div>
 
@@ -503,7 +503,7 @@ export default function Profile() {
                                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-[16px]">
                                        <div>
                                          <label className="text-[11px] font-semibold text-graphite">Old Email</label>
-                                         <input type="text" disabled value={user?.email || ''} className="input-field !bg-stone/50 text-[14px] py-[10px] outline-none mt-[4px] opacity-70" />
+                                         <input type="text" disabled value={user?.email || ''} title={user?.email || ''} className="input-field !bg-stone/50 text-[14px] py-[10px] outline-none mt-[4px] opacity-70 truncate" />
                                        </div>
                                        <div>
                                          <label className="text-[11px] font-semibold text-graphite">New Email</label>
@@ -519,10 +519,10 @@ export default function Profile() {
                                  )}
                                </div>
                              ) : (
-                               <div className="flex justify-between items-center mt-[4px]">
-                                 <span className="block text-[15px] text-carbon font-medium">{user?.email}</span>
-                                 <button onClick={() => {setEditingField('email'); setEditEmail(user?.email || ''); setEditError(null); setShowEmailOtp(false);}} className="text-[12px] font-bold text-carbon hover:underline underline-offset-4">EDIT</button>
-                               </div>
+                               <div className="flex justify-between items-center gap-[12px] mt-[4px] w-full min-w-0">
+                                  <span className="block text-[14px] sm:text-[15px] text-carbon font-medium truncate min-w-0 flex-1" title={user?.email}>{user?.email}</span>
+                                  <button onClick={() => {setEditingField('email'); setEditEmail(user?.email || ''); setEditError(null); setShowEmailOtp(false);}} className="text-[12px] font-bold text-carbon hover:underline underline-offset-4 shrink-0">EDIT</button>
+                                </div>
                              )}
                            </div>
                         </div>
@@ -596,11 +596,11 @@ export default function Profile() {
                                 </div>
                                 <div>
                                   <span className="block text-[11px] font-bold uppercase tracking-widest text-graphite mb-[4px]">Mobile</span>
-                                  <span className="block text-[13px] text-carbon font-medium">+91 {consult.mobile}</span>
+                                  <a href={`tel:+91${consult.mobile}`} className="block text-[13px] text-carbon font-medium hover:underline break-all">+91 {consult.mobile}</a>
                                 </div>
                                 <div className="sm:col-span-2 lg:col-span-1">
                                   <span className="block text-[11px] font-bold uppercase tracking-widest text-graphite mb-[4px]">Email</span>
-                                  <span className="block text-[13px] text-carbon font-medium">{consult.email}</span>
+                                  <a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(consult.email)}`} target="_blank" rel="noopener noreferrer" className="block text-[13px] text-carbon font-medium hover:underline break-all" title={consult.email}>{consult.email}</a>
                                 </div>
                               </div>
                               

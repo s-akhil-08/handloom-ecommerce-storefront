@@ -43,8 +43,10 @@ export default function Footer() {
   const hasMoreCategories = categories.length > 6;
 
   return (
-    <footer className="bg-stone text-carbon pt-[72px] pb-[48px] w-full mt-[72px] border-t border-smoke">
-      <div className="container-custom grid grid-cols-1 md:grid-cols-4 gap-[48px]">
+    <footer className="bg-stone/50 backdrop-blur-md text-carbon pt-[72px] pb-[48px] w-full mt-[72px] border-t border-smoke">
+      {/* <div className="container-custom max-w-[960px] grid grid-cols-1 md:grid-cols-3 gap-[32px] md:gap-[80px] lg:gap-[100px]"> */}
+      <div className="container-custom max-w-[1100px] grid grid-cols-1 md:grid-cols-3 gap-[32px] md:gap-[70px] lg:gap-[100px]">
+
         
         <div>
           <h3 className="font-sans text-[13px] font-bold mb-[24px] uppercase tracking-wider">SURYA TEJA HANDLOOM</h3>
@@ -113,7 +115,7 @@ export default function Footer() {
                       +91 93815 13921
                     </a>
                   </div>
-                  <a href="mailto:suryatejagadwalsareehouse@gmail.com"
+                  <a href="https://mail.google.com/mail/?view=cm&fs=1&to=suryatejagadwalsareehouse@gmail.com" target="_blank" rel="noopener noreferrer"
                     className="flex w-full min-w-0 items-start gap-2 text-graphite transition-colors hover:text-carbon">
                     <Mail className="mt-[2px] h-[14px] w-[14px] shrink-0" />
                     <span className="min-w-0 break-all">
@@ -136,8 +138,8 @@ export default function Footer() {
 
       </div>
 
-      <div className="container-custom mt-[72px] pt-[32px] border-t border-smoke flex justify-end">
-        <div className="flex flex-col items-end gap-[20px]">
+      <div className="container-custom mt-[48px] md:mt-[72px] pt-[32px] border-t border-smoke flex justify-start">
+        <div className="flex flex-col items-start gap-[16px] md:gap-[20px]">
           <span className="text-[11px] font-bold uppercase tracking-widest text-carbon">Follow Us</span>
           <div className="flex gap-[24px] items-center">
             <a href="https://whatsapp.com/channel/0029VbDaNuR3AzNUaSWqye0H" aria-label="WhatsApp" className="text-graphite hover:text-carbon transition-colors">

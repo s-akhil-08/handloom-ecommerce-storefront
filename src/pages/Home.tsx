@@ -7,6 +7,7 @@ import { ProductCardSkeleton } from '../components/Skeletons';
 import { fetchApi } from '../api';
 import { useToast } from '../context/ToastContext';
 import type { Product, Category } from '../data/mockData';
+import { useHorizontalMouseScroll } from '../hooks/useHorizontalMouseScroll';
 
 import SmoothImage from '../components/SmoothImage';
 
@@ -36,6 +37,11 @@ export default function Home() {
   const { addToast } = useToast();
   
   const scrollRef = useRef<HTMLDivElement>(null);
+  const newArrivalsRef = useRef<HTMLDivElement>(null);
+
+  // Enable mouse wheel (without Shift/Ctrl) and mouse drag scrolling for Categories and New Arrivals rails
+  useHorizontalMouseScroll(scrollRef, [categories]);
+  useHorizontalMouseScroll(newArrivalsRef, [newArrivals]);
 
   const handleScroll = () => {
     if (scrollRef.current) {
@@ -96,7 +102,7 @@ export default function Home() {
           <div 
             ref={scrollRef}
             onScroll={handleScroll}
-            className="flex overflow-x-auto gap-[24px] scroll-smooth scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0"
+            className="flex overflow-x-auto gap-[24px] scroll-smooth scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0 cursor-grab active:cursor-grabbing select-none"
           >
             {categories.map((category, i) => (
               <div key={category.id} className="w-[80vw] md:w-[320px] lg:w-[400px] shrink-0">
@@ -142,7 +148,8 @@ export default function Home() {
             </div>
           ) : (
             <div 
-              className="flex overflow-x-auto gap-[20px] md:gap-[24px] scroll-smooth scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0"
+              ref={newArrivalsRef}
+              className="flex overflow-x-auto gap-[20px] md:gap-[24px] scroll-smooth scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0 cursor-grab active:cursor-grabbing select-none"
             >
               {newArrivals.map((product, i) => (
                 <div key={product.id} className="w-[260px] sm:w-[280px] md:w-[300px] shrink-0">
