@@ -23,12 +23,14 @@ const Signup = lazy(() => import('./pages/Signup'));
 const OtpVerification = lazy(() => import('./pages/OtpVerification'));
 const AboutUs = lazy(() => import('./pages/AboutUs'));
 
+import { ProductDetailsSkeleton } from './components/Skeletons';
+
 function AnimatedRoutes() {
   const location = useLocation();
   
   return (
     <div className="flex-1 relative z-10">
-      <Suspense fallback={null}>
+      <Suspense fallback={<ProductDetailsSkeleton />}>
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<Home />} />
           <Route path="/products" element={<Products />} />

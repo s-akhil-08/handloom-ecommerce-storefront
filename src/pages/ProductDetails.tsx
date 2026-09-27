@@ -27,46 +27,63 @@ export default function ProductDetails() {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
 
   useEffect(() => {
+    let isMounted = true;
     const fetchData = async () => {
       if (!id) return;
       setLoading(true);
       setSelectedVariant(null);
+      setProduct(null);
+      setRecommendations([]);
+
       try {
         const prodData = await fetchApi(`/api/products/${id}/`);
+        if (!isMounted) return;
         setProduct(prodData);
         setActiveImageIndex(0);
         incrementViewCount();
+        setLoading(false);
 
-        // Fetch recommendations based on category with dynamic backfill for scalability
+        // Non-blocking asynchronous recommendation fetch
         const catId = typeof prodData.category === 'object' ? prodData.category?.id : prodData.category;
         if (catId) {
-          const allProductsData = await fetchApi(`/api/products/?category=${catId}`);
-          let productList = Array.isArray(allProductsData) ? allProductsData : (allProductsData?.results || []);
-          productList = productList.filter((p: Product) => p.id !== prodData.id);
+          fetchApi(`/api/products/?category=${catId}`)
+            .then(async (allProductsData) => {
+              if (!isMounted) return;
+              let productList = Array.isArray(allProductsData) ? allProductsData : (allProductsData?.results || []);
+              productList = productList.filter((p: Product) => p.id !== prodData.id);
 
-          // If category recommendations are less than 8, backfill with top general products
-          if (productList.length < 8) {
-            try {
-              const generalData = await fetchApi('/api/products/');
-              const generalList = Array.isArray(generalData) ? generalData : (generalData?.results || []);
-              const extraProducts = generalList.filter(
-                (p: Product) => p.id !== prodData.id && !productList.some((item: Product) => item.id === p.id)
-              );
-              productList = [...productList, ...extraProducts];
-            } catch {
-              // Ignore fallback error
-            }
-          }
+              if (productList.length < 8) {
+                try {
+                  const generalData = await fetchApi('/api/products/');
+                  if (!isMounted) return;
+                  const generalList = Array.isArray(generalData) ? generalData : (generalData?.results || []);
+                  const extraProducts = generalList.filter(
+                    (p: Product) => p.id !== prodData.id && !productList.some((item: Product) => item.id === p.id)
+                  );
+                  productList = [...productList, ...extraProducts];
+                } catch {
+                  // Ignore fallback error
+                }
+              }
 
-          setRecommendations(productList.slice(0, 12));
+              if (isMounted) {
+                setRecommendations(productList.slice(0, 12));
+              }
+            })
+            .catch(() => {});
         }
       } catch (error: any) {
-        addToast(error.message || 'Error fetching product data. Please try again.', 'error');
-      } finally {
-        setLoading(false);
+        if (isMounted) {
+          addToast(error.message || 'Error fetching product data. Please try again.', 'error');
+          setLoading(false);
+        }
       }
     };
     fetchData();
+
+    return () => {
+      isMounted = false;
+    };
   }, [id]);
 
 

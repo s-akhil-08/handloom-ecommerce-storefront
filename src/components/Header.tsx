@@ -321,11 +321,14 @@ export default function Header() {
                                 }} 
                                 className="flex items-center gap-3 p-3 hover:bg-stone/50 transition-colors border-b border-smoke last:border-0"
                               >
-                                {p.images && p.images.length > 0 ? (
-                                  <SmoothImage src={p.images[0].image} alt={p.name} className="w-[40px] h-[40px] object-cover rounded-md" />
+                              {(() => {
+                                const imgSrc = p.image || (Array.isArray(p.images) && p.images.length > 0 ? (typeof p.images[0] === 'string' ? p.images[0] : p.images[0]?.image) : '');
+                                return imgSrc ? (
+                                  <SmoothImage src={imgSrc} alt={p.name} className="w-[40px] h-[40px] object-cover rounded-md shrink-0" />
                                 ) : (
-                                  <div className="w-[40px] h-[40px] bg-stone rounded-md" />
-                                )}
+                                  <div className="w-[40px] h-[40px] bg-stone rounded-md shrink-0" />
+                                );
+                              })()}
                                 <div className="flex-1 min-w-0">
                                   <h4 className="text-[13px] font-bold font-serif text-carbon truncate">{p.name}</h4>
                                     <p className="text-[10px] uppercase font-bold tracking-widest text-graphite mt-[2px]">{p.brand}</p>
