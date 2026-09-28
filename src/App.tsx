@@ -10,6 +10,7 @@ import Footer from './components/Footer';
 import AmbientBackground from './components/AmbientBackground';
 
 import Home from './pages/Home';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 
 const GuestLimitPopup = lazy(() => import('./components/GuestLimitPopup'));
 const VideoConsultation = lazy(() => import('./components/VideoConsultation'));
@@ -55,6 +56,7 @@ export default function App() {
           <GuestLimitProvider>
             <WishlistProvider>
               <Router>
+                <SpeedInsights />
                 <Suspense fallback={null}>
                   <GuestLimitPopup />
                   <VideoConsultation />
