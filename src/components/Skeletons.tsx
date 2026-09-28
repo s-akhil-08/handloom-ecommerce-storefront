@@ -69,6 +69,31 @@ export function ProductDetailsSkeleton() {
           </div>
         </div>
       </div>
+
+      {/* You May Also Like Recommendations Skeleton Section */}
+      <div className="pt-[48px] border-t border-smoke mt-[48px]">
+        <div className="flex justify-between items-end mb-[24px]">
+          <div>
+            <Skeleton className="h-[28px] w-[200px] rounded mb-3" />
+            <div className="flex gap-3">
+              <Skeleton className="h-[16px] w-[80px] rounded" />
+              <Skeleton className="h-[16px] w-[110px] rounded" />
+              <Skeleton className="h-[16px] w-[90px] rounded" />
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <Skeleton className="w-[36px] h-[36px] rounded-full" />
+            <Skeleton className="w-[36px] h-[36px] rounded-full" />
+          </div>
+        </div>
+        <div className="flex gap-[20px] md:gap-[24px] overflow-hidden py-[8px]">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="w-[72vw] max-w-[260px] sm:max-w-none sm:w-[280px] md:w-[300px] shrink-0">
+              <ProductCardSkeleton />
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -108,3 +133,29 @@ export function ConsultationListSkeleton() {
     </div>
   );
 }
+
+export function ShowcaseSectionSkeleton() {
+  return (
+    <section className="container-custom py-[48px] border-t border-smoke">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[32px] md:gap-[48px] items-center">
+        {/* Image Skeleton */}
+        <div className="w-full aspect-[4/3] rounded-[20px] overflow-hidden">
+          <Skeleton className="w-full h-full rounded-[20px]" />
+        </div>
+
+        {/* Text Details Skeleton */}
+        <div className="flex flex-col items-center lg:items-start text-center lg:text-left px-[16px] lg:px-[24px]">
+          <Skeleton className="h-[32px] sm:h-[40px] w-[75%] rounded mb-[20px]" />
+          <div className="w-full space-y-3 mb-[28px] max-w-lg">
+            <Skeleton className="h-[14px] w-[100%] rounded" />
+            <Skeleton className="h-[14px] w-[95%] rounded" />
+            <Skeleton className="h-[14px] w-[88%] rounded" />
+            <Skeleton className="h-[14px] w-[60%] rounded" />
+          </div>
+          <Skeleton className="h-[20px] w-[160px] rounded" />
+        </div>
+      </div>
+    </section>
+  );
+}
+

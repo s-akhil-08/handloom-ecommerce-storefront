@@ -10,9 +10,10 @@ import { useToast } from '../context/ToastContext';
 import { useGuestLimit } from '../context/GuestLimitContext';
 import PageTransition from '../components/PageTransition';
 import ProductCard from '../components/ProductCard';
-import { ProductDetailsSkeleton } from '../components/Skeletons';
+import { ProductDetailsSkeleton, ProductCardSkeleton } from '../components/Skeletons';
 import { fetchApi } from '../api';
 import SmoothImage from '../components/SmoothImage';
+import GooeyPagination from '../components/GooeyPagination';
 
 export default function ProductDetails() {
   const { id } = useParams();
@@ -24,61 +25,80 @@ export default function ProductDetails() {
   const [product, setProduct] = useState<Product | null>(null);
   const [recommendations, setRecommendations] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingRecs, setLoadingRecs] = useState(true);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
+  const [galleryProgressFloat, setGalleryProgressFloat] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
     const fetchData = async () => {
       if (!id) return;
       setLoading(true);
+      setLoadingRecs(true);
       setSelectedVariant(null);
       setProduct(null);
       setRecommendations([]);
 
+      const predictedCatId = id.includes('-') ? id.split('-')[0] : null;
+
+      // Launch main product, category products, and catalog fallback in PARALLEL
+      const productPromise = fetchApi(`/api/products/${id}/`);
+      const catPromise = predictedCatId ? fetchApi(`/api/products/?category=${predictedCatId}&page_size=12`) : null;
+      const allPromise = fetchApi('/api/products/?page_size=12');
+
       try {
-        const prodData = await fetchApi(`/api/products/${id}/`);
+        const prodData = await productPromise;
         if (!isMounted) return;
+
         setProduct(prodData);
         setActiveImageIndex(0);
         incrementViewCount();
         setLoading(false);
 
-        // Non-blocking asynchronous recommendation fetch
-        const catId = typeof prodData.category === 'object' ? prodData.category?.id : prodData.category;
-        if (catId) {
-          fetchApi(`/api/products/?category=${catId}`)
-            .then(async (allProductsData) => {
-              if (!isMounted) return;
-              let productList = Array.isArray(allProductsData) ? allProductsData : (allProductsData?.results || []);
-              productList = productList.filter((p: Product) => p.id !== prodData.id);
+        const actualCatId = typeof prodData.category === 'object' ? (prodData.category as any)?.id : prodData.category;
+        const categoryToUse = actualCatId || predictedCatId;
 
-              if (productList.length < 8) {
-                try {
-                  const generalData = await fetchApi('/api/products/');
-                  if (!isMounted) return;
-                  const generalList = Array.isArray(generalData) ? generalData : (generalData?.results || []);
-                  const extraProducts = generalList.filter(
-                    (p: Product) => p.id !== prodData.id && !productList.some((item: Product) => item.id === p.id)
-                  );
-                  productList = [...productList, ...extraProducts];
-                } catch {
-                  // Ignore fallback error
-                }
-              }
+        const [catData, allData] = await Promise.all([
+          catPromise && String(categoryToUse) === String(predictedCatId)
+            ? catPromise
+            : (categoryToUse ? fetchApi(`/api/products/?category=${categoryToUse}&page_size=12`) : Promise.resolve([])),
+          allPromise
+        ]);
 
-              if (isMounted) {
-                setRecommendations(productList.slice(0, 12));
-              }
-            })
-            .catch(() => {});
+        if (!isMounted) return;
+
+        let catList = Array.isArray(catData) ? catData : (catData?.results || []);
+        let allList = Array.isArray(allData) ? allData : (allData?.results || []);
+
+        catList = catList.filter((p: Product) => p.id !== prodData.id);
+        allList = allList.filter((p: Product) => p.id !== prodData.id);
+
+        // Combine category items first, followed by general catalog items for a full 12-item list
+        const combinedMap = new Map<string, Product>();
+        catList.forEach((p: Product) => combinedMap.set(p.id, p));
+        allList.forEach((p: Product) => {
+          if (!combinedMap.has(p.id)) {
+            combinedMap.set(p.id, p);
+          }
+        });
+
+        const finalRecommendations = Array.from(combinedMap.values()).slice(0, 12);
+
+        if (isMounted) {
+          setRecommendations(finalRecommendations);
         }
       } catch (error: any) {
         if (isMounted) {
           addToast(error.message || 'Error fetching product data. Please try again.', 'error');
           setLoading(false);
         }
+      } finally {
+        if (isMounted) {
+          setLoadingRecs(false);
+        }
       }
     };
+
     fetchData();
 
     return () => {
@@ -129,6 +149,14 @@ export default function ProductDetails() {
     }
   };
 
+  const handleRecFilterChange = (e: React.MouseEvent, filter: 'all' | 'category' | 'new') => {
+    e.preventDefault();
+    setRecFilter(filter);
+    if (recScrollRef.current) {
+      recScrollRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+    }
+  };
+
   const activeGallery = useMemo(() => {
     if (selectedVariant) {
       if (Array.isArray(selectedVariant.images) && selectedVariant.images.length > 0) {
@@ -158,12 +186,27 @@ export default function ProductDetails() {
 
   useEffect(() => {
     if (orderedVariants.length > 0) {
+      const searchParams = new URLSearchParams(window.location.search);
+      const targetVariantId = searchParams.get('variant');
+      const targetColor = searchParams.get('color');
+
+      let match: ProductVariant | undefined;
+      if (targetVariantId) {
+        match = orderedVariants.find((v) => String(v.id) === String(targetVariantId));
+      }
+      if (!match && targetColor) {
+        match = orderedVariants.find(
+          (v) => (v.color || '').trim().toLowerCase() === targetColor.trim().toLowerCase()
+        );
+      }
+
       setSelectedVariant((prev) => {
+        if (match) return match;
         if (!prev) return orderedVariants[0];
-        const match = orderedVariants.find(
+        const prevMatch = orderedVariants.find(
           (v) => (v.color || '').trim().toLowerCase() === (prev.color || '').trim().toLowerCase()
         );
-        return match || orderedVariants[0];
+        return prevMatch || orderedVariants[0];
       });
     } else {
       setSelectedVariant(null);
@@ -257,9 +300,12 @@ export default function ProductDetails() {
     if (scrollContainerRef.current) {
       const container = scrollContainerRef.current;
       const scrollPosition = container.scrollLeft;
-      const clientWidth = container.clientWidth;
+      const clientWidth = container.clientWidth || 1;
       
-      const newIndex = Math.round(scrollPosition / clientWidth);
+      const rawProgress = scrollPosition / clientWidth;
+      setGalleryProgressFloat(rawProgress);
+
+      const newIndex = Math.round(rawProgress);
       if (newIndex !== activeImageIndex) {
         setActiveImageIndex(newIndex);
       }
@@ -312,11 +358,11 @@ export default function ProductDetails() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.96 }}
                   transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="w-full flex flex-col-reverse md:flex-row gap-[16px] items-center md:items-start justify-center"
+                  className="w-full flex flex-col md:flex-row gap-[16px] items-center md:items-start justify-center"
                 >
-                  {/* Vertical (Desktop) / Horizontal (Mobile) Gallery Thumbnails */}
+                  {/* Desktop Vertical Gallery Thumbnails */}
                   {activeGallery.length > 1 && (
-                    <div className="flex md:flex-col gap-[10px] overflow-x-auto md:overflow-y-auto max-w-full md:max-h-[480px] scrollbar-hide p-[2px]">
+                    <div className="hidden md:flex flex-col gap-[10px] overflow-y-auto max-h-[480px] scrollbar-hide p-[2px]">
                       {activeGallery.map((mediaUrl, index) => (
                         <button
                           key={index}
@@ -338,7 +384,7 @@ export default function ProductDetails() {
                     </div>
                   )}
 
-                  {/* Main Image Viewport */}
+                  {/* Main Image Viewport & Mobile Controls */}
                   <div className="w-full flex flex-col items-center flex-1 max-w-[380px]">
                     <div 
                       ref={scrollContainerRef}
@@ -369,16 +415,39 @@ export default function ProductDetails() {
                       ))}
                     </div>
                     
-                    {/* Pagination Dots for Mobile */}
+                    {/* Sticky Gooey Blob Pagination Dots Directly Below Main Image */}
                     {activeGallery.length > 1 && (
-                      <div className="flex md:hidden gap-[12px] mt-[16px]">
-                        {activeGallery.map((_, index) => (
+                      <div className="flex justify-center w-full my-[14px]">
+                        <GooeyPagination
+                          total={activeGallery.length}
+                          activeIndex={activeImageIndex}
+                          progressFloat={galleryProgressFloat}
+                          onSelect={scrollToImage}
+                          size="md"
+                        />
+                      </div>
+                    )}
+
+                    {/* Mobile Horizontal Gallery Thumbnails Row Directly Below Dots (Matching Screenshot 2) */}
+                    {activeGallery.length > 1 && (
+                      <div className="flex md:hidden gap-[10px] overflow-x-auto max-w-full scrollbar-hide p-[2px] justify-center">
+                        {activeGallery.map((mediaUrl, index) => (
                           <button
                             key={index}
                             onClick={() => scrollToImage(index)}
-                            className={`h-[8px] rounded-full transition-all duration-300 ${activeImageIndex === index ? 'w-[24px] bg-carbon' : 'w-[8px] bg-graphite/40 hover:bg-graphite/70'}`}
-                            aria-label={`Go to slide ${index + 1}`}
-                          />
+                            className={`w-[56px] h-[70px] rounded-lg overflow-hidden shrink-0 border-2 transition-all duration-200 ${
+                              activeImageIndex === index 
+                                ? 'border-carbon shadow-md scale-105' 
+                                : 'border-transparent opacity-70 hover:opacity-100 hover:border-smoke'
+                            }`}
+                            aria-label={`Select image ${index + 1}`}
+                          >
+                            {isVideo(mediaUrl) ? (
+                              <video src={mediaUrl} className="w-full h-full object-cover pointer-events-none" />
+                            ) : (
+                              <SmoothImage src={mediaUrl} alt={`Thumbnail ${index + 1}`} className="w-full h-full object-cover" />
+                            )}
+                          </button>
                         ))}
                       </div>
                     )}
@@ -503,7 +572,8 @@ export default function ProductDetails() {
                 {/* Minimalist Blended Filter Tabs */}
                 <div className="flex items-center gap-[12px] sm:gap-[16px] mt-[12px] overflow-x-auto scrollbar-hide py-[2px]">
                   <button
-                    onClick={() => setRecFilter('all')}
+                    type="button"
+                    onClick={(e) => handleRecFilterChange(e, 'all')}
                     className={`text-[11px] uppercase tracking-widest font-sans transition-all duration-200 pb-[4px] border-b-2 whitespace-nowrap ${
                       recFilter === 'all'
                         ? 'border-carbon text-carbon font-bold'
@@ -514,7 +584,8 @@ export default function ProductDetails() {
                   </button>
                   <span className="text-smoke text-[10px] select-none">•</span>
                   <button
-                    onClick={() => setRecFilter('category')}
+                    type="button"
+                    onClick={(e) => handleRecFilterChange(e, 'category')}
                     className={`text-[11px] uppercase tracking-widest font-sans transition-all duration-200 pb-[4px] border-b-2 whitespace-nowrap ${
                       recFilter === 'category'
                         ? 'border-carbon text-carbon font-bold'
@@ -525,7 +596,8 @@ export default function ProductDetails() {
                   </button>
                   <span className="text-smoke text-[10px] select-none">•</span>
                   <button
-                    onClick={() => setRecFilter('new')}
+                    type="button"
+                    onClick={(e) => handleRecFilterChange(e, 'new')}
                     className={`text-[11px] uppercase tracking-widest font-sans transition-all duration-200 pb-[4px] border-b-2 whitespace-nowrap ${
                       recFilter === 'new'
                         ? 'border-carbon text-carbon font-bold'
@@ -540,6 +612,7 @@ export default function ProductDetails() {
               {filteredRecommendations.length > 0 && (
                 <div className="flex items-center gap-[8px] self-end sm:self-auto shrink-0">
                   <button
+                    type="button"
                     onClick={() => scrollRecs('left')}
                     className="w-[36px] h-[36px] rounded-full border border-smoke bg-paper hover:bg-stone text-carbon flex items-center justify-center transition-colors shadow-sm"
                     aria-label="Scroll left recommendations"
@@ -547,6 +620,7 @@ export default function ProductDetails() {
                     <ChevronLeft className="w-[18px] h-[18px]" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => scrollRecs('right')}
                     className="w-[36px] h-[36px] rounded-full border border-smoke bg-paper hover:bg-stone text-carbon flex items-center justify-center transition-colors shadow-sm"
                     aria-label="Scroll right recommendations"
@@ -557,22 +631,30 @@ export default function ProductDetails() {
               )}
             </div>
             
-            {filteredRecommendations.length === 0 ? (
+            {loadingRecs ? (
+              <div className="flex gap-[20px] md:gap-[24px] overflow-x-auto scrollbar-hide py-[8px] px-[2px] min-h-[380px]">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="w-[72vw] max-w-[260px] sm:max-w-none sm:w-[280px] md:w-[300px] shrink-0">
+                    <ProductCardSkeleton />
+                  </div>
+                ))}
+              </div>
+            ) : filteredRecommendations.length === 0 ? (
               <div className="text-left py-8 text-graphite text-[14px]">No items found matching this filter.</div>
             ) : (
               <>
                 <div 
                   ref={recScrollRef}
-                  className="flex gap-[20px] md:gap-[24px] overflow-x-auto snap-x snap-mandatory scrollbar-hide py-[8px] px-[2px]"
+                  className="flex gap-[20px] md:gap-[24px] overflow-x-auto snap-x snap-mandatory scrollbar-hide py-[8px] px-[2px] min-h-[380px]"
                 >
-                  <AnimatePresence mode="popLayout">
+                  <AnimatePresence mode="sync">
                     {filteredRecommendations.map((recProduct, i) => (
                       <motion.div
                         key={`${recFilter}-${recProduct.id}`}
-                        initial={{ opacity: 0, y: 8 }}
+                        initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        transition={{ duration: 0.25, delay: (i % 4) * 0.03 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2, delay: (i % 4) * 0.02 }}
                         className="w-[72vw] max-w-[260px] sm:max-w-none sm:w-[280px] md:w-[300px] shrink-0 snap-start"
                       >
                         <ProductCard product={recProduct} showDescription={true} />
@@ -682,20 +764,15 @@ export default function ProductDetails() {
                 </AnimatePresence>
               </div>
               
-              {/* Mobile Navigation Dots */}
+              {/* Mobile Navigation Dots with Gooey Effect */}
               {allImages.length > 1 && (
-                <div className="absolute bottom-[48px] left-1/2 -translate-x-1/2 flex gap-[8px] z-[10010]">
-                  {allImages.map((_, index) => (
-                    <button
-                      key={index}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setFullScreenIndex(index);
-                      }}
-                      className={`h-[8px] rounded-full transition-all duration-300 ${fullScreenIndex === index ? 'w-[24px] bg-paper' : 'w-[8px] bg-paper/50 hover:bg-paper/80'}`}
-                      aria-label={`Go to image ${index + 1}`}
-                    />
-                  ))}
+                <div className="absolute bottom-[48px] left-1/2 -translate-x-1/2 flex justify-center z-[10010]" onClick={(e) => e.stopPropagation()}>
+                  <GooeyPagination
+                    total={allImages.length}
+                    activeIndex={fullScreenIndex}
+                    onSelect={(index) => setFullScreenIndex(index)}
+                    size="md"
+                  />
                 </div>
               )}
             </motion.div>

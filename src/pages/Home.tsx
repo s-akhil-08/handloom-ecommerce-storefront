@@ -1,7 +1,7 @@
 import { useRef, useEffect, useState } from 'react';
 import PageTransition from '../components/PageTransition';
 import CategoryTile from '../components/CategoryTile';
-import ProductCard from '../components/ProductCard';
+import NewArrivalCard from '../components/NewArrivalCard';
 import { MoveRight } from 'lucide-react';
 import { ProductCardSkeleton } from '../components/Skeletons';
 import { fetchApi } from '../api';
@@ -9,7 +9,7 @@ import { useToast } from '../context/ToastContext';
 import type { Product, Category } from '../data/mockData';
 import { useHorizontalMouseScroll } from '../hooks/useHorizontalMouseScroll';
 
-import SmoothImage from '../components/SmoothImage';
+import GadwalWeavingShowcaseSection from '../components/GadwalWeavingShowcaseSection';
 
 const INITIAL_CATEGORIES: Category[] = [
   {
@@ -32,7 +32,7 @@ const INITIAL_CATEGORIES: Category[] = [
 export default function Home() {
   const [newArrivals, setNewArrivals] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>(INITIAL_CATEGORIES);
-  const [loading, setLoading] = useState(true);
+  const [loadingNewArrivals, setLoadingNewArrivals] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
   const { addToast } = useToast();
   
@@ -62,36 +62,38 @@ export default function Home() {
   }, [categories]);
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [productsData, categoriesData] = await Promise.all([
-          fetchApi('/api/products/?isNewArrival=true'),
-          fetchApi('/api/categories/')
-        ]);
-        
+    // Fetch New Arrivals independently for instant rendering
+    fetchApi('/api/products/?isNewArrival=true')
+      .then((productsData) => {
         let fetchedNewArrivals = productsData.results || productsData || [];
         if (!Array.isArray(fetchedNewArrivals)) fetchedNewArrivals = [];
-
         setNewArrivals(fetchedNewArrivals);
+      })
+      .catch((error: any) => {
+        addToast(error.message || 'Failed to fetch new arrivals.', 'error');
+      })
+      .finally(() => {
+        setLoadingNewArrivals(false);
+      });
 
+    // Fetch Categories independently
+    fetchApi('/api/categories/')
+      .then((categoriesData) => {
         if (Array.isArray(categoriesData) && categoriesData.length > 0) {
           setCategories(categoriesData);
         }
-      } catch (error: any) {
-        addToast(error.message || 'Failed to fetch home data. Please try again.', 'error');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
+      })
+      .catch((error: any) => {
+        addToast(error.message || 'Failed to fetch categories.', 'error');
+      });
   }, []);
 
   return (
     <PageTransition>
       <main className="w-full">
         {/* Categories Horizontal Scroll */}
-        <section className="container-custom py-[48px] min-h-[460px] overflow-hidden">
-          <div className="flex justify-between items-end mb-[24px]">
+        <section className="container-custom py-[32px] md:py-[40px] min-h-[420px] overflow-hidden">
+          <div className="flex justify-between items-end mb-[16px] md:mb-[20px]">
             <h2 className="text-[12px] font-bold uppercase tracking-widest text-carbon">Shop by Category</h2>
             <div className="hidden md:flex items-center gap-[8px] text-[10px] uppercase tracking-widest text-graphite font-bold">
               <span>Scroll to explore</span>
@@ -117,7 +119,7 @@ export default function Home() {
           </div>
 
           {/* Minimalist Scroll Progress Bar */}
-          <div className="w-full h-[1px] bg-smoke mt-[8px] relative overflow-hidden">
+          <div className="w-full h-[1.1px] bg-smoke mt-[8px] relative overflow-hidden">
             <div 
               className="h-full bg-carbon origin-left transition-transform duration-75 ease-out"
               style={{ transform: `scaleX(${scrollProgress})`, transformOrigin: 'left' }}
@@ -126,19 +128,19 @@ export default function Home() {
         </section>
 
         {/* New Arrivals Rail */}
-        <section className="container-custom py-[48px] min-h-[420px] border-t border-smoke overflow-hidden">
-          <div className="flex justify-between items-end mb-[24px]">
+        <section className="container-custom py-[32px] md:py-[40px] min-h-[380px] border-t border-smoke overflow-hidden">
+          <div className="flex justify-between items-end mb-[16px] md:mb-[20px]">
             <h2 className="text-display">
               New Arrivals
             </h2>
             {newArrivals.length > 4 && (
-              <div className="hidden md:flex items-center gap-[8px] text-[10px] uppercase tracking-widest text-graphite font-bold mb-[8px]">
+              <div className="hidden md:flex items-center gap-[8px] text-[10px] uppercase tracking-widest text-graphite font-bold">
                 <span>Scroll to explore</span>
                 <MoveRight className="w-[12px] h-[12px]" />
               </div>
             )}
           </div>
-          {loading ? (
+          {loadingNewArrivals ? (
             <div className="flex overflow-x-auto gap-[20px] md:gap-[24px] scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="w-[260px] sm:w-[280px] md:w-[300px] shrink-0">
@@ -153,30 +155,15 @@ export default function Home() {
             >
               {newArrivals.map((product, i) => (
                 <div key={product.id} className="w-[260px] sm:w-[280px] md:w-[300px] shrink-0">
-                  <ProductCard product={product} showDescription={true} priority={i === 0} />
+                  <NewArrivalCard product={product} showDescription={true} priority={i === 0} />
                 </div>
               ))}
             </div>
           )}
         </section>
         
-        {/* Editorial Section */}
-        <section className="container-custom py-[48px] border-t border-smoke">
-           <div className="grid grid-cols-1 md:grid-cols-2 gap-[24px] items-center">
-              <div className="aspect-[4/3] bg-stone rounded-xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
-                <SmoothImage src="https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/home-Image.webp" alt="Editorial" loading="lazy" decoding="async" className="w-full h-full object-cover" />
-              </div>
-              <div className="flex flex-col items-center text-center px-[48px]">
-                <h2 className="text-display !my-[24px]">The Art of Gadwal Weaving</h2>
-                <p className="text-body text-graphite mb-[24px] max-w-md">
-                  Discover our exquisite collection of Gadwal sarees, where traditional craftsmanship meets timeless elegance. Woven with rich heritage and intricate detailing, each saree reflects the beauty of simplicity, tradition, and enduring style.
-                </p>
-                <a href="/products" className="text-nav uppercase font-bold border-b border-carbon pb-1 hover:border-transparent transition-colors">
-                  View The Collection
-                </a>
-              </div>
-           </div>
-        </section>
+        {/* Dynamic Gadwal Weaving Showcase Section */}
+        <GadwalWeavingShowcaseSection />
       </main>
     </PageTransition>
   );

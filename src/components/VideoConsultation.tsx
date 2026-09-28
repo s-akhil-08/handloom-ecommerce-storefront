@@ -8,7 +8,11 @@ import MobileInputField, { formatFullMobile, validateIndianMobile } from './Mobi
 export default function VideoConsultation() {
   const [isOpen, setIsOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<number | null>(null);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [currentMonth, setCurrentMonth] = useState<Date>(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
   const [isTimeDropdownOpen, setIsTimeDropdownOpen] = useState(false);
   const { addToast } = useToast();
 
@@ -39,10 +43,22 @@ export default function VideoConsultation() {
     '05:00 PM - 06:00 PM',
   ];
 
-  // Hardcoded for demo purposes (September 2026)
-  const daysInMonth = 30;
-  const startDay = 2; // Tuesday
-  
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const isCurrentMonth = 
+    currentMonth.getFullYear() === today.getFullYear() && 
+    currentMonth.getMonth() === today.getMonth();
+
+  const handlePrevMonth = () => {
+    if (isCurrentMonth) return;
+    setCurrentMonth(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
+  };
+
+  const handleNextMonth = () => {
+    setCurrentMonth(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
+  };
+
   const renderCalendarDays = () => {
     const days = [];
     const weekDays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
@@ -56,36 +72,165 @@ export default function VideoConsultation() {
       );
     });
 
-    // Empty cells
+    const year = currentMonth.getFullYear();
+    const month = currentMonth.getMonth();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const startDay = new Date(year, month, 1).getDay();
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // 1. Previous month leading days (fill offset cells before startDay)
     for (let i = 0; i < startDay; i++) {
-      days.push(<div key={`empty-${i}`} className="w-[28px] h-[28px] md:w-[32px] md:h-[32px] mx-auto"></div>);
+      const prevDate = new Date(year, month, i - startDay + 1);
+      prevDate.setHours(0, 0, 0, 0);
+
+      const isPast = prevDate < today;
+
+      if (isPast) {
+        days.push(
+          <div key={`prev-past-${i}`} className="flex items-center justify-center">
+            <button 
+              type="button"
+              disabled
+              className="w-[28px] h-[28px] md:w-[32px] md:h-[32px] mx-auto rounded-[6px] text-[13px] flex items-center justify-center text-ash-gray/20 dark:text-graphite/30 cursor-not-allowed select-none"
+            >
+              {prevDate.getDate()}
+            </button>
+          </div>
+        );
+      } else {
+        const isSelected = selectedDate !== null && 
+          selectedDate.getFullYear() === prevDate.getFullYear() && 
+          selectedDate.getMonth() === prevDate.getMonth() && 
+          selectedDate.getDate() === prevDate.getDate();
+
+        days.push(
+          <div key={`prev-day-${i}`} className="flex items-center justify-center">
+            <button 
+              type="button"
+              onClick={() => {
+                const targetMonth = new Date(prevDate.getFullYear(), prevDate.getMonth(), 1);
+                setCurrentMonth(targetMonth);
+                setSelectedDate(prevDate);
+                if (!selectedDate || selectedDate.getTime() !== prevDate.getTime()) {
+                  setFormData(prev => ({ ...prev, time: '' }));
+                }
+              }}
+              className={`
+                w-[28px] h-[28px] md:w-[32px] md:h-[32px] mx-auto rounded-[6px] text-[13px] flex items-center justify-center transition-colors
+                text-ash-gray/40 hover:bg-stone/50 hover:text-carbon cursor-pointer
+                ${isSelected ? 'border border-[var(--color-magenta)] !bg-paper text-carbon font-bold' : 'border border-transparent'}
+              `}
+            >
+              {prevDate.getDate()}
+            </button>
+          </div>
+        );
+      }
     }
 
-    // Days
-    for (let i = 1; i <= daysInMonth; i++) {
-      const isPast = i < 15; // Mocking past days
-      const isSelected = selectedDate === i;
-      
-      days.push(
-        <div key={`day-${i}`} className="flex items-center justify-center">
-          <button 
-            disabled={isPast}
-            onClick={() => {
-              setSelectedDate(i);
-              // Reset time if user selects a different date to force them to pick again
-              if (selectedDate !== i) setFormData({...formData, time: ''});
-            }}
-            type="button"
-            className={`
-              w-[28px] h-[28px] md:w-[32px] md:h-[32px] mx-auto rounded-[6px] text-[13px] flex items-center justify-center transition-colors
-              ${isPast ? 'text-stone cursor-not-allowed' : 'hover:bg-stone/50 text-carbon cursor-pointer'}
-              ${isSelected ? 'border border-[var(--color-magenta)] !bg-paper text-carbon font-bold' : 'border border-transparent'}
-            `}
-          >
-            {i}
-          </button>
-        </div>
-      );
+    // 2. Current month days
+    for (let d = 1; d <= daysInMonth; d++) {
+      const cellDate = new Date(year, month, d);
+      cellDate.setHours(0, 0, 0, 0);
+
+      const isPast = cellDate < today;
+
+      if (isPast) {
+        // Render past dates in visible dimmed disabled style
+        days.push(
+          <div key={`past-${d}`} className="flex items-center justify-center">
+            <button 
+              type="button"
+              disabled
+              className="w-[28px] h-[28px] md:w-[32px] md:h-[32px] mx-auto rounded-[6px] text-[13px] flex items-center justify-center text-ash-gray/30 dark:text-graphite/40 cursor-not-allowed select-none"
+            >
+              {d}
+            </button>
+          </div>
+        );
+      } else {
+        const isSelected = selectedDate !== null && 
+          selectedDate.getFullYear() === year && 
+          selectedDate.getMonth() === month && 
+          selectedDate.getDate() === d;
+
+        days.push(
+          <div key={`day-${d}`} className="flex items-center justify-center">
+            <button 
+              onClick={() => {
+                const newSel = new Date(year, month, d);
+                setSelectedDate(newSel);
+                if (!selectedDate || selectedDate.getTime() !== newSel.getTime()) {
+                  setFormData(prev => ({ ...prev, time: '' }));
+                }
+              }}
+              type="button"
+              className={`
+                w-[28px] h-[28px] md:w-[32px] md:h-[32px] mx-auto rounded-[6px] text-[13px] flex items-center justify-center transition-colors
+                hover:bg-stone/50 text-carbon cursor-pointer
+                ${isSelected ? 'border border-[var(--color-magenta)] !bg-paper text-carbon font-bold' : 'border border-transparent'}
+              `}
+            >
+              {d}
+            </button>
+          </div>
+        );
+      }
+    }
+
+    // 3. Next month trailing days (fill remaining cells in final row)
+    const totalCells = startDay + daysInMonth;
+    const remainingCells = (7 - (totalCells % 7)) % 7;
+
+    for (let nextD = 1; nextD <= remainingCells; nextD++) {
+      const nextDate = new Date(year, month + 1, nextD);
+      nextDate.setHours(0, 0, 0, 0);
+
+      const isPast = nextDate < today;
+
+      if (isPast) {
+        days.push(
+          <div key={`next-past-${nextD}`} className="flex items-center justify-center">
+            <button 
+              type="button"
+              disabled
+              className="w-[28px] h-[28px] md:w-[32px] md:h-[32px] mx-auto rounded-[6px] text-[13px] flex items-center justify-center text-ash-gray/20 dark:text-graphite/30 cursor-not-allowed select-none"
+            >
+              {nextD}
+            </button>
+          </div>
+        );
+      } else {
+        const isSelected = selectedDate !== null && 
+          selectedDate.getFullYear() === nextDate.getFullYear() && 
+          selectedDate.getMonth() === nextDate.getMonth() && 
+          selectedDate.getDate() === nextDate.getDate();
+
+        days.push(
+          <div key={`next-day-${nextD}`} className="flex items-center justify-center">
+            <button 
+              type="button"
+              onClick={() => {
+                const targetMonth = new Date(nextDate.getFullYear(), nextDate.getMonth(), 1);
+                setCurrentMonth(targetMonth);
+                setSelectedDate(nextDate);
+                if (!selectedDate || selectedDate.getTime() !== nextDate.getTime()) {
+                  setFormData(prev => ({ ...prev, time: '' }));
+                }
+              }}
+              className={`
+                w-[28px] h-[28px] md:w-[32px] md:h-[32px] mx-auto rounded-[6px] text-[13px] flex items-center justify-center transition-colors
+                text-ash-gray/40 hover:bg-stone/50 hover:text-carbon cursor-pointer
+                ${isSelected ? 'border border-[var(--color-magenta)] !bg-paper text-carbon font-bold' : 'border border-transparent'}
+              `}
+            >
+              {nextD}
+            </button>
+          </div>
+        );
+      }
     }
     
     return days;
@@ -127,13 +272,15 @@ export default function VideoConsultation() {
     
     setStatus('submitting');
     try {
+      const formattedDate = selectedDate ? `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}-${String(selectedDate.getDate()).padStart(2, '0')}` : '';
+
       await fetchApi('/api/consultations/', {
         method: 'POST',
         body: JSON.stringify({
           full_name: formData.fullName,
           email: formData.email,
           mobile: formatFullMobile(formData.mobile),
-          date: `2026-09-${String(selectedDate).padStart(2, '0')}`,
+          date: formattedDate,
           time_slot: formData.time,
           topic: formData.topic,
           notes: formData.notes
@@ -151,6 +298,7 @@ export default function VideoConsultation() {
     setTimeout(() => {
       setStatus('idle');
       setSelectedDate(null);
+      setCurrentMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
       setFormData({
         fullName: '',
         email: '',
@@ -255,7 +403,9 @@ export default function VideoConsultation() {
                           </div>
                           <div className="flex justify-between">
                             <span className="text-graphite">Date</span>
-                            <span className="font-medium text-carbon">September {selectedDate}, 2026</span>
+                            <span className="font-medium text-carbon">
+                              {selectedDate ? selectedDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''}
+                            </span>
                           </div>
                           <div className="flex justify-between">
                             <span className="text-graphite">Time</span>
@@ -342,13 +492,13 @@ export default function VideoConsultation() {
                           Book A Video Appointment
                         </h2>
                         <p className="text-[13px] text-[var(--color-graphite)] leading-relaxed">
-                          Pick a date on the calendar and a 1-hour time. Monday to Saturday, 10:00 AM – 6:00 PM IST. Only 1 hour per day per customer.
+                          Pick a date on the calendar and a 1-hour time. Monday to Sunday, 10:00 AM – 6:00 PM IST. Only 1 hour per day per customer.
                         </p>
                       </div>
 
                       {/* Badges */}
                       <div className="flex flex-wrap gap-[8px]">
-                        <span className="px-[12px] py-[4px] bg-[var(--color-stone)] rounded-full text-[11px] font-bold text-[var(--color-graphite)]">Mon–Sat</span>
+                        <span className="px-[12px] py-[4px] bg-[var(--color-stone)] rounded-full text-[11px] font-bold text-[var(--color-graphite)]">Mon–Sun</span>
                         <span className="px-[12px] py-[4px] bg-[var(--color-stone)] rounded-full text-[11px] font-bold text-[var(--color-graphite)]">10 AM – 6 PM</span>
                         <span className="px-[12px] py-[4px] bg-[var(--color-stone)] rounded-full text-[11px] font-bold text-[var(--color-graphite)]">1 hour / day</span>
                       </div>
@@ -389,15 +539,34 @@ export default function VideoConsultation() {
 
                         <div className="flex flex-col gap-[6px]">
                           <label className="text-[12px] font-bold text-[var(--color-carbon)]">Calendar – choose a date</label>
-                          <div className="w-full h-[44px] px-[16px] bg-paper border border-[var(--color-smoke)] rounded-[10px] text-[14px] text-[var(--color-carbon)] flex items-center mb-[8px]">
-                            {selectedDate ? `September ${selectedDate}, 2026` : 'No date selected'}
+                          <div className="w-full h-[44px] px-[16px] bg-paper border border-[var(--color-smoke)] rounded-[10px] text-[14px] text-[var(--color-carbon)] flex items-center mb-[8px] font-medium">
+                            {selectedDate 
+                              ? selectedDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) 
+                              : 'No date selected'}
                           </div>
 
                           <div className="border border-[var(--color-smoke)] rounded-[12px] bg-paper p-[16px]">
                             <div className="flex justify-between items-center mb-[12px]">
-                              <button type="button" className="p-1 hover:bg-[var(--color-stone)] rounded-md transition-colors"><ChevronLeft className="w-[16px] h-[16px] text-[var(--color-graphite)]" /></button>
-                              <span className="text-[13px] font-bold text-[var(--color-carbon)]">September 2026</span>
-                              <button type="button" className="p-1 hover:bg-[var(--color-stone)] rounded-md transition-colors"><ChevronRight className="w-[16px] h-[16px] text-[var(--color-graphite)]" /></button>
+                              <button 
+                                type="button" 
+                                disabled={isCurrentMonth}
+                                onClick={handlePrevMonth}
+                                aria-label="Previous month"
+                                className={`p-1 rounded-md transition-colors ${isCurrentMonth ? 'opacity-30 cursor-not-allowed' : 'hover:bg-[var(--color-stone)] text-[var(--color-graphite)]'}`}
+                              >
+                                <ChevronLeft className="w-[16px] h-[16px]" />
+                              </button>
+                              <span className="text-[13px] font-bold text-[var(--color-carbon)]">
+                                {currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                              </span>
+                              <button 
+                                type="button" 
+                                onClick={handleNextMonth}
+                                aria-label="Next month"
+                                className="p-1 hover:bg-[var(--color-stone)] rounded-md transition-colors text-[var(--color-graphite)]"
+                              >
+                                <ChevronRight className="w-[16px] h-[16px]" />
+                              </button>
                             </div>
                             <div className="grid grid-cols-7 gap-y-[4px]">
                               {renderCalendarDays()}
@@ -405,7 +574,7 @@ export default function VideoConsultation() {
                           </div>
                         </div>
 
-                        <div className="flex flex-col gap-[6px] mt-[8px] relative">
+                        <div className="flex flex-col gap-[6px] mt-[8px] relative z-30">
                           <label className="text-[12px] font-bold text-[var(--color-carbon)]">Time picker – choose 1 hour</label>
                           
                           <button
@@ -431,7 +600,7 @@ export default function VideoConsultation() {
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: -6, scale: 0.98 }}
                                 transition={{ duration: 0.15 }}
-                                className="absolute top-[100%] left-0 right-0 mt-[6px] bg-paper border border-smoke rounded-[12px] shadow-xl z-50 overflow-hidden py-[6px] max-h-[220px] overflow-y-auto scrollbar-hide"
+                                className="absolute top-[100%] left-0 right-0 mt-[6px] bg-[#F3F4F6] dark:bg-[#222225] border border-[var(--color-smoke)] rounded-[12px] shadow-2xl z-[100] overflow-hidden py-[6px] max-h-[220px] overflow-y-auto scrollbar-hide opacity-100"
                               >
                                 {timeSlots.map((slot) => {
                                   const isSelected = formData.time === slot;
@@ -445,8 +614,8 @@ export default function VideoConsultation() {
                                       }}
                                       className={`w-full text-left px-[16px] py-[10px] text-[13px] transition-colors flex items-center justify-between ${
                                         isSelected 
-                                          ? 'bg-stone/80 text-carbon font-bold' 
-                                          : 'text-carbon hover:bg-stone/40'
+                                          ? 'bg-stone/80 dark:bg-stone/50 text-carbon font-bold' 
+                                          : 'text-carbon hover:bg-stone/50 dark:hover:bg-stone/30'
                                       }`}
                                     >
                                       <span>{slot}</span>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, User, Heart, LogOut, Sun, Moon, Menu, X, Video, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -16,6 +16,8 @@ export default function Header() {
   const { isDark, toggleTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -89,6 +91,17 @@ export default function Header() {
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setIsSearchOpen(false);
+        setIsSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -270,15 +283,25 @@ export default function Header() {
             </button>
             
             {/* Search */}
-            <div className="flex items-center h-full py-2 relative">
+            <div 
+              ref={searchRef}
+              className="flex items-center h-full py-2 relative"
+              onMouseEnter={() => {
+                if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+                  setIsSearchOpen(true);
+                }
+              }}
+              onMouseLeave={() => {
+                if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+                  if (!isSearchFocused && !searchQuery.trim()) {
+                    setIsSearchOpen(false);
+                  }
+                }
+              }}
+            >
               <button 
                 type="button" 
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
-                onMouseEnter={() => {
-                  if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
-                    setIsSearchOpen(true);
-                  }
-                }}
                 className="p-1 hover:opacity-70 transition-opacity cursor-pointer flex items-center justify-center" 
                 aria-label="Search"
               >
@@ -286,10 +309,7 @@ export default function Header() {
               </button>
 
               {/* Desktop Inline Search Drawer */}
-              <div 
-                className="hidden lg:flex items-center"
-                onMouseLeave={() => setIsSearchOpen(false)}
-              >
+              <div className="hidden lg:flex items-center">
                 <AnimatePresence>
                   {isSearchOpen && (
                     <motion.div
@@ -311,6 +331,10 @@ export default function Header() {
                           type="text"
                           placeholder="Search..."
                           value={searchQuery}
+                          onFocus={() => setIsSearchFocused(true)}
+                          onBlur={() => {
+                            setTimeout(() => setIsSearchFocused(false), 200);
+                          }}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           className="w-full bg-transparent border-b border-carbon outline-none text-[12px] pb-[2px]"
                           autoFocus
@@ -318,8 +342,8 @@ export default function Header() {
                       </motion.form>
 
                       {searchQuery.trim() && (
-                        <div className="absolute top-[100%] right-0 mt-[12px] w-[320px] bg-paper border border-smoke shadow-xl rounded-xl overflow-hidden z-50 flex flex-col max-h-[400px]">
-                          <div className="p-3 border-b border-smoke bg-stone/30">
+                        <div className="absolute top-[100%] right-0 mt-[12px] w-[320px] bg-white/85 dark:bg-[#18181A]/90 backdrop-blur-2xl border border-white/40 dark:border-white/10 shadow-2xl rounded-xl overflow-hidden z-50 flex flex-col max-h-[400px]">
+                          <div className="p-3 border-b border-smoke/50 bg-stone/20 dark:bg-stone/10 backdrop-blur-md">
                             <span className="text-[10px] font-bold uppercase tracking-widest text-graphite">Search Results</span>
                           </div>
                           <div className="overflow-y-auto">
@@ -334,7 +358,7 @@ export default function Header() {
                                     setIsSearchOpen(false);
                                     setSearchQuery('');
                                   }} 
-                                  className="flex items-center gap-3 p-3 hover:bg-stone/50 transition-colors border-b border-smoke last:border-0"
+                                  className="flex items-center gap-3 p-3 hover:bg-stone/50 transition-colors border-b border-smoke/40 last:border-0"
                                 >
                                 {(() => {
                                   const imgSrc = p.image || (Array.isArray(p.images) && p.images.length > 0 ? (typeof p.images[0] === 'string' ? p.images[0] : p.images[0]?.image) : '');
@@ -434,7 +458,7 @@ export default function Header() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.2 }}
-                  className="lg:hidden absolute top-full left-0 right-0 w-full bg-paper px-[16px] py-[10px] sm:py-[12px] z-50 flex items-center gap-[12px] border-b border-smoke shadow-md"
+                  className="lg:hidden absolute top-full left-0 right-0 w-full bg-white/85 dark:bg-[#18181A]/90 backdrop-blur-2xl px-[16px] py-[10px] sm:py-[12px] z-50 flex items-center gap-[12px] border-b border-smoke/40 shadow-xl"
                 >
                   <form onSubmit={handleSearchSubmit} className="flex-1 flex items-center gap-[10px]">
                     <Search className="w-[18px] h-[18px] text-graphite shrink-0" />
@@ -460,11 +484,18 @@ export default function Header() {
                     <X className="w-[20px] h-[20px]" />
                   </button>
 
-                  {/* Mobile Search Suggestions Dropdown */}
+                  {/* Mobile Search Suggestions Dropdown - Translucent & Dynamically Drag-Movable */}
                   {searchQuery.trim() && (
-                    <div className="absolute top-[100%] left-0 right-0 bg-paper border-b border-smoke shadow-xl overflow-hidden z-50 flex flex-col max-h-[70vh]">
-                      <div className="p-3 border-b border-smoke bg-stone/30">
+                    <motion.div 
+                      drag="y"
+                      dragConstraints={{ top: -250, bottom: 250 }}
+                      dragElastic={0.1}
+                      className="absolute top-[100%] left-0 right-0 bg-white/85 dark:bg-[#18181A]/90 backdrop-blur-2xl border-b border-smoke/40 shadow-2xl overflow-hidden z-50 flex flex-col max-h-[70vh] rounded-b-2xl cursor-grab active:cursor-grabbing"
+                    >
+                      <div className="w-[36px] h-[4px] bg-carbon/20 dark:bg-white/20 rounded-full mx-auto my-[6px] shrink-0" />
+                      <div className="px-3 py-2 border-b border-smoke/50 bg-stone/20 dark:bg-stone/10 backdrop-blur-md flex items-center justify-between">
                         <span className="text-[10px] font-bold uppercase tracking-widest text-graphite">Search Results</span>
+                        <span className="text-[9px] text-graphite/60 uppercase font-bold tracking-wider">Drag to move</span>
                       </div>
                       <div className="overflow-y-auto">
                         {isFetchingProducts ? (
@@ -478,7 +509,7 @@ export default function Header() {
                                 setIsSearchOpen(false);
                                 setSearchQuery('');
                               }} 
-                              className="flex items-center gap-3 p-3 hover:bg-stone/50 transition-colors border-b border-smoke last:border-0"
+                              className="flex items-center gap-3 p-3 hover:bg-stone/50 transition-colors border-b border-smoke/40 last:border-0"
                             >
                               {(() => {
                                 const imgSrc = p.image || (Array.isArray(p.images) && p.images.length > 0 ? (typeof p.images[0] === 'string' ? p.images[0] : p.images[0]?.image) : '');
@@ -498,7 +529,7 @@ export default function Header() {
                           <div className="p-4 text-center text-[12px] text-graphite">No products found.</div>
                         )}
                       </div>
-                    </div>
+                    </motion.div>
                   )}
                 </motion.div>
               )}

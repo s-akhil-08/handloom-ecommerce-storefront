@@ -110,10 +110,8 @@
     line-height: var(--leading-heading-lg);
     letter-spacing: var(--tracking-heading-lg);
     color: var(--color-carbon);
-    text-align: center;
-    margin-top: 48px;
-    margin-bottom: 48px;
     font-weight: 400;
+    margin: 0;
   }
   
   .text-wordmark {

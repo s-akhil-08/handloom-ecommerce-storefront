@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Loader2 } from 'lucide-react';
+import { Heart, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useWishlist } from '../context/WishlistContext';
 import { useToast } from '../context/ToastContext';
 import { fetchApi } from '../api';
@@ -18,6 +18,57 @@ export default function ProductCard({ product, showDescription = true, priority 
   const { addToast } = useToast();
   
   const isWishlisted = isInWishlist(product.id);
+  const [currentImgIndex, setCurrentImgIndex] = useState(0);
+  const imgScrollRef = useRef<HTMLDivElement>(null);
+
+  const cardGallery = useMemo(() => {
+    const list: string[] = [];
+    if (product.image) list.push(product.image);
+    
+    if (Array.isArray(product.images)) {
+      product.images.forEach(img => {
+        if (img && !list.includes(img)) list.push(img);
+      });
+    }
+
+    if (Array.isArray(product.variants)) {
+      product.variants.forEach(v => {
+        if (v.image && !list.includes(v.image)) list.push(v.image);
+        if (Array.isArray(v.images)) {
+          v.images.forEach(img => {
+            if (img && !list.includes(img)) list.push(img);
+          });
+        }
+      });
+    }
+
+    return list.length > 0 ? list : [product.image || ''];
+  }, [product]);
+
+  const handleCardScroll = () => {
+    if (imgScrollRef.current) {
+      const container = imgScrollRef.current;
+      const scrollPosition = container.scrollLeft;
+      const clientWidth = container.clientWidth || 1;
+      const progress = scrollPosition / clientWidth;
+      const newIndex = Math.round(progress);
+      if (newIndex !== currentImgIndex) {
+        setCurrentImgIndex(newIndex);
+      }
+    }
+  };
+
+  const scrollToCardImg = (index: number) => {
+    if (imgScrollRef.current) {
+      const container = imgScrollRef.current;
+      const clientWidth = container.clientWidth || 1;
+      container.scrollTo({
+        left: clientWidth * index,
+        behavior: 'smooth'
+      });
+      setCurrentImgIndex(index);
+    }
+  };
 
   const handleWishlistToggle = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -56,43 +107,125 @@ export default function ProductCard({ product, showDescription = true, priority 
 
   const isVideo = (url: string) => /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
 
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+  const isSwiping = useRef<boolean>(false);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+    isSwiping.current = false;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (touchStartX.current !== null && touchStartY.current !== null) {
+      const diffX = Math.abs(e.touches[0].clientX - touchStartX.current);
+      const diffY = Math.abs(e.touches[0].clientY - touchStartY.current);
+      if (diffX > 8 && diffX > diffY) {
+        isSwiping.current = true;
+      }
+    }
+  };
+
+  const handleImageAreaClick = (e: React.MouseEvent) => {
+    if (isSwiping.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      isSwiping.current = false;
+    }
+  };
+
   return (
     <div className="group flex flex-col w-full card-hover bg-paper p-[16px] relative h-full">
-      <Link to={`/product/${product.id}`} aria-label={product.name} className="flex flex-col flex-1 mb-[16px] text-left">
-        <div className="w-full aspect-[3/4] bg-stone rounded-md overflow-hidden shadow-sm relative mb-[16px]">
-          {isVideo(product.image) ? (
-            <video 
-              src={product.image} 
-              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              autoPlay
-              muted
-              loop
-              playsInline
-            />
-          ) : priority ? (
-            <img 
-              src={product.image} 
-              alt={product.name} 
-              width={300}
-              height={400}
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-              sizes="(max-width: 640px) 260px, (max-width: 768px) 280px, 300px"
-              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-            />
-          ) : (
-            <SmoothImage 
-              src={product.image} 
-              alt={product.name} 
-              width={300}
-              height={400}
-              sizes="(max-width: 640px) 260px, (max-width: 768px) 280px, 300px"
-              decoding="async"
-              loading="lazy"
-              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-            />
-          )}
+      <Link 
+        to={`/product/${product.id}`} 
+        aria-label={product.name} 
+        onClick={handleImageAreaClick}
+        className="flex flex-col flex-1 mb-[16px] text-left"
+      >
+        {/* Main Image & Multi-Image Gallery Container */}
+        <div className="flex flex-col w-full mb-[12px]">
+          <div className="relative w-full aspect-[3/4] bg-stone rounded-md overflow-hidden shadow-sm group/cardimg">
+            {/* Scrollable Gallery Track */}
+            <div 
+              ref={imgScrollRef}
+              onScroll={handleCardScroll}
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              className="w-full h-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory flex scrollbar-hide select-none"
+            >
+              {cardGallery.map((imgUrl, idx) => (
+                <div key={idx} className="min-w-full w-full max-w-full h-full shrink-0 snap-start snap-always relative overflow-hidden">
+                  {isVideo(imgUrl) ? (
+                    <video 
+                      src={imgUrl} 
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 pointer-events-none"
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                    />
+                  ) : priority && idx === 0 ? (
+                    <img 
+                      src={imgUrl} 
+                      alt={`${product.name} ${idx + 1}`} 
+                      width={300}
+                      height={400}
+                      loading="eager"
+                      fetchPriority="high"
+                      decoding="async"
+                      sizes="(max-width: 640px) 260px, (max-width: 768px) 280px, 300px"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 pointer-events-none"
+                    />
+                  ) : (
+                    <SmoothImage 
+                      src={imgUrl} 
+                      alt={`${product.name} ${idx + 1}`} 
+                      width={300}
+                      height={400}
+                      sizes="(max-width: 640px) 260px, (max-width: 768px) 280px, 300px"
+                      decoding="async"
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 pointer-events-none"
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Pinned In-Card Slide Navigation Arrows */}
+            {cardGallery.length > 1 && (
+              <div className="absolute inset-0 pointer-events-none z-10 flex items-center justify-between px-[6px] opacity-100 md:opacity-0 md:group-hover/cardimg:opacity-100 transition-opacity duration-200">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const prevIdx = (currentImgIndex - 1 + cardGallery.length) % cardGallery.length;
+                    scrollToCardImg(prevIdx);
+                  }}
+                  className="pointer-events-auto w-[28px] h-[28px] rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center shadow-md transition-all active:scale-95 cursor-pointer"
+                  aria-label="Previous product image"
+                >
+                  <ChevronLeft className="w-[16px] h-[16px]" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const nextIdx = (currentImgIndex + 1) % cardGallery.length;
+                    scrollToCardImg(nextIdx);
+                  }}
+                  className="pointer-events-auto w-[28px] h-[28px] rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center shadow-md transition-all active:scale-95 cursor-pointer"
+                  aria-label="Next product image"
+                >
+                  <ChevronRight className="w-[16px] h-[16px]" />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
         
         <div className="flex flex-col flex-1">
