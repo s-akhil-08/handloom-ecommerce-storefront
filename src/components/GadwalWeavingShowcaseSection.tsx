@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { fetchApi } from '../api';
 import SmoothImage from './SmoothImage';
 import { ShowcaseSectionSkeleton } from './Skeletons';
@@ -215,13 +216,13 @@ export default function GadwalWeavingShowcaseSection() {
           <p className="text-[13px] sm:text-[14px] md:text-[15px] text-graphite dark:text-stone-300 leading-relaxed mb-[28px] max-w-md md:max-w-lg">
             {description}
           </p>
-          <a 
-            href={buttonLink} 
+          <Link 
+            to={buttonLink} 
             className="inline-flex items-center gap-[8px] text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.15em] text-carbon dark:text-white border-b-2 border-carbon dark:border-white pb-[4px] hover:opacity-70 transition-all group"
           >
             <span>{buttonText}</span>
             <span className="group-hover:translate-x-1 transition-transform">→</span>
-          </a>
+          </Link>
         </motion.div>
       </div>
     </section>

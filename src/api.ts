@@ -265,13 +265,7 @@ export async function fetchApi(endpoint: string, options: RequestInit = {}) {
 //           // Force reload to clear React state and fetch public data cleanly
 //           window.location.reload();
 //           // Halt execution while reloading
-//           await new Promise(() => {});
-//         }
-
-//         throw new Error(errorMsg);
-//       }
-
-//       const data = await response.json();
+// wait response.json();
 //       if (isCacheable) {
 //         apiCache.set(cacheKey, { data, timestamp: Date.now() });
 //       }
