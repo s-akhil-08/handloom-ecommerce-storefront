@@ -18,6 +18,7 @@ export default function Header() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
+  const searchPanelRef = useRef<HTMLDivElement>(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -34,6 +35,7 @@ export default function Header() {
   const [loadingCats, setLoadingCats] = useState(false);
   const [isMoreCatsOpen, setIsMoreCatsOpen] = useState(false);
   const [mobileCategoryFilter, setMobileCategoryFilter] = useState('');
+  const [searchPanelBottomConstraint, setSearchPanelBottomConstraint] = useState(120);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -84,6 +86,18 @@ export default function Header() {
     });
     setSuggestions(filtered.slice(0, 5)); // Limit to 5 suggestions
   }, [searchQuery, allProducts]);
+
+  // Re-measure panel bottom vs screen bottom after suggestions render
+  useEffect(() => {
+    if (!suggestions.length) return;
+    requestAnimationFrame(() => {
+      if (searchPanelRef.current) {
+        const rect = searchPanelRef.current.getBoundingClientRect();
+        const avail = Math.max(0, window.innerHeight - rect.bottom);
+        setSearchPanelBottomConstraint(avail);
+      }
+    });
+  }, [suggestions]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -487,9 +501,16 @@ export default function Header() {
                   {/* Mobile Search Suggestions Dropdown - Translucent & Dynamically Drag-Movable */}
                   {searchQuery.trim() && (
                     <motion.div 
+                      ref={searchPanelRef}
                       drag="y"
-                      dragConstraints={{ top: -250, bottom: 250 }}
+                      dragConstraints={{ top: 0, bottom: searchPanelBottomConstraint }}
                       dragElastic={0.1}
+                      dragTransition={{
+                        bounceStiffness: 300,
+                        bounceDamping: 24,
+                        power: 0.3,
+                        timeConstant: 450,
+                      }}
                       className="absolute top-[100%] left-0 right-0 bg-white/85 dark:bg-[#18181A]/90 backdrop-blur-2xl border-b border-smoke/40 shadow-2xl overflow-hidden z-50 flex flex-col max-h-[70vh] rounded-b-2xl cursor-grab active:cursor-grabbing"
                     >
                       <div className="w-[36px] h-[4px] bg-carbon/20 dark:bg-white/20 rounded-full mx-auto my-[6px] shrink-0" />
