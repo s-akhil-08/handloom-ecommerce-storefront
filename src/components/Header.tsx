@@ -26,13 +26,8 @@ export default function Header() {
   const [allProducts, setAllProducts] = useState<any[]>([]);
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [isFetchingProducts, setIsFetchingProducts] = useState(false);
-  const [categories, setCategories] = useState<any[]>([
-    { id: "1", name: "Cotton Slik" },
-    { id: "4", name: "Mirror Work Saree" },
-    { id: "3", name: "Semi-Gadwal" },
-    { id: "2", name: "Silk" }
-  ]);
-  const [loadingCats, setLoadingCats] = useState(false);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [loadingCats, setLoadingCats] = useState(true);
   const [isMoreCatsOpen, setIsMoreCatsOpen] = useState(false);
   const [mobileCategoryFilter, setMobileCategoryFilter] = useState('');
   const [searchPanelBottomConstraint, setSearchPanelBottomConstraint] = useState(120);
@@ -45,9 +40,7 @@ export default function Header() {
       .then((data) => {
         if (!isMounted) return;
         const catList = Array.isArray(data) ? data : (data?.results || []);
-        if (catList.length > 0) {
-          setCategories(catList);
-        }
+        setCategories(catList);
       })
       .catch(() => {})
       .finally(() => {
