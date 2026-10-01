@@ -11,27 +11,10 @@ import { useHorizontalMouseScroll } from '../hooks/useHorizontalMouseScroll';
 
 import GadwalWeavingShowcaseSection from '../components/GadwalWeavingShowcaseSection';
 
-const INITIAL_CATEGORIES: Category[] = [
-  {
-    id: "3",
-    name: "Cotton Sarre",
-    image: "https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/3/81PZqp4VDnL._SY741_.webp"
-  },
-  {
-    id: "1",
-    name: "Cotton Slik",
-    image: "https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/1/71eWiUOrpZL._SY741_.webp"
-  },
-  {
-    id: "2",
-    name: "Modal Silk Saree",
-    image: "https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/categories/2/51vVITCOZAL.webp"
-  }
-];
-
 export default function Home() {
   const [newArrivals, setNewArrivals] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>(INITIAL_CATEGORIES);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
   const [loadingNewArrivals, setLoadingNewArrivals] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
   const { addToast } = useToast();
@@ -65,7 +48,7 @@ export default function Home() {
     // Fetch New Arrivals independently for instant rendering
     fetchApi('/api/products/?isNewArrival=true')
       .then((productsData) => {
-        let fetchedNewArrivals = productsData.results || productsData || [];
+        let fetchedNewArrivals = productsData?.results || productsData || [];
         if (!Array.isArray(fetchedNewArrivals)) fetchedNewArrivals = [];
         setNewArrivals(fetchedNewArrivals);
       })
@@ -79,12 +62,15 @@ export default function Home() {
     // Fetch Categories independently
     fetchApi('/api/categories/')
       .then((categoriesData) => {
-        if (Array.isArray(categoriesData) && categoriesData.length > 0) {
-          setCategories(categoriesData);
-        }
+        let list = Array.isArray(categoriesData) ? categoriesData : (categoriesData?.results || []);
+        if (!Array.isArray(list)) list = [];
+        setCategories(list);
       })
       .catch((error: any) => {
         addToast(error.message || 'Failed to fetch categories.', 'error');
+      })
+      .finally(() => {
+        setLoadingCategories(false);
       });
   }, []);
 
@@ -95,36 +81,56 @@ export default function Home() {
         <section className="container-custom py-[32px] md:py-[40px] min-h-[420px] overflow-hidden">
           <div className="flex justify-between items-end mb-[16px] md:mb-[20px]">
             <h2 className="text-[12px] font-bold uppercase tracking-widest text-carbon">Shop by Category</h2>
-            <div className="hidden md:flex items-center gap-[8px] text-[10px] uppercase tracking-widest text-graphite font-bold">
-              <span>Scroll to explore</span>
-              <MoveRight className="w-[12px] h-[12px]" />
-            </div>
+            {categories.length > 3 && (
+              <div className="hidden md:flex items-center gap-[8px] text-[10px] uppercase tracking-widest text-graphite font-bold">
+                <span>Scroll to explore</span>
+                <MoveRight className="w-[12px] h-[12px]" />
+              </div>
+            )}
           </div>
           
-          <div 
-            ref={scrollRef}
-            onScroll={handleScroll}
-            className="flex overflow-x-auto gap-[24px] scroll-smooth scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0 cursor-grab active:cursor-grabbing select-none"
-          >
-            {categories.map((category, i) => (
-              <div key={category.id} className="w-[80vw] md:w-[320px] lg:w-[400px] shrink-0">
-                <CategoryTile 
-                  id={category.id}
-                  name={category.name}
-                  image={category.image}
-                  priority={i < 2}
-                />
+          {loadingCategories ? (
+            <div className="flex overflow-x-auto gap-[24px] scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="w-[80vw] md:w-[320px] lg:w-[400px] shrink-0">
+                  <div className="w-full aspect-[3/4] bg-stone/40 animate-pulse rounded-lg border border-smoke" />
+                </div>
+              ))}
+            </div>
+          ) : categories.length === 0 ? (
+            <div className="py-12 text-center text-[13px] text-graphite">
+              No categories available.
+            </div>
+          ) : (
+            <>
+              <div 
+                ref={scrollRef}
+                onScroll={handleScroll}
+                className="flex overflow-x-auto gap-[24px] scroll-smooth scrollbar-hide pb-[16px] -mx-[16px] px-[16px] md:-mx-0 md:px-0 cursor-grab active:cursor-grabbing select-none"
+              >
+                {categories.map((category, i) => (
+                  <div key={category.id} className="w-[80vw] md:w-[320px] lg:w-[400px] shrink-0">
+                    <CategoryTile 
+                      id={category.id}
+                      name={category.name}
+                      image={category.image}
+                      priority={i < 2}
+                    />
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
 
-          {/* Minimalist Scroll Progress Bar */}
-          <div className="w-full h-[1.1px] bg-smoke mt-[8px] relative overflow-hidden">
-            <div 
-              className="h-full bg-carbon origin-left transition-transform duration-75 ease-out"
-              style={{ transform: `scaleX(${scrollProgress})`, transformOrigin: 'left' }}
-            />
-          </div>
+              {/* Minimalist Scroll Progress Bar */}
+              {categories.length > 1 && (
+                <div className="w-full h-[1.1px] bg-smoke mt-[8px] relative overflow-hidden">
+                  <div 
+                    className="h-full bg-carbon origin-left transition-transform duration-75 ease-out"
+                    style={{ transform: `scaleX(${scrollProgress})`, transformOrigin: 'left' }}
+                  />
+                </div>
+              )}
+            </>
+          )}
         </section>
 
         {/* New Arrivals Rail */}
