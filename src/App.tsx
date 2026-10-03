@@ -9,6 +9,9 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import AmbientBackground from './components/AmbientBackground';
 
+import { useOnlineStatus } from './hooks/useOnlineStatus';
+import NotFoundPage from './pages/NotFoundPage';
+
 import Home from './pages/Home';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 
@@ -42,8 +45,29 @@ function AnimatedRoutes() {
           <Route path="/signup" element={<Signup />} />
           <Route path="/verify-otp" element={<OtpVerification />} />
           <Route path="/about" element={<AboutUs />} />
+          <Route path="*" element={<NotFoundPage forcedType="404" />} />
         </Routes>
       </Suspense>
+    </div>
+  );
+}
+
+function MainLayout() {
+  const isOnline = useOnlineStatus();
+
+  if (!isOnline) {
+    return (
+      <div className="flex-1 flex items-center justify-center min-h-screen relative z-10">
+        <NotFoundPage forcedType="offline" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col min-h-screen">
+      <Header />
+      <AnimatedRoutes />
+      <Footer />
     </div>
   );
 }
@@ -62,11 +86,7 @@ export default function App() {
                   <VideoConsultation />
                 </Suspense>
                 <AmbientBackground />
-                <div className="flex flex-col min-h-screen">
-                  <Header />
-                  <AnimatedRoutes />
-                  <Footer />
-                </div>
+                <MainLayout />
               </Router>
             </WishlistProvider>
           </GuestLimitProvider>

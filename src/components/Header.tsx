@@ -35,19 +35,33 @@ export default function Header() {
 
   useEffect(() => {
     let isMounted = true;
-    setLoadingCats(true);
-    fetchApi('/api/categories/')
-      .then((data) => {
-        if (!isMounted) return;
-        const catList = Array.isArray(data) ? data : (data?.results || []);
-        setCategories(catList);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (isMounted) setLoadingCats(false);
-      });
+
+    const fetchCategories = (isBackground = false) => {
+      if (!isBackground && isMounted) {
+        setLoadingCats(true);
+      }
+      fetchApi('/api/categories/')
+        .then((data) => {
+          if (!isMounted) return;
+          const catList = Array.isArray(data) ? data : (data?.results || []);
+          setCategories(catList);
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (isMounted && !isBackground) setLoadingCats(false);
+        });
+    };
+
+    fetchCategories(false);
+
+    // Silent background refresh every 45 seconds without full page reload or spinners
+    const pollInterval = setInterval(() => {
+      fetchCategories(true);
+    }, 45000);
+
     return () => {
       isMounted = false;
+      clearInterval(pollInterval);
     };
   }, []);
 

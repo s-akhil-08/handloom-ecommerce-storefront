@@ -45,33 +45,62 @@ export default function Home() {
   }, [categories]);
 
   useEffect(() => {
-    // Fetch New Arrivals independently for instant rendering
-    fetchApi('/api/products/?isNewArrival=true')
-      .then((productsData) => {
-        let fetchedNewArrivals = productsData?.results || productsData || [];
-        if (!Array.isArray(fetchedNewArrivals)) fetchedNewArrivals = [];
-        setNewArrivals(fetchedNewArrivals);
-      })
-      .catch((error: any) => {
-        addToast(error.message || 'Failed to fetch new arrivals.', 'error');
-      })
-      .finally(() => {
-        setLoadingNewArrivals(false);
-      });
+    let isMounted = true;
 
-    // Fetch Categories independently
-    fetchApi('/api/categories/')
-      .then((categoriesData) => {
-        let list = Array.isArray(categoriesData) ? categoriesData : (categoriesData?.results || []);
-        if (!Array.isArray(list)) list = [];
-        setCategories(list);
-      })
-      .catch((error: any) => {
-        addToast(error.message || 'Failed to fetch categories.', 'error');
-      })
-      .finally(() => {
-        setLoadingCategories(false);
-      });
+    const loadNewArrivals = (isBackground = false) => {
+      fetchApi('/api/products/?isNewArrival=true')
+        .then((productsData) => {
+          if (!isMounted) return;
+          let fetchedNewArrivals = productsData?.results || productsData || [];
+          if (!Array.isArray(fetchedNewArrivals)) fetchedNewArrivals = [];
+          setNewArrivals(fetchedNewArrivals);
+        })
+        .catch((error: any) => {
+          if (!isBackground) {
+            addToast(error.message || 'Failed to fetch new arrivals.', 'error');
+          }
+        })
+        .finally(() => {
+          if (isMounted && !isBackground) {
+            setLoadingNewArrivals(false);
+          }
+        });
+    };
+
+    const loadCategories = (isBackground = false) => {
+      fetchApi('/api/categories/')
+        .then((categoriesData) => {
+          if (!isMounted) return;
+          let list = Array.isArray(categoriesData) ? categoriesData : (categoriesData?.results || []);
+          if (!Array.isArray(list)) list = [];
+          setCategories(list);
+        })
+        .catch((error: any) => {
+          if (!isBackground) {
+            addToast(error.message || 'Failed to fetch categories.', 'error');
+          }
+        })
+        .finally(() => {
+          if (isMounted && !isBackground) {
+            setLoadingCategories(false);
+          }
+        });
+    };
+
+    // Initial fetch (shows skeleton loaders)
+    loadNewArrivals(false);
+    loadCategories(false);
+
+    // Silent background refresh every 45 seconds without full page reload or spinners
+    const pollInterval = setInterval(() => {
+      loadNewArrivals(true);
+      loadCategories(true);
+    }, 45000);
+
+    return () => {
+      isMounted = false;
+      clearInterval(pollInterval);
+    };
   }, []);
 
   return (

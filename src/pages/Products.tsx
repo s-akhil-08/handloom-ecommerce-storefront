@@ -28,8 +28,12 @@ export default function Products() {
   const { addToast } = useToast();
 
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
+    let isMounted = true;
+
+    const fetchData = async (isBackground = false) => {
+      if (!isBackground && isMounted) {
+        setLoading(true);
+      }
       try {
         const queryParams = new URLSearchParams();
         if (categoryId) queryParams.set('category', categoryId);
@@ -41,6 +45,8 @@ export default function Products() {
           fetchApi(`/api/products/?${queryParams.toString()}`),
           fetchApi('/api/categories/')
         ]);
+
+        if (!isMounted) return;
 
         if (productsData && typeof productsData === 'object' && 'results' in productsData) {
           setProducts(productsData.results || []);
@@ -59,13 +65,27 @@ export default function Products() {
 
         setCategories(categoriesData);
       } catch (error: any) {
-        addToast(error.message || 'Error fetching products. Please try again.', 'error');
+        if (!isBackground && isMounted) {
+          addToast(error.message || 'Error fetching products. Please try again.', 'error');
+        }
       } finally {
-        setLoading(false);
+        if (!isBackground && isMounted) {
+          setLoading(false);
+        }
       }
     };
 
-    fetchData();
+    fetchData(false);
+
+    // Silent background refresh every 45 seconds without resetting loading state or page reload
+    const pollInterval = setInterval(() => {
+      fetchData(true);
+    }, 45000);
+
+    return () => {
+      isMounted = false;
+      clearInterval(pollInterval);
+    };
   }, [categoryId, sortParam, currentPage, pageSize]);
 
   const category = categories.find(c => c.id === categoryId);
