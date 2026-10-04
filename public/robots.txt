@@ -16,4 +16,4 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
-Sitemap: https://surya-teja-gadwal-sarees.vercel.app/sitemap.xml
+Sitemap: https://surya-teja-handlooms.vercel.app/sitemap.xml
