@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import ProductCard from '../components/ProductCard';
@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Filter, ArrowUp
 import { fetchApi } from '../api';
 import { useToast } from '../context/ToastContext';
 import type { Product, Category } from '../data/mockData';
+import NotFoundPage from './NotFoundPage';
 
 export default function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -25,68 +26,130 @@ export default function Products() {
   const [totalCount, setTotalCount] = useState<number>(0);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [loading, setLoading] = useState(true);
+  const [showErrorPage, setShowErrorPage] = useState(false);
+  const [errorStatusCode, setErrorStatusCode] = useState<number | string>(500);
   const { addToast } = useToast();
+
+  const firstErrorTimeRef = useRef<number | null>(null);
+  const retryTimerRef = useRef<any>(null);
+  const hasToastedRef = useRef<boolean>(false);
+
+  const fetchData = useCallback(async (isBackground = false) => {
+    if (!isBackground) {
+      setLoading(true);
+    }
+    try {
+      const queryParams = new URLSearchParams();
+      if (categoryId) queryParams.set('category', categoryId);
+      if (sortParam) queryParams.set('sort', sortParam);
+      queryParams.set('page', currentPage.toString());
+      queryParams.set('page_size', pageSize.toString());
+
+      const [productsData, categoriesData] = await Promise.all([
+        fetchApi(`/api/products/?${queryParams.toString()}`),
+        fetchApi('/api/categories/')
+      ]);
+
+      if (productsData && typeof productsData === 'object' && 'results' in productsData) {
+        setProducts(productsData.results || []);
+        setTotalCount(productsData.count || 0);
+        setTotalPages(productsData.total_pages || Math.ceil((productsData.count || 0) / pageSize) || 1);
+      } else if (Array.isArray(productsData)) {
+        setProducts(productsData);
+        setTotalCount(productsData.length);
+        setTotalPages(Math.ceil(productsData.length / pageSize) || 1);
+      } else {
+        setProducts([]);
+        setTotalCount(0);
+        setTotalPages(1);
+      }
+
+      setCategories(categoriesData);
+      
+      // Clear error states on success
+      setShowErrorPage(false);
+      firstErrorTimeRef.current = null;
+      hasToastedRef.current = false;
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
+    } catch (error: any) {
+      const message = error?.message || 'Error fetching products. Please try again.';
+
+      let statusCode: number | string = 500;
+      const statusMatch = String(message).match(/API error:\s*(\d+)/i);
+      if (statusMatch) {
+        statusCode = parseInt(statusMatch[1], 10);
+      } else if (String(message).toLowerCase().includes('failed to fetch')) {
+        statusCode = 503;
+      }
+
+      setErrorStatusCode(statusCode);
+
+      if (!firstErrorTimeRef.current) {
+        firstErrorTimeRef.current = Date.now();
+      }
+
+      if (!hasToastedRef.current) {
+        addToast(`${message}. Retrying silently in background...`, 'error');
+        hasToastedRef.current = true;
+      }
+
+      const elapsed = Date.now() - firstErrorTimeRef.current;
+      if (elapsed >= 12000) {
+        setShowErrorPage(true);
+        if (retryTimerRef.current) {
+          clearTimeout(retryTimerRef.current);
+          retryTimerRef.current = null;
+        }
+      } else {
+        if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = setTimeout(() => {
+          fetchData(true);
+        }, 2000);
+      }
+    } finally {
+      if (!isBackground) {
+        setLoading(false);
+      }
+    }
+  }, [categoryId, sortParam, currentPage, pageSize, addToast]);
 
   useEffect(() => {
     let isMounted = true;
-
-    const fetchData = async (isBackground = false) => {
-      if (!isBackground && isMounted) {
-        setLoading(true);
-      }
-      try {
-        const queryParams = new URLSearchParams();
-        if (categoryId) queryParams.set('category', categoryId);
-        if (sortParam) queryParams.set('sort', sortParam);
-        queryParams.set('page', currentPage.toString());
-        queryParams.set('page_size', pageSize.toString());
-
-        const [productsData, categoriesData] = await Promise.all([
-          fetchApi(`/api/products/?${queryParams.toString()}`),
-          fetchApi('/api/categories/')
-        ]);
-
-        if (!isMounted) return;
-
-        if (productsData && typeof productsData === 'object' && 'results' in productsData) {
-          setProducts(productsData.results || []);
-          setTotalCount(productsData.count || 0);
-          setTotalPages(productsData.total_pages || Math.ceil((productsData.count || 0) / pageSize) || 1);
-        } else if (Array.isArray(productsData)) {
-          // Client-side fallback if unpaginated backend
-          setProducts(productsData);
-          setTotalCount(productsData.length);
-          setTotalPages(Math.ceil(productsData.length / pageSize) || 1);
-        } else {
-          setProducts([]);
-          setTotalCount(0);
-          setTotalPages(1);
-        }
-
-        setCategories(categoriesData);
-      } catch (error: any) {
-        if (!isBackground && isMounted) {
-          addToast(error.message || 'Error fetching products. Please try again.', 'error');
-        }
-      } finally {
-        if (!isBackground && isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-
     fetchData(false);
 
-    // Silent background refresh every 45 seconds without resetting loading state or page reload
     const pollInterval = setInterval(() => {
-      fetchData(true);
-    }, 45000);
+      if (isMounted && !firstErrorTimeRef.current) {
+        fetchData(true);
+      }
+    }, 12000);
 
     return () => {
       isMounted = false;
       clearInterval(pollInterval);
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+      }
     };
-  }, [categoryId, sortParam, currentPage, pageSize]);
+  }, [fetchData]);
+
+  if (showErrorPage) {
+    return (
+      <NotFoundPage
+        statusCode={errorStatusCode}
+        onRetry={() => {
+          firstErrorTimeRef.current = null;
+          hasToastedRef.current = false;
+          setShowErrorPage(false);
+          fetchData(false);
+        }}
+        title="Products Loading Error"
+        description="Unable to load catalog data from the server after 45 seconds of silent retries."
+      />
+    );
+  }
 
   const category = categories.find(c => c.id === categoryId);
 

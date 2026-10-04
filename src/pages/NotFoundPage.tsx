@@ -1,13 +1,11 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   WifiOff,
   RotateCcw,
-  Home,
   Sparkles,
   AlertTriangle,
-  ArrowLeft,
   CheckCircle2,
   ShieldAlert,
   Lock,
@@ -96,9 +94,7 @@ export default function NotFoundPage({
   title: propTitle,
   description: propDescription,
   onRetry,
-  onGoHome,
 }: NotFoundPageProps) {
-  const navigate = useNavigate();
   const location = useLocation();
   const state = (location.state as any) || {};
 
@@ -185,14 +181,6 @@ export default function NotFoundPage({
     }
   };
 
-  const handleGoHome = () => {
-    if (onGoHome) {
-      onGoHome();
-    } else {
-      navigate('/');
-    }
-  };
-
   useEffect(() => {
     const handleOnline = () => {
       setReconnected(true);
@@ -219,7 +207,7 @@ export default function NotFoundPage({
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 overflow-hidden z-10 selection:bg-carbon selection:text-paper">
+    <div className="fixed inset-0 min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto z-[999] bg-paper dark:bg-[#121214] selection:bg-carbon selection:text-paper">
       {/* Background Fluid Surface */}
       <AmbientBackground />
 
@@ -416,7 +404,7 @@ export default function NotFoundPage({
         </p>
 
         {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <div className="flex items-center justify-center">
           {/* Reconnect / Refresh Action */}
           <button
             onClick={handleRetry}
@@ -425,26 +413,6 @@ export default function NotFoundPage({
           >
             <RotateCcw className={`w-4 h-4 ${isRetrying ? 'animate-spin' : ''}`} />
             <span>{isRetrying ? 'Checking...' : isOffline ? 'Try Reconnecting' : 'Reload Page'}</span>
-          </button>
-
-          {/* Return to Home Button */}
-          <button
-            onClick={handleGoHome}
-            className="w-full sm:w-auto min-w-[140px] py-3 px-5 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 text-slate-800 dark:text-white font-semibold text-xs tracking-wider uppercase flex items-center justify-center gap-2 border border-white/80 dark:border-white/15 shadow-xs backdrop-blur-md transition-all active:scale-95 cursor-pointer"
-          >
-            <Home className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            <span>Back to Home</span>
-          </button>
-        </div>
-
-        {/* Back Link */}
-        <div className="mt-5 text-center">
-          <button
-            onClick={() => (window.history.length > 1 ? navigate(-1) : handleGoHome())}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Go Back to Previous Screen</span>
           </button>
         </div>
       </motion.div>

@@ -313,7 +313,7 @@ export default function VideoConsultation() {
   return (
     <>
       {/* FAB */}
-      <div className="fixed bottom-[20px] right-[20px] md:bottom-[32px] md:right-[32px] z-[90] flex items-center justify-end gap-[16px] pointer-events-none">
+      <div className="fixed bottom-[20px] right-[20px] md:bottom-[32px] md:right-[32px] z-[10000] flex items-center justify-end gap-[16px] pointer-events-none">
         <AnimatePresence>
           {isHovered && (
             <motion.div
@@ -351,10 +351,10 @@ export default function VideoConsultation() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="fixed inset-0 bg-carbon/20 backdrop-blur-sm z-[100]"
+              className="fixed inset-0 bg-carbon/20 backdrop-blur-sm z-[10001]"
               onClick={resetAndClose}
             />
-            <div className="fixed inset-0 z-[110] flex items-center justify-center pointer-events-none p-[20px]">
+            <div className="fixed inset-0 z-[10002] flex items-center justify-center pointer-events-none p-[20px]">
               <motion.div
                 initial={{ opacity: 0, y: 30, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}

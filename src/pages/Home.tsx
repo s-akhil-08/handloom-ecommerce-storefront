@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState, useCallback } from 'react';
 import PageTransition from '../components/PageTransition';
 import CategoryTile from '../components/CategoryTile';
 import NewArrivalCard from '../components/NewArrivalCard';
@@ -8,6 +8,7 @@ import { fetchApi } from '../api';
 import { useToast } from '../context/ToastContext';
 import type { Product, Category } from '../data/mockData';
 import { useHorizontalMouseScroll } from '../hooks/useHorizontalMouseScroll';
+import NotFoundPage from './NotFoundPage';
 
 import GadwalWeavingShowcaseSection from '../components/GadwalWeavingShowcaseSection';
 
@@ -17,10 +18,15 @@ export default function Home() {
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [loadingNewArrivals, setLoadingNewArrivals] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [showErrorPage, setShowErrorPage] = useState(false);
+  const [errorStatusCode, setErrorStatusCode] = useState<number | string>(500);
   const { addToast } = useToast();
   
   const scrollRef = useRef<HTMLDivElement>(null);
   const newArrivalsRef = useRef<HTMLDivElement>(null);
+  const firstErrorTimeRef = useRef<number | null>(null);
+  const retryTimerRef = useRef<any>(null);
+  const hasToastedRef = useRef<boolean>(false);
 
   // Enable mouse wheel (without Shift/Ctrl) and mouse drag scrolling for Categories and New Arrivals rails
   useHorizontalMouseScroll(scrollRef, [categories]);
@@ -44,64 +50,111 @@ export default function Home() {
     }
   }, [categories]);
 
+  const loadData = useCallback(async (isSilent = false) => {
+    if (!isSilent) {
+      setLoadingNewArrivals(true);
+      setLoadingCategories(true);
+    }
+
+    try {
+      const [productsData, categoriesData] = await Promise.all([
+        fetchApi('/api/products/?isNewArrival=true'),
+        fetchApi('/api/categories/')
+      ]);
+
+      let fetchedNewArrivals = productsData?.results || productsData || [];
+      if (!Array.isArray(fetchedNewArrivals)) fetchedNewArrivals = [];
+      
+      let list = Array.isArray(categoriesData) ? categoriesData : (categoriesData?.results || []);
+      if (!Array.isArray(list)) list = [];
+
+      setNewArrivals(fetchedNewArrivals);
+      setCategories(list);
+      
+      setShowErrorPage(false);
+      firstErrorTimeRef.current = null;
+      hasToastedRef.current = false;
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
+    } catch (error: any) {
+      const message = error?.message || 'Failed to fetch home page data.';
+      
+      let statusCode: number | string = 500;
+      const statusMatch = String(message).match(/API error:\s*(\d+)/i);
+      if (statusMatch) {
+        statusCode = parseInt(statusMatch[1], 10);
+      } else if (String(message).toLowerCase().includes('failed to fetch')) {
+        statusCode = 503;
+      }
+
+      setErrorStatusCode(statusCode);
+
+      if (!firstErrorTimeRef.current) {
+        firstErrorTimeRef.current = Date.now();
+      }
+
+      if (!hasToastedRef.current) {
+        addToast(`${message}. Retrying silently in background...`, 'error');
+        hasToastedRef.current = true;
+      }
+
+      const elapsed = Date.now() - firstErrorTimeRef.current;
+      if (elapsed >= 12000) {
+        setShowErrorPage(true);
+        if (retryTimerRef.current) {
+          clearTimeout(retryTimerRef.current);
+          retryTimerRef.current = null;
+        }
+      } else {
+        if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = setTimeout(() => {
+          loadData(true);
+        }, 2000);
+      }
+    } finally {
+      if (!isSilent) {
+        setLoadingNewArrivals(false);
+        setLoadingCategories(false);
+      }
+    }
+  }, [addToast]);
+
   useEffect(() => {
     let isMounted = true;
+    loadData(false);
 
-    const loadNewArrivals = (isBackground = false) => {
-      fetchApi('/api/products/?isNewArrival=true')
-        .then((productsData) => {
-          if (!isMounted) return;
-          let fetchedNewArrivals = productsData?.results || productsData || [];
-          if (!Array.isArray(fetchedNewArrivals)) fetchedNewArrivals = [];
-          setNewArrivals(fetchedNewArrivals);
-        })
-        .catch((error: any) => {
-          if (!isBackground) {
-            addToast(error.message || 'Failed to fetch new arrivals.', 'error');
-          }
-        })
-        .finally(() => {
-          if (isMounted && !isBackground) {
-            setLoadingNewArrivals(false);
-          }
-        });
-    };
-
-    const loadCategories = (isBackground = false) => {
-      fetchApi('/api/categories/')
-        .then((categoriesData) => {
-          if (!isMounted) return;
-          let list = Array.isArray(categoriesData) ? categoriesData : (categoriesData?.results || []);
-          if (!Array.isArray(list)) list = [];
-          setCategories(list);
-        })
-        .catch((error: any) => {
-          if (!isBackground) {
-            addToast(error.message || 'Failed to fetch categories.', 'error');
-          }
-        })
-        .finally(() => {
-          if (isMounted && !isBackground) {
-            setLoadingCategories(false);
-          }
-        });
-    };
-
-    // Initial fetch (shows skeleton loaders)
-    loadNewArrivals(false);
-    loadCategories(false);
-
-    // Silent background refresh every 45 seconds without full page reload or spinners
     const pollInterval = setInterval(() => {
-      loadNewArrivals(true);
-      loadCategories(true);
+      if (isMounted && !firstErrorTimeRef.current) {
+        loadData(true);
+      }
     }, 45000);
 
     return () => {
       isMounted = false;
       clearInterval(pollInterval);
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+      }
     };
-  }, []);
+  }, [loadData]);
+
+  if (showErrorPage) {
+    return (
+      <NotFoundPage
+        statusCode={errorStatusCode}
+        onRetry={() => {
+          firstErrorTimeRef.current = null;
+          hasToastedRef.current = false;
+          setShowErrorPage(false);
+          loadData(false);
+        }}
+        title="Server Connection Error"
+        description="Unable to load home page content from the backend server. The system is silently retrying the request."
+      />
+    );
+  }
 
   return (
     <PageTransition>
