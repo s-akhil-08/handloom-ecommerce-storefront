@@ -244,7 +244,7 @@
   /* This relies on high transparency + heavy blur so the cursor orb is deeply visible through it */
   .bg-paper {
     background-color: rgba(255, 255, 255, 0.25) !important;
-    backdrop-filter: blur(28px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
     -webkit-backdrop-filter: blur(28px) saturate(140%);
     border: 1px solid rgba(255, 255, 255, 0.45) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;

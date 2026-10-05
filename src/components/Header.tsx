@@ -173,8 +173,8 @@ export default function Header() {
       <header 
         className={`w-full sticky top-0 z-50 transition-all duration-300 ${
           scrolled 
-            ? 'bg-paper/75 dark:bg-[#18181A]/80 backdrop-blur-xl border-b border-smoke/30 dark:border-white/10 shadow-sm' 
-            : 'bg-paper/40 dark:bg-paper/30 backdrop-blur-md border-b border-white/10 dark:border-white/5'
+            ? 'bg-paper/90 dark:bg-[#18181A]/95 backdrop-blur-xl border-b border-smoke dark:border-stone/40 shadow-md' 
+            : 'bg-paper/80 dark:bg-[#18181A]/85 backdrop-blur-lg border-b border-smoke/70 dark:border-stone/30 shadow-sm'
         }`}
       >
         <div className="container-custom h-[72px] flex items-center justify-between relative">
