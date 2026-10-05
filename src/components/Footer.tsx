@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Phone, Mail, ChevronDown, ArrowRight } from 'lucide-react';
 import { fetchApi } from '../api';
+import { useTheme } from '../context/ThemeContext';
 
 export default function Footer() {
+  const { isDark } = useTheme();
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
   const [loadingCats, setLoadingCats] = useState(true);
@@ -116,48 +118,31 @@ export default function Footer() {
                 </div>
               )}
             </li>
-            {/* <li><Link to="#" className="hover:text-carbon hover:translate-x-1 transition-all duration-300 inline-block">FAQs</Link></li> */}
           </ul>
         </div>
-
-        {/* <div>
-          <h3 className="font-sans text-[13px] font-bold mb-[24px] uppercase tracking-wider">ABOUT SURYA TEJA</h3>
-          <ul className="flex flex-col gap-[16px] font-sans text-[13px] text-graphite">
-            <li><Link to="/about" className="hover:text-carbon hover:translate-x-1 transition-all duration-300 inline-block">About Us</Link></li>
-          </ul>
-        </div> */}
 
       </div>
 
-      <div className="container-custom mt-[48px] md:mt-[72px] pt-[32px] border-t border-smoke flex justify-start">
-        <div className="flex flex-col items-start gap-[16px] md:gap-[20px]">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-carbon">Follow Us</span>
-          <div className="flex gap-[24px] items-center">
-            <a href="https://whatsapp.com/channel/0029VbDaNuR3AzNUaSWqye0H" aria-label="WhatsApp" className="text-graphite hover:text-carbon transition-colors">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-              </svg>
-            </a>
-            <a href="https://www.instagram.com/suryatejagadwalsaree?stkn=MTRkOHQxazRzd3Z4cA==" aria-label="Instagram" className="text-graphite hover:text-carbon transition-colors">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-              </svg>
-            </a>
-            <a href="https://www.youtube.com/@suryatejagadwalsarees" aria-label="YouTube" className="text-graphite hover:text-carbon transition-colors">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path>
-                <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
-              </svg>
-            </a>
-            <a href="https://pin.it/11sU7t8HE" aria-label="Pinterest" className="text-graphite hover:text-carbon transition-colors">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                <path d="M12 2C6.48 2 2 6.48 2 12c0 4.25 2.65 7.9 6.44 9.31-.09-.79-.17-2.01.04-2.89.19-.79 1.22-5.18 1.22-5.18s-.31-.62-.31-1.54c0-1.44.84-2.52 1.88-2.52.88 0 1.31.66 1.31 1.45 0 .89-.57 2.21-.86 3.44-.24 1.03.52 1.87 1.53 1.87 1.84 0 3.25-1.94 3.25-4.75 0-2.48-1.78-4.22-4.33-4.22-2.95 0-4.68 2.21-4.68 4.5 0 .89.34 1.85.77 2.37.08.1.1.18.07.29-.09.38-.3 1.23-.34 1.41-.05.21-.18.25-.39.15-1.45-.69-2.36-2.85-2.36-4.6 0-3.74 2.71-7.18 7.84-7.18 4.13 0 7.34 2.94 7.34 6.87 0 4.1-2.58 7.39-6.17 7.39-1.2 0-2.33-.62-2.72-1.36l-.74 2.83c-.27 1.03-1 2.33-1.49 3.12A10.01 10.01 0 0 0 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2z"/>
-              </svg>
-            </a> 
-          </div>
+      {/* Bottom Row: Community & Social Hub */}
+      <div className="container-custom mt-[48px] md:mt-[72px] pt-[32px] border-t border-smoke flex flex-col items-start gap-[16px]">
+        <div className="flex flex-col gap-[4px]">
+          <span className="text-[12px] font-bold uppercase tracking-widest text-carbon dark:text-white">
+            Join Our Community
+          </span>
+          <p className="text-[13px] text-graphite leading-relaxed">
+            Connect with us on WhatsApp, Instagram, YouTube & more
+          </p>
         </div>
+
+        <a
+          href={`https://surya-teja-socials.vercel.app/?theme=${isDark ? 'dark' : 'light'}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-[8px] px-[18px] py-[9px] rounded-full border border-carbon/20 dark:border-white/20 text-[11px] font-bold uppercase tracking-widest text-carbon dark:text-white bg-black/5 dark:bg-white/10 hover:bg-carbon hover:text-paper dark:hover:bg-white dark:hover:text-black transition-all duration-300 group shadow-xs hover:shadow-md"
+        >
+          <span>Visit Social Hub</span>
+          <ArrowRight className="w-[12px] h-[12px] group-hover:translate-x-1 transition-transform" />
+        </a>
       </div>
     </footer>
   );
