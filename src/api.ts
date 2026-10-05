@@ -144,7 +144,7 @@ export async function fetchApi(endpoint: string, options: RequestInit = {}) {
 
 
 
-// Local Test code
+// Local Test code  http://127.0.0.1:8000
 
 // export const PRIMARY_API_URL = (import.meta.env.VITE_PRIMARY_API_URL || import.meta.env.PRIMARY_API_URL || import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
 // export const SECONDARY_API_URL = (import.meta.env.VITE_SECONDARY_API_URL || import.meta.env.SECONDARY_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');

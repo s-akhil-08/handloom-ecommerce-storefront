@@ -244,8 +244,8 @@
   /* This relies on high transparency + heavy blur so the cursor orb is deeply visible through it */
   .bg-paper {
     background-color: rgba(255, 255, 255, 0.25) !important;
-    backdrop-filter: blur(12px) saturate(140%);
-    -webkit-backdrop-filter: blur(28px) saturate(140%);
+    backdrop-filter: blur(8px) saturate(140%);
+    -webkit-backdrop-filter: blur(8px) saturate(140%);
     border: 1px solid rgba(255, 255, 255, 0.45) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
@@ -268,8 +268,8 @@
   .card-hover {
     border-radius: 12px;
     background-color: rgba(255, 255, 255, 0.2) !important;
-    backdrop-filter: blur(20px) saturate(130%);
-    -webkit-backdrop-filter: blur(20px) saturate(130%);
+    backdrop-filter: blur(8px) saturate(130%);
+    -webkit-backdrop-filter: blur(8px) saturate(130%);
     border: 1px solid rgba(255, 255, 255, 0.5) !important;
     border-bottom-color: rgba(255, 255, 255, 0.15) !important;
     box-shadow: 

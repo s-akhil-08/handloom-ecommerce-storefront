@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 // BALL SIZE CONFIGURATION (Customize diameters in pixels here)
 // ============================================================================
 export const BALL_CONFIG = {
-  mobile: 150,   // Mobile screens (< 768px)
-  tablet: 230,   // Tablets & iPads (768px - 1023px)
+  mobile: 220,   // Mobile screens (< 768px)
+  tablet: 250,   // Tablets & iPads (768px - 1023px)
   desktop: 260,  // Desktop & Laptops (>= 1024px)
 };
 
@@ -264,7 +264,7 @@ export default function AmbientBackground() {
       <div
         ref={orbRef}
         style={{ width: `${orbSize}px`, height: `${orbSize}px` }}
-        className="absolute top-0 left-0 rounded-full blur-[40px] bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.55)_35%,rgba(0,0,0,0.2)_65%,transparent_100%)] dark:bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.88)_0%,rgba(255,255,255,0.55)_35%,rgba(255,255,255,0.2)_65%,transparent_100%)] will-change-transform pointer-events-none"
+        className="absolute top-0 left-0 rounded-full blur-[16px] bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.92)_0%,rgba(0,0,0,0.65)_40%,rgba(0,0,0,0.25)_70%,transparent_100%)] dark:bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.65)_40%,rgba(255,255,255,0.25)_70%,transparent_100%)] will-change-transform pointer-events-none"
       />
     </div>
   );
