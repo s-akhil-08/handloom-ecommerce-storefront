@@ -50,6 +50,8 @@ export default function Home() {
     }
   }, [categories]);
 
+  const hasLoadedRef = useRef(false);
+
   const loadData = useCallback(async (isSilent = false) => {
     if (!isSilent) {
       setLoadingNewArrivals(true);
@@ -70,6 +72,7 @@ export default function Home() {
 
       setNewArrivals(fetchedNewArrivals);
       setCategories(list);
+      hasLoadedRef.current = true;
       
       setShowErrorPage(false);
       firstErrorTimeRef.current = null;
@@ -79,6 +82,11 @@ export default function Home() {
         retryTimerRef.current = null;
       }
     } catch (error: any) {
+      // If data is already loaded and this is a background refresh, fail silently and keep current data
+      if (isSilent || hasLoadedRef.current) {
+        return;
+      }
+
       const message = error?.message || 'Failed to fetch home page data.';
       
       let statusCode: number | string = 500;
@@ -101,7 +109,7 @@ export default function Home() {
       }
 
       const elapsed = Date.now() - firstErrorTimeRef.current;
-      if (elapsed >= 12000) {
+      if (elapsed >= 15000) {
         setShowErrorPage(true);
         if (retryTimerRef.current) {
           clearTimeout(retryTimerRef.current);
@@ -110,8 +118,8 @@ export default function Home() {
       } else {
         if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
         retryTimerRef.current = setTimeout(() => {
-          loadData(true);
-        }, 2000);
+          loadData(false);
+        }, 3000);
       }
     } finally {
       if (!isSilent) {
@@ -125,11 +133,12 @@ export default function Home() {
     let isMounted = true;
     loadData(false);
 
+    // Gentle background refresh every 60 seconds
     const pollInterval = setInterval(() => {
-      if (isMounted && !firstErrorTimeRef.current) {
+      if (isMounted) {
         loadData(true);
       }
-    }, 45000);
+    }, 60000);
 
     return () => {
       isMounted = false;
@@ -140,7 +149,7 @@ export default function Home() {
     };
   }, [loadData]);
 
-  if (showErrorPage) {
+  if (showErrorPage && !hasLoadedRef.current) {
     return (
       <NotFoundPage
         statusCode={errorStatusCode}
@@ -151,7 +160,7 @@ export default function Home() {
           loadData(false);
         }}
         title="Server Connection Error"
-        description="Unable to load home page content from the backend server. The system is silently retrying the request."
+        description="Unable to load home page content from the backend server. Please check your connection and try again."
       />
     );
   }

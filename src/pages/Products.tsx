@@ -33,6 +33,7 @@ export default function Products() {
   const firstErrorTimeRef = useRef<number | null>(null);
   const retryTimerRef = useRef<any>(null);
   const hasToastedRef = useRef<boolean>(false);
+  const hasLoadedRef = useRef<boolean>(false);
 
   const fetchData = useCallback(async (isBackground = false) => {
     if (!isBackground) {
@@ -65,6 +66,7 @@ export default function Products() {
       }
 
       setCategories(categoriesData);
+      hasLoadedRef.current = true;
       
       // Clear error states on success
       setShowErrorPage(false);
@@ -75,6 +77,11 @@ export default function Products() {
         retryTimerRef.current = null;
       }
     } catch (error: any) {
+      // If data is already loaded and this is a background refresh, fail silently and keep current products
+      if (isBackground || hasLoadedRef.current) {
+        return;
+      }
+
       const message = error?.message || 'Error fetching products. Please try again.';
 
       let statusCode: number | string = 500;
@@ -97,7 +104,7 @@ export default function Products() {
       }
 
       const elapsed = Date.now() - firstErrorTimeRef.current;
-      if (elapsed >= 12000) {
+      if (elapsed >= 15000) {
         setShowErrorPage(true);
         if (retryTimerRef.current) {
           clearTimeout(retryTimerRef.current);
@@ -106,8 +113,8 @@ export default function Products() {
       } else {
         if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
         retryTimerRef.current = setTimeout(() => {
-          fetchData(true);
-        }, 2000);
+          fetchData(false);
+        }, 3000);
       }
     } finally {
       if (!isBackground) {
@@ -120,11 +127,12 @@ export default function Products() {
     let isMounted = true;
     fetchData(false);
 
+    // Gentle background refresh every 60 seconds
     const pollInterval = setInterval(() => {
-      if (isMounted && !firstErrorTimeRef.current) {
+      if (isMounted) {
         fetchData(true);
       }
-    }, 12000);
+    }, 60000);
 
     return () => {
       isMounted = false;
@@ -135,7 +143,7 @@ export default function Products() {
     };
   }, [fetchData]);
 
-  if (showErrorPage) {
+  if (showErrorPage && !hasLoadedRef.current) {
     return (
       <NotFoundPage
         statusCode={errorStatusCode}
@@ -146,7 +154,7 @@ export default function Products() {
           fetchData(false);
         }}
         title="Products Loading Error"
-        description="Unable to load catalog data from the server after 45 seconds of silent retries."
+        description="Unable to load catalog data from the server. Please check your connection and try again."
       />
     );
   }
