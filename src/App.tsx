@@ -25,7 +25,6 @@ const Profile = lazy(() => import('./pages/Profile'));
 const Login = lazy(() => import('./pages/Login'));
 const Signup = lazy(() => import('./pages/Signup'));
 const OtpVerification = lazy(() => import('./pages/OtpVerification'));
-const AboutUs = lazy(() => import('./pages/AboutUs'));
 
 import { ProductDetailsSkeleton } from './components/Skeletons';
 
@@ -44,7 +43,6 @@ function AnimatedRoutes() {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/verify-otp" element={<OtpVerification />} />
-          <Route path="/about" element={<AboutUs />} />
           <Route path="*" element={<NotFoundPage forcedType="404" />} />
         </Routes>
       </Suspense>
