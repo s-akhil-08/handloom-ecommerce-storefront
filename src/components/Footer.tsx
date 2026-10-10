@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, Mail, ChevronDown, ArrowRight } from 'lucide-react';
+import { Phone, Mail, ArrowRight } from 'lucide-react';
 import { fetchApi } from '../api';
 import { useTheme } from '../context/ThemeContext';
 
 export default function Footer() {
   const { isDark } = useTheme();
-  const [isContactOpen, setIsContactOpen] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
   const [loadingCats, setLoadingCats] = useState(true);
 
@@ -85,40 +84,26 @@ export default function Footer() {
 
         <div>
           <h3 className="font-sans text-[13px] font-bold mb-[24px] uppercase tracking-wider">CUSTOMER SERVICE</h3>
-          <ul className="flex flex-col gap-[16px] font-sans text-[13px] text-graphite">
-            <li className="flex flex-col">
-              <button 
-                onClick={() => setIsContactOpen(!isContactOpen)}
-                className="flex items-center gap-[4px] hover:text-carbon transition-colors text-left"
-              >
-                Contact Us
-                <ChevronDown className={`w-[14px] h-[14px] transition-transform duration-300 ${isContactOpen ? 'rotate-180' : ''}`} />
-              </button>
-              
-              {isContactOpen && (
-                <div className="pt-[16px] pb-[4px] flex flex-col gap-[16px] overflow-hidden transition-all duration-300">
-                  <div className="flex flex-col gap-[8px]">
-                    <span className="text-[16px] font-bold text-carbon">C. Santhosh Kumar</span>
-                    <a href="tel:+919885878551" className="flex items-center gap-[8px] hover:text-carbon transition-colors text-graphite">
-                      <Phone className="w-[14px] h-[14px]" />
-                      +91 98858 78551
-                    </a>
-                    <a href="tel:+919381513921" className="flex items-center gap-[8px] hover:text-carbon transition-colors text-graphite">
-                      <Phone className="w-[14px] h-[14px]" />
-                      +91 93815 13921
-                    </a>
-                  </div>
-                  <a href="https://mail.google.com/mail/?view=cm&fs=1&to=suryatejagadwalsareehouse@gmail.com" target="_blank" rel="noopener noreferrer"
-                    className="flex w-full min-w-0 items-start gap-2 text-graphite transition-colors hover:text-carbon">
-                    <Mail className="mt-[2px] h-[14px] w-[14px] shrink-0" />
-                    <span className="min-w-0 break-all">
-                      suryatejagadwalsareehouse@gmail.com
-                    </span>
-                  </a>
-                </div>
-              )}
-            </li>
-          </ul>
+          <div className="flex flex-col gap-[16px] font-sans text-[13px] text-graphite">
+            <div className="flex flex-col gap-[8px]">
+              <span className="text-[15px] font-bold text-carbon dark:text-white">C. Santhosh Kumar</span>
+              <a href="tel:+919885878551" className="flex items-center gap-[8px] hover:text-carbon transition-colors text-graphite">
+                <Phone className="w-[14px] h-[14px]" />
+                +91 98858 78551
+              </a>
+              <a href="tel:+919381513921" className="flex items-center gap-[8px] hover:text-carbon transition-colors text-graphite">
+                <Phone className="w-[14px] h-[14px]" />
+                +91 93815 13921
+              </a>
+            </div>
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=suryatejagadwalsareehouse@gmail.com" target="_blank" rel="noopener noreferrer"
+              className="flex w-full min-w-0 items-start gap-2 text-graphite transition-colors hover:text-carbon">
+              <Mail className="mt-[2px] h-[14px] w-[14px] shrink-0" />
+              <span className="min-w-0 break-all">
+                suryatejagadwalsareehouse@gmail.com
+              </span>
+            </a>
+          </div>
         </div>
 
       </div>
