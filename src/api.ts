@@ -84,6 +84,12 @@ export async function fetchApi(endpoint: string, options: RequestInit = {}) {
         throw new Error(errorMsg);
       }
 
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        await response.text();
+        throw new Error('Server returned an unexpected response. Please try again.');
+      }
+
       const data = await response.json();
       if (isCacheable) {
         apiCache.set(cacheKey, { data, timestamp: Date.now() });

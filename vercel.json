@@ -1,51 +1,51 @@
 {
   "rewrites": [
     {
-      "source": "/api/auth/verify-otp/:match*",
-      "destination": "https://backend-application-beta.vercel.app/api/auth/verify-otp/:match*"
+      "source": "/api/auth/verify-otp/:path*",
+      "destination": "https://backend-application-beta.vercel.app/api/auth/verify-otp/:path*"
     },
     {
-      "source": "/api/auth/resend-otp/:match*",
-      "destination": "https://backend-application-beta.vercel.app/api/auth/resend-otp/:match*"
+      "source": "/api/auth/resend-otp/:path*",
+      "destination": "https://backend-application-beta.vercel.app/api/auth/resend-otp/:path*"
     },
     {
-      "source": "/api/auth/forgot-password/:match*",
-      "destination": "https://backend-application-beta.vercel.app/api/auth/forgot-password/:match*"
+      "source": "/api/auth/forgot-password/:path*",
+      "destination": "https://backend-application-beta.vercel.app/api/auth/forgot-password/:path*"
     },
     {
-      "source": "/api/auth/verify-forgot-otp/:match*",
-      "destination": "https://backend-application-beta.vercel.app/api/auth/verify-forgot-otp/:match*"
+      "source": "/api/auth/verify-forgot-otp/:path*",
+      "destination": "https://backend-application-beta.vercel.app/api/auth/verify-forgot-otp/:path*"
     },
     {
-      "source": "/api/auth/reset-password/:match*",
-      "destination": "https://backend-application-beta.vercel.app/api/auth/reset-password/:match*"
+      "source": "/api/auth/reset-password/:path*",
+      "destination": "https://backend-application-beta.vercel.app/api/auth/reset-password/:path*"
     },
     {
-      "source": "/api/auth/change-mobile/:match*",
-      "destination": "https://backend-application-beta.vercel.app/api/auth/change-mobile/:match*"
+      "source": "/api/auth/change-mobile/:path*",
+      "destination": "https://backend-application-beta.vercel.app/api/auth/change-mobile/:path*"
     },
     {
-      "source": "/api/auth/change-email/:match*",
-      "destination": "https://backend-application-beta.vercel.app/api/auth/change-email/:match*"
+      "source": "/api/auth/change-email/:path*",
+      "destination": "https://backend-application-beta.vercel.app/api/auth/change-email/:path*"
     },
     {
-      "source": "/api/auth/confirm-change/:match*",
-      "destination": "https://backend-application-beta.vercel.app/api/auth/confirm-change/:match*"
+      "source": "/api/auth/confirm-change/:path*",
+      "destination": "https://backend-application-beta.vercel.app/api/auth/confirm-change/:path*"
     },
     {
-      "source": "/api/auth/register/:match*",
-      "destination": "https://backend-application-beta.vercel.app/api/auth/register/:match*"
+      "source": "/api/auth/register/:path*",
+      "destination": "https://backend-application-beta.vercel.app/api/auth/register/:path*"
     },
     {
-      "source": "/api/consultation/:match*",
-      "destination": "https://backend-application-beta.vercel.app/api/consultation/:match*"
+      "source": "/api/consultation/:path*",
+      "destination": "https://backend-application-beta.vercel.app/api/consultation/:path*"
     },
     {
-      "source": "/api/:match*",
-      "destination": "https://backend-application-q9i2.onrender.com/api/:match*"
+      "source": "/api/:path*",
+      "destination": "https://backend-application-q9i2.onrender.com/api/:path*"
     },
     {
-      "source": "/((?!robots\\.txt|sitemap\\.xml|favicon\\.svg|assets/|.*\\..*).*)",
+      "source": "/((?!api/|robots\\.txt|sitemap\\.xml|favicon\\.svg|assets/|.*\\..*).*)",
       "destination": "/index.html"
     }
   ]
