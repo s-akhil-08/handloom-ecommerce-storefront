@@ -112,9 +112,7 @@ export default function Login() {
         method: 'POST',
         body: JSON.stringify({ email, password })
       });
-      localStorage.setItem('access', data.tokens.access);
-      localStorage.setItem('refresh', data.tokens.refresh);
-      login(data.user.email, data.user.name || data.user.first_name || data.user.email);
+      login(data.user.email, data.user.name || data.user.first_name || data.user.email, data.user.mobile);
       setStatus('success');
       setTimeout(() => {
         navigate('/');

@@ -60,15 +60,10 @@ export async function fetchApi(endpoint: string, options: RequestInit = {}) {
     apiCache.clear();
   }
 
-  const token = localStorage.getItem('access'); // as per tokens: { access: ... }
   const headers = {
     'Content-Type': 'application/json',
     ...options.headers,
   } as Record<string, string>;
-
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
 
   // OTP and Consultation endpoints use SECONDARY_API_URL; all remaining use PRIMARY_API_URL
   const baseUrl = isSecondaryEndpoint(endpoint) ? SECONDARY_API_URL : PRIMARY_API_URL;
@@ -76,28 +71,21 @@ export async function fetchApi(endpoint: string, options: RequestInit = {}) {
   const requestPromise = (async () => {
     try {
       const response = await fetch(`${baseUrl}${endpoint}`, {
+        credentials: 'include', // Strictly use HttpOnly secure cookies
         ...options,
         headers,
       });
 
       if (!response.ok) {
         let errorMsg = `API error: ${response.status}`;
-        let isTokenError = false;
 
         try {
           const errData = await response.json();
-          
-          if (errData.code === 'token_not_valid') {
-            isTokenError = true;
-          }
           
           if (errData.error) {
             errorMsg = typeof errData.error === 'string' ? errData.error : (Array.isArray(errData.error) ? errData.error[0] : JSON.stringify(errData.error));
           } else if (errData.detail) {
             errorMsg = errData.detail;
-            if (typeof errData.detail === 'string' && errData.detail.includes('token not valid')) {
-              isTokenError = true;
-            }
           } else if (typeof errData === 'object' && Object.keys(errData).length > 0) {
             const val = Object.values(errData)[0];
             if (Array.isArray(val)) {
@@ -109,16 +97,6 @@ export async function fetchApi(endpoint: string, options: RequestInit = {}) {
             }
           }
         } catch (e) {}
-
-        // Handle expired token globally
-        if (response.status === 401 && isTokenError) {
-          localStorage.removeItem('access');
-          localStorage.removeItem('refresh');
-          // Force reload to clear React state and fetch public data cleanly
-          window.location.reload();
-          // Halt execution while reloading
-          await new Promise(() => {});
-        }
 
         throw new Error(errorMsg);
       }

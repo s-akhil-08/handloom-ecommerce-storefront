@@ -30,20 +30,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useToast();
 
   const refreshUser = async () => {
-    const token = localStorage.getItem('access');
-    if (token) {
-      try {
-        const data = await fetchApi('/api/auth/me/');
+    try {
+      const data = await fetchApi('/api/auth/me/');
+      if (data && data.email) {
         const fullName = [data.first_name, data.last_name].filter(Boolean).join(' ') || data.name || data.email;
         setUser({ 
           email: data.email, 
           name: fullName,
           mobile: data.mobile || data.phone || ''
         });
-      } catch (e) {
-        localStorage.removeItem('access');
-        localStorage.removeItem('refresh');
+      } else {
+        setUser(null);
       }
+    } catch (e) {
+      setUser(null);
     }
   };
 
@@ -57,24 +57,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const login = async (email: string, name: string, mobile?: string) => {
     setUser({ email, name, mobile });
-    refreshUser();
+    await refreshUser();
   };
 
   const logout = async () => {
     try {
-      const refresh = localStorage.getItem('refresh');
-      if (refresh) {
-        await fetchApi('/api/auth/logout/', {
-          method: 'POST',
-          body: JSON.stringify({ refresh })
-        });
-      }
+      await fetchApi('/api/auth/logout/', {
+        method: 'POST',
+      });
     } catch (e) {
       console.error('Logout API failed', e);
     } finally {
       setUser(null);
-      localStorage.removeItem('access');
-      localStorage.removeItem('refresh');
     }
   };
 

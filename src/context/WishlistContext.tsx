@@ -24,14 +24,11 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const fetchWishlist = async () => {
       if (user) {
-        const token = localStorage.getItem('access');
-        if (token) {
-          try {
-            const data = await fetchApi('/api/wishlist/');
-            setItems(data.map((item: any) => item.product || item)); // Adapt based on standard nested serializers
-          } catch (error: any) {
-            addToast(error.message || 'Error fetching wishlist', 'error');
-          }
+        try {
+          const data = await fetchApi('/api/wishlist/');
+          setItems(data.map((item: any) => item.product || item)); // Adapt based on standard nested serializers
+        } catch (error: any) {
+          addToast(error.message || 'Error fetching wishlist', 'error');
         }
       } else {
         const saved = localStorage.getItem('wishlist');

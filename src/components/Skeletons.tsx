@@ -33,6 +33,25 @@ export function CategoryTileSkeleton() {
   );
 }
 
+export function ProductsPageSkeleton() {
+  return (
+    <div className="container-custom py-[32px] md:py-[48px]">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 py-[16px] border-y border-smoke mb-[32px]">
+        <Skeleton className="h-[20px] w-[180px] rounded" />
+        <div className="flex gap-3">
+          <Skeleton className="h-[36px] w-[130px] rounded-md" />
+          <Skeleton className="h-[36px] w-[130px] rounded-md" />
+        </div>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-[16px] md:gap-[24px]">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <ProductCardSkeleton key={i} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ProductDetailsSkeleton() {
   return (
     <div className="container-custom py-[48px]">

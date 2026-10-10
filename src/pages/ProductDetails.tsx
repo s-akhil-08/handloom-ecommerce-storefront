@@ -468,19 +468,25 @@ export default function ProductDetails() {
                   className="flex flex-col"
                 >
                   <div className="mb-[32px]">
-                    <span className="font-sans font-bold text-[11px] text-graphite uppercase tracking-widest mb-[8px] block">
+                    <span className="font-sans font-bold text-[11px] text-graphite dark:text-stone-300 uppercase tracking-widest mb-[8px] block">
                       {product.brand}
                     </span>
-                    <h1 className="font-serif text-[32px] md:text-[40px] text-carbon leading-[1.1] tracking-tight">
+                    <h1 className="font-serif text-[32px] md:text-[40px] text-carbon dark:text-white leading-[1.1] tracking-tight">
                       {product.name}
                     </h1>
                   </div>
 
                   {/* Variants Selector */}
+                  {/* Variants Selector */}
                   {orderedVariants.length > 0 && (
                     <div className="mb-[32px]">
                       <div className="flex items-center justify-between mb-[12px]">
-                        <h3 className="text-[11px] font-bold uppercase tracking-widest text-carbon">Colors / Variants</h3>
+                        <h3 className="text-[11px] font-bold uppercase tracking-widest text-carbon dark:text-white">Colors / Variants</h3>
+                        {selectedVariant && (
+                          <span className="text-[11px] font-semibold text-graphite dark:text-stone-300 uppercase tracking-wider">
+                            {selectedVariant.color}
+                          </span>
+                        )}
                       </div>
                       <div className="flex flex-wrap items-center gap-[10px] sm:gap-[12px] pb-[8px] w-full relative">
                         {orderedVariants.map((v, idx) => {
@@ -489,21 +495,24 @@ export default function ProductDetails() {
                           return (
                             <button
                               key={v.id || idx}
+                              type="button"
                               onClick={() => handleVariantSelect(v)}
-                                className={`flex items-center gap-[8px] px-[12px] py-[6px] rounded-full border transition-all duration-200 shrink-0 ${
-                                  isSelected 
-                                    ? 'border-carbon bg-carbon text-paper shadow-sm font-bold' 
-                                    : 'border-smoke hover:border-carbon bg-paper text-carbon/80 hover:text-carbon font-medium'
-                                }`}
+                              className={`group flex items-center gap-[8px] px-[14px] py-[8px] rounded-full border transition-all duration-300 shrink-0 cursor-pointer ${
+                                isSelected 
+                                  ? 'border-carbon dark:border-white/90 bg-carbon dark:bg-gradient-to-b dark:from-white dark:via-zinc-100 dark:to-zinc-200 text-paper dark:text-zinc-950 shadow-md dark:shadow-[0_4px_14px_rgba(0,0,0,0.4),inset_0_1px_1px_rgba(255,255,255,0.9)] font-bold scale-[1.02]' 
+                                  : 'border-carbon/15 dark:border-white/20 bg-white/70 dark:bg-white/[0.08] hover:bg-white/95 dark:hover:bg-white/[0.18] text-carbon dark:text-zinc-100 hover:border-carbon/40 dark:hover:border-white/40 backdrop-blur-md font-medium shadow-xs'
+                              }`}
                             >
                               {thumb && (
                                 <SmoothImage 
                                   src={thumb} 
                                   alt={v.color} 
-                                  className="w-[22px] h-[22px] rounded-full object-cover border border-paper/40"
+                                  className={`w-[22px] h-[22px] rounded-full object-cover border transition-transform duration-200 group-hover:scale-105 ${
+                                    isSelected ? 'border-paper/60 dark:border-black/30' : 'border-carbon/20 dark:border-white/30'
+                                  }`}
                                 />
                               )}
-                              <span className="text-[12px] uppercase tracking-wider whitespace-nowrap">
+                              <span className="text-[12px] uppercase tracking-wider whitespace-nowrap font-bold">
                                 {v.color}
                               </span>
                             </button>
@@ -513,14 +522,14 @@ export default function ProductDetails() {
                     </div>
                   )}
 
-                  <div className="flex flex-col gap-[12px] mb-[32px] border-t border-smoke pt-[32px]">
-                    <div className="flex gap-[12px]">
+                  <div className="flex flex-col gap-[12px] mb-[32px] border-t border-smoke/70 dark:border-white/15 pt-[32px]">
+                    <div className="flex gap-[12px] items-stretch">
                       <button 
                         type="button"
                         onClick={handleContactNow}
                         disabled={isContacting}
-                        className="flex-1 btn-primary flex items-center justify-center gap-2 disabled:opacity-75"
-                        style={{ minWidth: 0, padding: '12px 16px' }}
+                        className="flex-1 py-[14px] px-[20px] rounded-xl font-bold text-[12px] uppercase tracking-wider flex items-center justify-center gap-2 border border-carbon dark:border-white/80 bg-carbon dark:bg-gradient-to-b dark:from-white dark:via-zinc-100 dark:to-zinc-200 text-paper dark:text-zinc-950 shadow-md dark:shadow-[0_4px_18px_rgba(0,0,0,0.35),inset_0_1px_1px_rgba(255,255,255,0.95)] hover:shadow-lg hover:brightness-105 active:scale-[0.99] disabled:opacity-75 transition-all cursor-pointer"
+                        style={{ minWidth: 0 }}
                       >
                         {isContacting ? (
                           <>
@@ -543,7 +552,11 @@ export default function ProductDetails() {
                             }
                           }
                         }}
-                        className={`w-[48px] flex items-center justify-center rounded border transition-all duration-300 ${isWishlisted ? 'border-red-500 bg-red-50 text-red-500' : 'border-smoke text-carbon hover:border-carbon hover:bg-stone'}`}
+                        className={`w-[50px] flex items-center justify-center rounded-xl border transition-all duration-300 backdrop-blur-md cursor-pointer ${
+                          isWishlisted 
+                            ? 'border-red-500 bg-red-500/20 text-red-500 shadow-md scale-105' 
+                            : 'border-carbon/15 dark:border-white/20 bg-white/70 dark:bg-white/[0.08] text-carbon dark:text-white hover:bg-white/95 dark:hover:bg-white/[0.18] hover:border-carbon/40 dark:hover:border-white/40 shadow-xs'
+                        }`}
                         aria-label="Add to wishlist"
                       >
                         <Heart className={`w-[20px] h-[20px] transition-transform duration-300 ${isWishlisted ? 'fill-current scale-110' : 'scale-100 active:scale-90'}`} />
@@ -551,9 +564,10 @@ export default function ProductDetails() {
                     </div>
                   </div>
 
-                  <div className="mt-[8px]">
-                    <h3 className="text-[11px] font-bold uppercase mb-[12px]">Product Details</h3>
-                    <p className="text-[12px] text-graphite leading-relaxed">
+                  {/* Elevated Frosted Container for Product Description */}
+                  <div className="mt-[8px] bg-white/60 dark:bg-white/[0.08] backdrop-blur-md border border-carbon/10 dark:border-white/15 p-[18px] rounded-xl shadow-xs">
+                    <h3 className="text-[11px] font-bold uppercase tracking-widest text-carbon dark:text-white mb-[10px]">Product Details</h3>
+                    <p className="text-[13px] text-carbon dark:text-stone-100 font-normal leading-relaxed">
                       {product.description}
                     </p>
                   </div>

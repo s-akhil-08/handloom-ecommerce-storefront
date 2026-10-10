@@ -26,26 +26,52 @@ const Login = lazy(() => import('./pages/Login'));
 const Signup = lazy(() => import('./pages/Signup'));
 const OtpVerification = lazy(() => import('./pages/OtpVerification'));
 
-import { ProductDetailsSkeleton } from './components/Skeletons';
+import { ProductDetailsSkeleton, ProductsPageSkeleton, ProfileSkeleton } from './components/Skeletons';
 
 function AnimatedRoutes() {
   const location = useLocation();
   
   return (
     <div className="flex-1 relative z-10">
-      <Suspense fallback={<ProductDetailsSkeleton />}>
-        <Routes location={location} key={location.pathname}>
-          <Route path="/" element={<Home />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/product/:id" element={<ProductDetails />} />
-          <Route path="/wishlist" element={<Wishlist />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/verify-otp" element={<OtpVerification />} />
-          <Route path="*" element={<NotFoundPage forcedType="404" />} />
-        </Routes>
-      </Suspense>
+      <Routes location={location} key={location.pathname}>
+        <Route path="/" element={<Home />} />
+        <Route path="/products" element={
+          <Suspense fallback={<ProductsPageSkeleton />}>
+            <Products />
+          </Suspense>
+        } />
+        <Route path="/product/:id" element={
+          <Suspense fallback={<ProductDetailsSkeleton />}>
+            <ProductDetails />
+          </Suspense>
+        } />
+        <Route path="/wishlist" element={
+          <Suspense fallback={<ProductsPageSkeleton />}>
+            <Wishlist />
+          </Suspense>
+        } />
+        <Route path="/profile" element={
+          <Suspense fallback={<ProfileSkeleton />}>
+            <Profile />
+          </Suspense>
+        } />
+        <Route path="/login" element={
+          <Suspense fallback={<div className="min-h-[500px]" />}>
+            <Login />
+          </Suspense>
+        } />
+        <Route path="/signup" element={
+          <Suspense fallback={<div className="min-h-[500px]" />}>
+            <Signup />
+          </Suspense>
+        } />
+        <Route path="/verify-otp" element={
+          <Suspense fallback={<div className="min-h-[500px]" />}>
+            <OtpVerification />
+          </Suspense>
+        } />
+        <Route path="*" element={<NotFoundPage forcedType="404" />} />
+      </Routes>
     </div>
   );
 }

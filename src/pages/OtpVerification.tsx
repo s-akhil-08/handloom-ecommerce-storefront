@@ -71,13 +71,11 @@ export default function OtpVerification() {
       });
       
       await new Promise(r => setTimeout(r, 1200)); // Preserve animation
-      localStorage.setItem('access', data.tokens.access);
-      localStorage.setItem('refresh', data.tokens.refresh);
       
       setIsSuccess(true);
       addToast("Verification successful", "success");
       setTimeout(() => {
-        login(data.user.email, data.user.name || data.user.first_name || data.user.email);
+        login(data.user.email, data.user.name || data.user.first_name || data.user.email, data.user.mobile);
         navigate('/');
       }, 1500);
     } catch (error: any) {
