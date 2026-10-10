@@ -36,10 +36,13 @@ export function ThemeProvider({
   );
 
   const [isDark, setIsDark] = useState<boolean>(() => {
-    const saved = localStorage.getItem(storageKey) as Theme | null;
-    if (saved === 'dark') return true;
-    if (saved === 'light') return false;
-    return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (typeof window !== 'undefined') {
+      const saved = (localStorage.getItem(storageKey) as Theme) || defaultTheme;
+      if (saved === 'dark') return true;
+      if (saved === 'light') return false;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    return defaultTheme === 'dark';
   });
 
   useEffect(() => {
