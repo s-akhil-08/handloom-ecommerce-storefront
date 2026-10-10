@@ -30,6 +30,19 @@ export default defineConfig({
   ],
   server: {
     allowedHosts: true,
+    proxy: {
+      '/api/auth/verify-otp': { target: 'https://backend-application-beta.vercel.app', changeOrigin: true, secure: false },
+      '/api/auth/resend-otp': { target: 'https://backend-application-beta.vercel.app', changeOrigin: true, secure: false },
+      '/api/auth/forgot-password': { target: 'https://backend-application-beta.vercel.app', changeOrigin: true, secure: false },
+      '/api/auth/verify-forgot-otp': { target: 'https://backend-application-beta.vercel.app', changeOrigin: true, secure: false },
+      '/api/auth/reset-password': { target: 'https://backend-application-beta.vercel.app', changeOrigin: true, secure: false },
+      '/api/auth/change-mobile': { target: 'https://backend-application-beta.vercel.app', changeOrigin: true, secure: false },
+      '/api/auth/change-email': { target: 'https://backend-application-beta.vercel.app', changeOrigin: true, secure: false },
+      '/api/auth/confirm-change': { target: 'https://backend-application-beta.vercel.app', changeOrigin: true, secure: false },
+      '/api/auth/register': { target: 'https://backend-application-beta.vercel.app', changeOrigin: true, secure: false },
+      '/api/consultation': { target: 'https://backend-application-beta.vercel.app', changeOrigin: true, secure: false },
+      '/api': { target: 'https://backend-application-q9i2.onrender.com', changeOrigin: true, secure: false },
+    },
   },
   build: {
     target: 'esnext',
