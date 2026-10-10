@@ -10,26 +10,35 @@ if (typeof window !== 'undefined') {
   }, 0);
 }
 
-// In-Memory Token Store (Pure RAM - Zero localStorage, Zero sessionStorage)
-let memoryAccessToken: string | null = null;
-let memoryRefreshToken: string | null = null;
-
+// Token Storage - Persists authentication session across page reloads
 export function setAuthTokens(access?: string | null, refresh?: string | null) {
-  memoryAccessToken = access || null;
-  memoryRefreshToken = refresh || null;
+  if (typeof window !== 'undefined') {
+    if (access) localStorage.setItem('access', access);
+    else localStorage.removeItem('access');
+    if (refresh) localStorage.setItem('refresh', refresh);
+    else localStorage.removeItem('refresh');
+  }
 }
 
 export function getAccessToken(): string | null {
-  return memoryAccessToken;
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem('access');
+  }
+  return null;
 }
 
 export function getRefreshToken(): string | null {
-  return memoryRefreshToken;
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem('refresh');
+  }
+  return null;
 }
 
 export function clearAuthTokens() {
-  memoryAccessToken = null;
-  memoryRefreshToken = null;
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem('access');
+    localStorage.removeItem('refresh');
+  }
 }
 
 function isSecondaryEndpoint(endpoint: string): boolean {
