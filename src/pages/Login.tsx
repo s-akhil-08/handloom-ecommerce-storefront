@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, Loader2, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import PageTransition from '../components/PageTransition';
 import { OrbitOtp } from '../components/OrbitOtp';
-import { fetchApi } from '../api';
+import { fetchApi, setAuthTokens } from '../api';
 
 export default function Login() {
   // Navigation / Contexts
@@ -112,6 +112,9 @@ export default function Login() {
         method: 'POST',
         body: JSON.stringify({ email, password })
       });
+      if (data && data.tokens) {
+        setAuthTokens(data.tokens.access, data.tokens.refresh);
+      }
       login(data.user.email, data.user.name || data.user.first_name || data.user.email, data.user.mobile);
       setStatus('success');
       setTimeout(() => {

@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { useToast } from './ToastContext';
-import { fetchApi } from '../api';
+import { fetchApi, clearAuthTokens } from '../api';
 
 interface User {
   name: string;
@@ -68,6 +68,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch (e) {
       console.error('Logout API failed', e);
     } finally {
+      clearAuthTokens();
       setUser(null);
     }
   };

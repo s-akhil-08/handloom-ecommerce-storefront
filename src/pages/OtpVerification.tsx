@@ -6,7 +6,7 @@ import PageTransition from '../components/PageTransition';
 import { OrbitOtp } from '../components/OrbitOtp';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { fetchApi } from '../api';
+import { fetchApi, setAuthTokens } from '../api';
 
 export default function OtpVerification() {
   const location = useLocation();
@@ -73,6 +73,9 @@ export default function OtpVerification() {
       await new Promise(r => setTimeout(r, 1200)); // Preserve animation
       
       setIsSuccess(true);
+      if (data && data.tokens) {
+        setAuthTokens(data.tokens.access, data.tokens.refresh);
+      }
       addToast("Verification successful", "success");
       setTimeout(() => {
         login(data.user.email, data.user.name || data.user.first_name || data.user.email, data.user.mobile);

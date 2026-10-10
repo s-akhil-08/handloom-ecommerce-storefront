@@ -1,13 +1,51 @@
-export const PRIMARY_API_URL = (import.meta.env.VITE_PRIMARY_API_URL || import.meta.env.PRIMARY_API_URL || import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
-export const SECONDARY_API_URL = (import.meta.env.VITE_SECONDARY_API_URL || import.meta.env.SECONDARY_API_URL || '').replace(/\/$/, '');
+export const PRIMARY_API_URL = (import.meta.env.VITE_PRIMARY_API_URL || import.meta.env.PRIMARY_API_URL || import.meta.env.VITE_API_BASE_URL || 'https://backend-application-q9i2.onrender.com').replace(/\/$/, '');
+export const SECONDARY_API_URL = (import.meta.env.VITE_SECONDARY_API_URL || import.meta.env.SECONDARY_API_URL || 'https://backend-application-beta.vercel.app').replace(/\/$/, '');
 
 export const API_BASE_URL = PRIMARY_API_URL;
 
-// Silent background pre-warm
+// Silent background pre-warm to wake up serverless backend instance immediately on site load
 if (typeof window !== 'undefined') {
   setTimeout(() => {
-    fetch('/api/categories/', { method: 'HEAD', credentials: 'include' }).catch(() => {});
+    fetch(`${PRIMARY_API_URL}/api/categories/`, { method: 'HEAD', credentials: 'include' }).catch(() => {});
   }, 0);
+}
+
+// In-Memory Token Store (Pure RAM - Zero localStorage, Zero sessionStorage)
+let memoryAccessToken: string | null = null;
+let memoryRefreshToken: string | null = null;
+
+export function setAuthTokens(access?: string | null, refresh?: string | null) {
+  memoryAccessToken = access || null;
+  memoryRefreshToken = refresh || null;
+}
+
+export function getAccessToken(): string | null {
+  return memoryAccessToken;
+}
+
+export function getRefreshToken(): string | null {
+  return memoryRefreshToken;
+}
+
+export function clearAuthTokens() {
+  memoryAccessToken = null;
+  memoryRefreshToken = null;
+}
+
+function isSecondaryEndpoint(endpoint: string): boolean {
+  const secondaryKeywords = [
+    '/verify-otp',
+    '/resend-otp',
+    '/forgot-password',
+    '/verify-forgot-otp',
+    '/reset-password',
+    '/change-mobile',
+    '/change-email',
+    '/confirm-change',
+    '/register',
+    '/consultation'
+  ];
+  return secondaryKeywords.some(keyword => endpoint.includes(keyword));
 }
 
 interface CacheEntry {
@@ -43,19 +81,24 @@ export async function fetchApi(endpoint: string, options: RequestInit = {}) {
     apiCache.clear();
   }
 
+  const token = getAccessToken();
   const headers = {
     'Content-Type': 'application/json',
     ...options.headers,
   } as Record<string, string>;
 
-  // Same-origin URL: Vercel rewrites in production & Vite proxy in dev forward to primary or secondary backend
-  const baseUrl = PRIMARY_API_URL;
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  // Route to secondary backend for OTP / updates / consultation; primary for everything else
+  const baseUrl = isSecondaryEndpoint(endpoint) ? SECONDARY_API_URL : PRIMARY_API_URL;
   const url = `${baseUrl}${endpoint}`;
 
   const requestPromise = (async () => {
     try {
       const response = await fetch(url, {
-        credentials: 'include', // Sends First-Party HttpOnly cookies
+        credentials: 'include', // Sends HttpOnly cookies when available
         ...options,
         headers,
       });
@@ -81,13 +124,17 @@ export async function fetchApi(endpoint: string, options: RequestInit = {}) {
           }
         } catch (e) {}
 
+        if (response.status === 401) {
+          clearAuthTokens();
+        }
+
         throw new Error(errorMsg);
       }
 
       const contentType = response.headers.get('content-type') || '';
       if (!contentType.includes('application/json')) {
         await response.text();
-        throw new Error('Server returned an unexpected response. Please try again.');
+        throw new Error('Server returned an unexpected response format.');
       }
 
       const data = await response.json();
