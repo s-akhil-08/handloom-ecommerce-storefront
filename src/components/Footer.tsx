@@ -35,25 +35,23 @@ export default function Footer() {
   const hasMoreCategories = categories.length > 6;
 
   return (
-    <footer className="bg-stone/50 backdrop-blur-md text-carbon pt-[72px] pb-[48px] w-full mt-[72px] border-t border-smoke">
-      {/* <div className="container-custom max-w-[960px] grid grid-cols-1 md:grid-cols-3 gap-[32px] md:gap-[80px] lg:gap-[100px]"> */}
+    <footer className="bg-stone/85 dark:bg-[#121217]/90 backdrop-blur-xl text-carbon dark:text-white pt-[72px] pb-[48px] w-full mt-[72px] border-t border-smoke/70 dark:border-white/10 shadow-2xl relative z-10">
       <div className="container-custom max-w-[1100px] grid grid-cols-1 md:grid-cols-3 gap-[32px] md:gap-[70px] lg:gap-[100px]">
 
-        
         <div>
-          <h3 className="font-sans text-[13px] font-bold mb-[24px] uppercase tracking-wider">SURYA TEJA HANDLOOM</h3>
-          <p className="font-sans text-[13px] text-graphite mb-[16px] leading-relaxed pr-[16px]">
+          <h3 className="font-sans text-[13px] font-bold mb-[24px] uppercase tracking-wider text-carbon dark:text-white">SURYA TEJA HANDLOOM</h3>
+          <p className="font-sans text-[13px] text-graphite dark:text-zinc-200 mb-[16px] leading-relaxed pr-[16px]">
             Handlooms in your pocket. Shop easily and quickly on our website.
           </p>
         </div>
 
         <div>
-          <h3 className="font-sans text-[13px] font-bold mb-[24px] uppercase tracking-wider">CATEGORIES</h3>
-          <div className="flex flex-col gap-[16px] font-sans text-[13px] text-graphite">
+          <h3 className="font-sans text-[13px] font-bold mb-[24px] uppercase tracking-wider text-carbon dark:text-white">CATEGORIES</h3>
+          <div className="flex flex-col gap-[16px] font-sans text-[13px]">
             {loadingCats && categories.length === 0 ? (
-              <span className="text-graphite/70 animate-pulse">Loading categories...</span>
+              <span className="text-graphite dark:text-zinc-400 animate-pulse">Loading categories...</span>
             ) : categories.length === 0 ? (
-              <span>No categories available</span>
+              <span className="text-graphite dark:text-zinc-300">No categories available</span>
             ) : (
               <>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-[12px] md:gap-[16px]">
@@ -61,7 +59,7 @@ export default function Footer() {
                     <li key={cat.id}>
                       <Link 
                         to={`/products?category=${cat.id}`} 
-                        className="hover:text-carbon hover:translate-x-1 transition-all duration-300 inline-block font-medium truncate max-w-full"
+                        className="text-graphite dark:text-zinc-200 hover:text-carbon dark:hover:text-white hover:translate-x-1 transition-all duration-300 inline-block font-medium truncate max-w-full"
                         title={cat.name}
                       >
                         {cat.name}
@@ -72,7 +70,7 @@ export default function Footer() {
                 
                 <Link 
                   to="/products" 
-                  className="mt-[4px] inline-flex items-center gap-[6px] text-[11px] font-bold uppercase tracking-wider text-carbon hover:text-carbon/70 transition-colors group"
+                  className="mt-[4px] inline-flex items-center gap-[6px] text-[11px] font-bold uppercase tracking-wider text-carbon dark:text-zinc-100 hover:text-carbon/70 dark:hover:text-white transition-colors group"
                 >
                   <span>{hasMoreCategories ? `View All Categories (${categories.length})` : 'Browse All Products'}</span>
                   <ArrowRight className="w-[12px] h-[12px] group-hover:translate-x-1 transition-transform" />
@@ -83,22 +81,22 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="font-sans text-[13px] font-bold mb-[24px] uppercase tracking-wider">CUSTOMER SERVICE</h3>
-          <div className="flex flex-col gap-[16px] font-sans text-[13px] text-graphite">
+          <h3 className="font-sans text-[13px] font-bold mb-[24px] uppercase tracking-wider text-carbon dark:text-white">CUSTOMER SERVICE</h3>
+          <div className="flex flex-col gap-[16px] font-sans text-[13px]">
             <div className="flex flex-col gap-[8px]">
               <span className="text-[15px] font-bold text-carbon dark:text-white">C. Santhosh Kumar</span>
-              <a href="tel:+919885878551" className="flex items-center gap-[8px] hover:text-carbon transition-colors text-graphite">
-                <Phone className="w-[14px] h-[14px]" />
+              <a href="tel:+919885878551" className="flex items-center gap-[8px] text-graphite dark:text-zinc-200 hover:text-carbon dark:hover:text-white transition-colors group">
+                <Phone className="w-[14px] h-[14px] text-graphite dark:text-zinc-400 group-hover:text-carbon dark:group-hover:text-white transition-colors" />
                 +91 98858 78551
               </a>
-              <a href="tel:+919381513921" className="flex items-center gap-[8px] hover:text-carbon transition-colors text-graphite">
-                <Phone className="w-[14px] h-[14px]" />
+              <a href="tel:+919381513921" className="flex items-center gap-[8px] text-graphite dark:text-zinc-200 hover:text-carbon dark:hover:text-white transition-colors group">
+                <Phone className="w-[14px] h-[14px] text-graphite dark:text-zinc-400 group-hover:text-carbon dark:group-hover:text-white transition-colors" />
                 +91 93815 13921
               </a>
             </div>
             <a href="https://mail.google.com/mail/?view=cm&fs=1&to=suryatejagadwalsareehouse@gmail.com" target="_blank" rel="noopener noreferrer"
-              className="flex w-full min-w-0 items-start gap-2 text-graphite transition-colors hover:text-carbon">
-              <Mail className="mt-[2px] h-[14px] w-[14px] shrink-0" />
+              className="flex w-full min-w-0 items-start gap-2 text-graphite dark:text-zinc-200 hover:text-carbon dark:hover:text-white transition-colors group">
+              <Mail className="mt-[2px] h-[14px] w-[14px] shrink-0 text-graphite dark:text-zinc-400 group-hover:text-carbon dark:group-hover:text-white transition-colors" />
               <span className="min-w-0 break-all">
                 suryatejagadwalsareehouse@gmail.com
               </span>
@@ -109,12 +107,12 @@ export default function Footer() {
       </div>
 
       {/* Bottom Row: Community & Social Hub */}
-      <div className="container-custom mt-[48px] md:mt-[72px] pt-[32px] border-t border-smoke flex flex-col items-start gap-[16px]">
+      <div className="container-custom mt-[48px] md:mt-[72px] pt-[32px] border-t border-smoke/70 dark:border-white/10 flex flex-col items-start gap-[16px]">
         <div className="flex flex-col gap-[4px]">
           <span className="text-[12px] font-bold uppercase tracking-widest text-carbon dark:text-white">
             Join Our Community
           </span>
-          <p className="text-[13px] text-graphite leading-relaxed">
+          <p className="text-[13px] text-graphite dark:text-zinc-200 leading-relaxed">
             Connect with us on WhatsApp, Instagram, YouTube & more
           </p>
         </div>

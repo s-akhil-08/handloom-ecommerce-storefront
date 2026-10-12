@@ -208,17 +208,17 @@ export default function GadwalWeavingShowcaseSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="flex flex-col items-center lg:items-start text-center lg:text-left px-[16px] lg:px-[24px]"
+          className="flex flex-col items-center lg:items-start text-center lg:text-left p-[24px] sm:p-[32px] lg:p-[40px] rounded-[20px] bg-paper/40 dark:bg-black/45 backdrop-blur-[16px] border border-smoke/40 dark:border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.04)] dark:shadow-[0_16px_48px_rgba(0,0,0,0.4)]"
         >
-          <h2 className="font-serif text-[26px] sm:text-[32px] md:text-[36px] font-bold text-carbon dark:text-white leading-tight tracking-tight mb-[16px]">
+          <h2 className="font-serif text-[26px] sm:text-[32px] md:text-[36px] font-bold text-carbon dark:text-white leading-tight tracking-tight mb-[16px] dark:drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
             {heading}
           </h2>
-          <p className="text-[13px] sm:text-[14px] md:text-[15px] text-graphite dark:text-stone-300 leading-relaxed mb-[28px] max-w-md md:max-w-lg">
+          <p className="text-[13px] sm:text-[14px] md:text-[15px] text-graphite dark:text-stone-200 leading-relaxed mb-[28px] max-w-md md:max-w-lg dark:drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]">
             {description}
           </p>
           <Link 
             to={buttonLink} 
-            className="inline-flex items-center gap-[8px] text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.15em] text-carbon dark:text-white border-b-2 border-carbon dark:border-white pb-[4px] hover:opacity-70 transition-all group"
+            className="inline-flex items-center gap-[8px] text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.15em] text-carbon dark:text-white border-b-2 border-carbon dark:border-white pb-[4px] hover:opacity-70 transition-all group dark:drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]"
           >
             <span>{buttonText}</span>
             <span className="group-hover:translate-x-1 transition-transform">→</span>
