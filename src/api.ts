@@ -1,10 +1,7 @@
-export const PRIMARY_API_URL = (import.meta.env.VITE_PRIMARY_API_URL || import.meta.env.PRIMARY_API_URL || import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
-export const SECONDARY_API_URL = (import.meta.env.VITE_SECONDARY_API_URL || import.meta.env.SECONDARY_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+export const PRIMARY_API_URL = (import.meta.env.VITE_PRIMARY_API_URL || import.meta.env.PRIMARY_API_URL || import.meta.env.VITE_API_BASE_URL || 'https://backend-application-q9i2.onrender.com').replace(/\/$/, '');
+export const SECONDARY_API_URL = (import.meta.env.VITE_SECONDARY_API_URL || import.meta.env.SECONDARY_API_URL || 'https://backend-application-beta.vercel.app').replace(/\/$/, '');
 
 export const API_BASE_URL = PRIMARY_API_URL;
-
-// PAU = https://backend-application-q9i2.onrender.com
-// SAU = https://backend-application-beta.vercel.app
 
 // Silent background pre-warm to wake up serverless backend instance immediately on site load
 if (typeof window !== 'undefined') {
