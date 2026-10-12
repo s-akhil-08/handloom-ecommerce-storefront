@@ -104,13 +104,13 @@ export default function MobileInputField({
   };
 
   return (
-    <div className={`flex items-center rounded-lg border bg-transparent overflow-hidden transition-all ${
+    <div className={`flex items-center rounded-lg border overflow-hidden transition-all ${
       error
         ? 'border-red-500 ring-1 ring-red-500'
-        : 'border-smoke focus-within:ring-1 focus-within:ring-carbon focus-within:border-carbon'
+        : 'border-smoke dark:border-white/15 bg-white/30 dark:bg-white/[0.05] focus-within:ring-1 focus-within:ring-carbon dark:focus-within:ring-white/40 focus-within:border-carbon dark:focus-within:border-white/40'
     } ${className}`}>
       {/* Fixed, Non-editable Prefix */}
-      <span className="bg-stone/50 text-carbon font-semibold text-[14px] px-[14px] py-[12px] border-r border-smoke select-none shrink-0 flex items-center justify-center">
+      <span className="bg-stone/60 dark:bg-white/10 text-carbon dark:text-gray-200 font-semibold text-[14px] px-[14px] py-[12px] border-r border-smoke dark:border-white/15 select-none shrink-0 flex items-center justify-center">
         +91
       </span>
 
@@ -130,7 +130,7 @@ export default function MobileInputField({
         value={displayDigits}
         onChange={handleChange}
         onPaste={handlePaste}
-        className="w-full bg-transparent text-[14px] px-[14px] py-[12px] outline-none text-carbon placeholder:text-graphite/40 font-sans disabled:opacity-60"
+        className="w-full bg-transparent text-[14px] px-[14px] py-[12px] outline-none text-carbon dark:text-white placeholder:text-ash-gray dark:placeholder:text-zinc-400 font-sans disabled:opacity-60"
       />
     </div>
   );

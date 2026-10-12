@@ -30,7 +30,7 @@ export default function AmbientBackground() {
           height={5.4}
           fogDepth={isDark ? 25 : 18}
           detail="medium"
-          brightness={isDark ? 1.0 : 1.1}
+          brightness={isDark ? 1.0 : 0.95}
           opacity={isDark ? 1.0 : 1.0}
           mouseInteraction={true}
           parallaxStrength={0.5}
