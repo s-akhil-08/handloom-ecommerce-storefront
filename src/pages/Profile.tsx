@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, LogOut, Plus, ArrowLeft, Video, Calendar, Clock, Loader2 } from 'lucide-react';
+import { User, LogOut, Plus, ArrowLeft, Video, Calendar, Clock, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import PageTransition from '../components/PageTransition';
 import { ProfileSkeleton, ConsultationListSkeleton } from '../components/Skeletons';
 import { fetchApi } from '../api';
@@ -42,8 +42,9 @@ export default function Profile() {
   const [isEditLoading, setIsEditLoading] = useState(false);
   const [showEmailOtp, setShowEmailOtp] = useState(false);
   const [isOtpSuccess, setIsOtpSuccess] = useState(false);
+  const [isOtpMerged, setIsOtpMerged] = useState(false);
   const [emailOtp, setEmailOtp] = useState(['', '', '', '']);
-  const [resendTimer, setResendTimer] = useState(120);
+  const [resendTimer, setResendTimer] = useState(15);
   const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
@@ -58,7 +59,7 @@ export default function Profile() {
 
   useEffect(() => {
     if (showEmailOtp) {
-      setResendTimer(120);
+      setResendTimer(15);
     }
   }, [showEmailOtp]);
 
@@ -81,7 +82,7 @@ export default function Profile() {
         });
       }
 
-      setResendTimer(120);
+      setResendTimer(15);
       addToast('OTP resent successfully', 'success');
     } catch (error: any) {
       const msg = error.message || 'Error resending OTP';
@@ -191,9 +192,12 @@ export default function Profile() {
         body: JSON.stringify({ email: emailForVerify, purpose, otp: code })
       });
 
-      await new Promise(r => setTimeout(r, 800));
+      // 1. Orbit animation rotates smoothly first (1000ms)
+      await new Promise(r => setTimeout(r, 1000));
       setIsEditLoading(false);
-      setIsOtpSuccess(true);
+
+      // 2. Seamlessly merge into the unified green input field immediately
+      setIsOtpMerged(true);
       addToast(`${editingField === 'mobile' ? 'Mobile Number' : 'Email'} updated successfully!`, 'success');
       
       if (editingField === 'mobile') {
@@ -202,38 +206,115 @@ export default function Profile() {
         updateUser({ email: editEmail });
       }
 
+      // 4. Intentionally keep merged green OTP field visible for 2000ms
+      await new Promise(r => setTimeout(r, 2000));
+
+      // 5. Fluid transition to the "Verification Successful" screen
+      setIsOtpSuccess(true);
+
       setTimeout(() => {
         setShowEmailOtp(false);
         setEditingField(null);
         setEmailOtp(['', '', '', '']);
         setIsOtpSuccess(false);
-      }, 2000);
+        setIsOtpMerged(false);
+      }, 2500);
     } catch (err: any) {
-      setEditError(err.message || 'Invalid OTP. Please try again.');
-      setEmailOtp(['', '', '', '']);
-      otpInputRefs.current[0]?.focus();
+      // 1. Orbit rotates first (1200ms)
+      await new Promise(r => setTimeout(r, 1200));
       setIsEditLoading(false);
+      setEditError(err.message || 'Invalid OTP. Please try again.');
+      
+      // 2. Keep digits visible in red during shake, then clear and focus first input
+      setTimeout(() => {
+        setEmailOtp(['', '', '', '']);
+        otpInputRefs.current[0]?.focus();
+      }, 600);
     }
   };
 
-  const handleOtpChange = (index: number, value: string) => {
-    if (isEditLoading) return;
-    if (value && !/^\d+$/.test(value)) return;
+  const handleOtpChange = (index: number, rawValue: string) => {
+    if (isEditLoading || isOtpSuccess || isOtpMerged) return;
+    const digits = rawValue.replace(/\D/g, '');
     if (editError) setEditError(null);
     
-    const newOtp = [...emailOtp];
-    newOtp[index] = value;
-    setEmailOtp(newOtp);
-    if (value && index < 3) {
-      otpInputRefs.current[index + 1]?.focus();
+    if (!digits) {
+      const newOtp = [...emailOtp];
+      newOtp[index] = '';
+      setEmailOtp(newOtp);
+      return;
     }
-      if (index === 3 && value && newOtp.every(d => d !== '')) {
-      handleVerifyOtp(newOtp.join(''));
+
+    if (digits.length === 1) {
+      const newOtp = [...emailOtp];
+      newOtp[index] = digits;
+      setEmailOtp(newOtp);
+
+      if (index < 3) {
+        setTimeout(() => {
+          const next = otpInputRefs.current[index + 1];
+          if (next) {
+            next.focus();
+            next.select();
+          }
+        }, 0);
+      }
+
+      if (index === 3 && newOtp.every(d => d !== '')) {
+        setTimeout(() => {
+          handleVerifyOtp(newOtp.join(''));
+        }, 400);
+      }
+    } else {
+      // Handle overwrite / fast-typing / paste across boxes
+      const newOtp = [...emailOtp];
+      let targetIndex = index;
+      for (let i = 0; i < digits.length && (index + i) < 4; i++) {
+        newOtp[index + i] = digits[i];
+        targetIndex = index + i;
+      }
+      setEmailOtp(newOtp);
+
+      if (targetIndex < 3) {
+        setTimeout(() => {
+          const next = otpInputRefs.current[targetIndex + 1];
+          if (next) {
+            next.focus();
+            next.select();
+          }
+        }, 0);
+      } else {
+        setTimeout(() => {
+          otpInputRefs.current[3]?.focus();
+        }, 0);
+      }
+
+      if (newOtp.every(d => d !== '')) {
+        setTimeout(() => {
+          handleVerifyOtp(newOtp.join(''));
+        }, 400);
+      }
     }
   };
+
   const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && !emailOtp[index] && index > 0) {
+    if (e.key === 'Backspace') {
+      if (!emailOtp[index] && index > 0) {
+        const newOtp = [...emailOtp];
+        newOtp[index - 1] = '';
+        setEmailOtp(newOtp);
+        setTimeout(() => {
+          const prev = otpInputRefs.current[index - 1];
+          if (prev) {
+            prev.focus();
+            prev.select();
+          }
+        }, 0);
+      }
+    } else if (e.key === 'ArrowLeft' && index > 0) {
       otpInputRefs.current[index - 1]?.focus();
+    } else if (e.key === 'ArrowRight' && index < 3) {
+      otpInputRefs.current[index + 1]?.focus();
     }
   };
   const handleOtpPaste = (e: React.ClipboardEvent) => {
@@ -302,13 +383,15 @@ export default function Profile() {
           
           <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-[32px] md:mb-[48px] gap-[16px]">
             <h1 className="font-serif text-[36px] tracking-tight">My Account</h1>
-            <button 
+            <motion.button 
+              whileHover={{ x: -3 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => navigate('/')}
-              className="flex items-center gap-[6px] text-[12px] font-bold text-graphite hover:text-carbon transition-colors"
+              className="inline-flex items-center gap-[8px] text-[12px] font-bold text-graphite hover:text-carbon transition-colors group cursor-pointer w-fit py-1"
             >
-              <ArrowLeft className="w-[14px] h-[14px]" />
-              BACK TO HOME
-            </button>
+              <ArrowLeft className="w-[15px] h-[15px] transition-transform duration-200 group-hover:-translate-x-1" />
+              <span>BACK TO HOME</span>
+            </motion.button>
           </div>
           
           <div className="flex flex-col md:flex-row gap-[32px] items-start">
@@ -405,31 +488,78 @@ export default function Profile() {
                              {editingField === 'mobile' ? (
                                <div className="flex flex-col gap-[12px] mt-[12px]">
                                  {showEmailOtp ? (
-                                   <div className="bg-stone/30 backdrop-blur-sm p-[14px] sm:p-[24px] rounded-xl border border-smoke shadow-sm flex flex-col items-center mt-[8px] w-full max-w-full overflow-hidden">
-                                     <h3 className="text-[16px] sm:text-[18px] font-serif font-semibold mb-[8px]">Verify Mobile Change</h3>
-                                     <p className="text-[12px] sm:text-[13px] text-graphite mb-[16px] sm:mb-[24px] text-center max-w-full break-words px-[4px]">We sent a verification code to your email to authorize changing your mobile to<br/><strong className="text-carbon break-all">{formatDisplayMobile(editMobile)}</strong></p>
-                                     
-                                     <OrbitOtp otp={emailOtp} onChange={handleOtpChange} onKeyDown={handleOtpKeyDown} onPaste={handleOtpPaste} isLoading={isEditLoading} isSuccess={isOtpSuccess} errorMsg={editError} otpInputRefs={otpInputRefs} />
-                                     
-                                     {editError && <p className="text-[12px] text-red-500 font-medium mt-[12px] text-center">{editError}</p>}
-                                     
-                                     <div className="mt-[16px] sm:mt-[20px] text-[12px] sm:text-[13px] text-graphite text-center">
-                                       Didn't receive the code?{' '}
-                                       {resendTimer > 0 ? (
-                                         <span className="text-carbon font-semibold">Resend in {resendTimer}s</span>
-                                       ) : (
-                                         <button 
-                                           type="button" 
-                                           onClick={handleResendProfileOtp}
-                                           disabled={isEditLoading}
-                                           className="text-carbon font-semibold hover:underline decoration-1 underline-offset-4"
-                                         >
-                                           Resend OTP
-                                         </button>
-                                       )}
-                                     </div>
-                                     
-                                     <button onClick={() => {setShowEmailOtp(false); setEditError(null); setEmailOtp(['','','','']);}} className="text-[11px] sm:text-[12px] font-bold text-graphite hover:text-carbon mt-[20px] sm:mt-[24px]">CHANGE MOBILE AGAIN</button>
+                                   <div className="bg-stone/30 backdrop-blur-sm p-[14px] sm:p-[24px] rounded-xl border border-smoke shadow-sm flex flex-col items-center mt-[8px] w-full max-w-full overflow-hidden">                                      <AnimatePresence mode="wait">
+                                        {isOtpSuccess ? (
+                                          <motion.div 
+                                            key="mobile-otp-success"
+                                            initial={{ opacity: 0, scale: 0.92, y: 14 }}
+                                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                                            exit={{ opacity: 0, scale: 0.92, y: -14 }}
+                                            transition={{ duration: 0.35, ease: "easeOut" }}
+                                            className="flex flex-col items-center justify-center py-[24px] text-center w-full"
+                                          >
+                                            <motion.div 
+                                              initial={{ scale: 0, rotate: -20 }}
+                                              animate={{ scale: 1, rotate: 0 }}
+                                              transition={{ type: "spring", stiffness: 320, damping: 18, delay: 0.08 }}
+                                              className="w-[56px] h-[56px] bg-green-100 dark:bg-green-950/40 rounded-full flex items-center justify-center mb-[14px] text-green-600 dark:text-green-400 shadow-xs"
+                                            >
+                                              <CheckCircle2 className="w-[30px] h-[30px]" />
+                                            </motion.div>
+                                            <h4 className="text-[17px] sm:text-[18px] font-serif font-bold text-carbon dark:text-white mb-[6px]">Verification Successful!</h4>
+                                            <p className="text-[12px] sm:text-[13px] text-graphite">Your mobile number has been verified and updated.</p>
+                                          </motion.div>
+                                        ) : (
+                                          <motion.div
+                                            key="mobile-otp-form"
+                                            initial={{ opacity: 0, y: 8 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, y: -10, scale: 0.97 }}
+                                            transition={{ duration: 0.25, ease: "easeInOut" }}
+                                            className="flex flex-col items-center w-full"
+                                          >
+                                            <h3 className="text-[16px] sm:text-[18px] font-serif font-semibold mb-[8px]">Verify Mobile Change</h3>
+                                            <p className="text-[12px] sm:text-[13px] text-graphite mb-[12px] text-center max-w-full break-words px-[4px]">We sent a verification code to your email to authorize changing your mobile to<br/><strong className="text-carbon break-all">{formatDisplayMobile(editMobile)}</strong></p>
+                                            
+                                            <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-[12px] text-graphite font-medium px-3 py-1 bg-stone/50 dark:bg-stone/20 border border-smoke/70 rounded-full mb-2 sm:mb-3">
+                                              <Clock className="w-3.5 h-3.5 text-graphite" />
+                                              <span>OTP expires in 2 min</span>
+                                            </div>
+                                            
+                                            <OrbitOtp otp={emailOtp} onChange={handleOtpChange} onKeyDown={handleOtpKeyDown} onPaste={handleOtpPaste} isLoading={isEditLoading} isSuccess={isOtpMerged} errorMsg={editError} otpInputRefs={otpInputRefs} />
+                                            
+                                            {editError && (
+                                              <motion.div
+                                                initial={{ opacity: 0, y: -6, scale: 0.95 }}
+                                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                                transition={{ duration: 0.25, ease: "easeOut" }}
+                                                className="flex items-center justify-center gap-[6px] text-[12px] sm:text-[13px] text-red-500 font-medium mt-[14px] text-center"
+                                              >
+                                                <AlertCircle className="w-[15px] h-[15px] shrink-0" />
+                                                <span>{editError}</span>
+                                              </motion.div>
+                                            )}
+                                            
+                                            <div className="mt-[16px] sm:mt-[20px] text-[12px] sm:text-[13px] text-graphite text-center">
+                                              Didn't receive the code?{' '}
+                                              {resendTimer > 0 ? (
+                                                <span className="text-carbon font-semibold">Resend in {resendTimer}s</span>
+                                              ) : (
+                                                <button 
+                                                  type="button" 
+                                                  onClick={handleResendProfileOtp}
+                                                  disabled={isEditLoading}
+                                                  className="text-carbon font-semibold hover:underline decoration-1 underline-offset-4"
+                                                >
+                                                  Resend OTP
+                                                </button>
+                                              )}
+                                            </div>
+                                            
+                                            <button onClick={() => {setShowEmailOtp(false); setEditError(null); setEmailOtp(['','','','']);}} className="text-[11px] sm:text-[12px] font-bold text-graphite hover:text-carbon mt-[20px] sm:mt-[24px]">CHANGE MOBILE AGAIN</button>
+                                          </motion.div>
+                                        )}
+                                      </AnimatePresence>
                                    </div>
                                  ) : (
                                    <>
@@ -472,31 +602,78 @@ export default function Profile() {
                              {editingField === 'email' ? (
                                <div className="flex flex-col gap-[12px] mt-[12px]">
                                  {showEmailOtp ? (
-                                   <div className="bg-stone/30 backdrop-blur-sm p-[14px] sm:p-[24px] rounded-xl border border-smoke shadow-sm flex flex-col items-center mt-[8px] w-full max-w-full overflow-hidden">
-                                     <h3 className="text-[16px] sm:text-[18px] font-serif font-semibold mb-[8px]">Verify New Email</h3>
-                                     <p className="text-[12px] sm:text-[13px] text-graphite mb-[16px] sm:mb-[24px] text-center max-w-full break-words px-[4px]">We sent a verification code to<br/><strong className="text-carbon break-all">{editEmail}</strong></p>
-                                     
-                                     <OrbitOtp otp={emailOtp} onChange={handleOtpChange} onKeyDown={handleOtpKeyDown} onPaste={handleOtpPaste} isLoading={isEditLoading} isSuccess={isOtpSuccess} errorMsg={editError} otpInputRefs={otpInputRefs} />
-                                     
-                                     {editError && <p className="text-[12px] text-red-500 font-medium mt-[12px] text-center">{editError}</p>}
-                                     
-                                     <div className="mt-[16px] sm:mt-[20px] text-[12px] sm:text-[13px] text-graphite text-center">
-                                       Didn't receive the code?{' '}
-                                       {resendTimer > 0 ? (
-                                         <span className="text-carbon font-semibold">Resend in {resendTimer}s</span>
-                                       ) : (
-                                         <button 
-                                           type="button" 
-                                           onClick={handleResendProfileOtp}
-                                           disabled={isEditLoading}
-                                           className="text-carbon font-semibold hover:underline decoration-1 underline-offset-4"
-                                         >
-                                           Resend OTP
-                                         </button>
-                                       )}
-                                     </div>
-                                     
-                                     <button onClick={() => {setShowEmailOtp(false); setEditError(null); setEmailOtp(['','','','']);}} className="text-[11px] sm:text-[12px] font-bold text-graphite hover:text-carbon mt-[20px] sm:mt-[24px]">CHANGE EMAIL</button>
+                                   <div className="bg-stone/30 backdrop-blur-sm p-[14px] sm:p-[24px] rounded-xl border border-smoke shadow-sm flex flex-col items-center mt-[8px] w-full max-w-full overflow-hidden">                                      <AnimatePresence mode="wait">
+                                        {isOtpSuccess ? (
+                                          <motion.div 
+                                            key="email-otp-success"
+                                            initial={{ opacity: 0, scale: 0.92, y: 14 }}
+                                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                                            exit={{ opacity: 0, scale: 0.92, y: -14 }}
+                                            transition={{ duration: 0.35, ease: "easeOut" }}
+                                            className="flex flex-col items-center justify-center py-[24px] text-center w-full"
+                                          >
+                                            <motion.div 
+                                              initial={{ scale: 0, rotate: -20 }}
+                                              animate={{ scale: 1, rotate: 0 }}
+                                              transition={{ type: "spring", stiffness: 320, damping: 18, delay: 0.08 }}
+                                              className="w-[56px] h-[56px] bg-green-100 dark:bg-green-950/40 rounded-full flex items-center justify-center mb-[14px] text-green-600 dark:text-green-400 shadow-xs"
+                                            >
+                                              <CheckCircle2 className="w-[30px] h-[30px]" />
+                                            </motion.div>
+                                            <h4 className="text-[17px] sm:text-[18px] font-serif font-bold text-carbon dark:text-white mb-[6px]">Verification Successful!</h4>
+                                            <p className="text-[12px] sm:text-[13px] text-graphite">Your email address has been verified and updated.</p>
+                                          </motion.div>
+                                        ) : (
+                                          <motion.div
+                                            key="email-otp-form"
+                                            initial={{ opacity: 0, y: 8 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, y: -10, scale: 0.97 }}
+                                            transition={{ duration: 0.25, ease: "easeInOut" }}
+                                            className="flex flex-col items-center w-full"
+                                          >
+                                            <h3 className="text-[16px] sm:text-[18px] font-serif font-semibold mb-[8px]">Verify New Email</h3>
+                                            <p className="text-[12px] sm:text-[13px] text-graphite mb-[12px] text-center max-w-full break-words px-[4px]">We sent a verification code to<br/><strong className="text-carbon break-all">{editEmail}</strong></p>
+                                            
+                                            <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-[12px] text-graphite font-medium px-3 py-1 bg-stone/50 dark:bg-stone/20 border border-smoke/70 rounded-full mb-2 sm:mb-3">
+                                              <Clock className="w-3.5 h-3.5 text-graphite" />
+                                              <span>OTP expires in 2 min</span>
+                                            </div>
+                                            
+                                            <OrbitOtp otp={emailOtp} onChange={handleOtpChange} onKeyDown={handleOtpKeyDown} onPaste={handleOtpPaste} isLoading={isEditLoading} isSuccess={isOtpMerged} errorMsg={editError} otpInputRefs={otpInputRefs} />
+                                            
+                                            {editError && (
+                                              <motion.div
+                                                initial={{ opacity: 0, y: -6, scale: 0.95 }}
+                                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                                transition={{ duration: 0.25, ease: "easeOut" }}
+                                                className="flex items-center justify-center gap-[6px] text-[12px] sm:text-[13px] text-red-500 font-medium mt-[14px] text-center"
+                                              >
+                                                <AlertCircle className="w-[15px] h-[15px] shrink-0" />
+                                                <span>{editError}</span>
+                                              </motion.div>
+                                            )}
+                                            
+                                            <div className="mt-[16px] sm:mt-[20px] text-[12px] sm:text-[13px] text-graphite text-center">
+                                              Didn't receive the code?{' '}
+                                              {resendTimer > 0 ? (
+                                                <span className="text-carbon font-semibold">Resend in {resendTimer}s</span>
+                                              ) : (
+                                                <button 
+                                                  type="button" 
+                                                  onClick={handleResendProfileOtp}
+                                                  disabled={isEditLoading}
+                                                  className="text-carbon font-semibold hover:underline decoration-1 underline-offset-4"
+                                                >
+                                                  Resend OTP
+                                                </button>
+                                              )}
+                                            </div>
+                                            
+                                            <button onClick={() => {setShowEmailOtp(false); setEditError(null); setEmailOtp(['','','','']);}} className="text-[11px] sm:text-[12px] font-bold text-graphite hover:text-carbon mt-[20px] sm:mt-[24px]">CHANGE EMAIL</button>
+                                          </motion.div>
+                                        )}
+                                      </AnimatePresence>
                                    </div>
                                  ) : (
                                    <>

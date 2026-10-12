@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, Loader2, ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import { CheckCircle2, Loader2, ArrowLeft, Eye, EyeOff, AlertCircle, Clock } from 'lucide-react';
 import PageTransition from '../components/PageTransition';
 import { OrbitOtp } from '../components/OrbitOtp';
 import { fetchApi, setAuthTokens } from '../api';
@@ -34,8 +34,9 @@ export default function Login() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [forgotStatus, setForgotStatus] = useState<'idle' | 'loading' | 'success'>('idle');
   const [forgotError, setForgotError] = useState<string | null>(null);
+  const [isMergeSuccess, setIsMergeSuccess] = useState(false);
   const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
-  const [resendTimer, setResendTimer] = useState(120);
+  const [resendTimer, setResendTimer] = useState(15);
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
@@ -57,26 +58,86 @@ export default function Login() {
 
   // OrbitOtp Handlers
   const handleOtpChange = (index: number, value: string) => {
-    if (forgotStatus === 'loading' || forgotStatus === 'success') return;
-    if (value && !/^\d+$/.test(value)) return;
+    if (forgotStatus === 'loading' || forgotStatus === 'success' || isMergeSuccess) return;
+    const digits = value.replace(/\D/g, '');
     if (forgotError) setForgotError(null);
 
-    const newOtp = [...otp];
-    newOtp[index] = value;
-    setOtp(newOtp);
-
-    if (value && index < 3) {
-      otpInputRefs.current[index + 1]?.focus();
+    if (!digits) {
+      const newOtp = [...otp];
+      newOtp[index] = '';
+      setOtp(newOtp);
+      return;
     }
 
-    if (index === 3 && value && newOtp.every(digit => digit !== '')) {
-      verifyForgotOtp(newOtp.join(''));
+    if (digits.length === 1) {
+      const newOtp = [...otp];
+      newOtp[index] = digits;
+      setOtp(newOtp);
+
+      if (index < 3) {
+        setTimeout(() => {
+          const next = otpInputRefs.current[index + 1];
+          if (next) {
+            next.focus();
+            next.select();
+          }
+        }, 0);
+      }
+
+      if (index === 3 && newOtp.every(digit => digit !== '')) {
+        setTimeout(() => {
+          verifyForgotOtp(newOtp.join(''));
+        }, 400);
+      }
+    } else {
+      const newOtp = [...otp];
+      let targetIndex = index;
+      for (let i = 0; i < digits.length && (index + i) < 4; i++) {
+        newOtp[index + i] = digits[i];
+        targetIndex = index + i;
+      }
+      setOtp(newOtp);
+
+      if (targetIndex < 3) {
+        setTimeout(() => {
+          const next = otpInputRefs.current[targetIndex + 1];
+          if (next) {
+            next.focus();
+            next.select();
+          }
+        }, 0);
+      } else {
+        setTimeout(() => {
+          otpInputRefs.current[3]?.focus();
+        }, 0);
+      }
+
+      if (newOtp.every(digit => digit !== '')) {
+        setTimeout(() => {
+          verifyForgotOtp(newOtp.join(''));
+        }, 400);
+      }
     }
   };
 
   const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && !otp[index] && index > 0) {
+    if (e.key === 'Backspace') {
+      if (!otp[index] && index > 0) {
+        const newOtp = [...otp];
+        newOtp[index - 1] = '';
+        setOtp(newOtp);
+        setTimeout(() => {
+          const prev = otpInputRefs.current[index - 1];
+          if (prev) {
+            prev.focus();
+            prev.select();
+          }
+        }, 0);
+      }
+    } else if (e.key === 'ArrowLeft' && index > 0) {
       otpInputRefs.current[index - 1]?.focus();
+    } else if (e.key === 'ArrowRight' && index < 3) {
+      otpInputRefs.current[index + 1]?.focus();
     }
   };
 
@@ -144,7 +205,7 @@ export default function Login() {
       setForgotStatus('success');
       addToast('OTP sent to your email', 'success');
       setView('forgot-otp');
-      setResendTimer(120);
+      setResendTimer(15);
       setForgotStatus('idle');
     } catch (error: any) {
       const msg = error.message || 'Error sending OTP';
@@ -163,19 +224,31 @@ export default function Login() {
         method: 'POST',
         body: JSON.stringify({ email: forgotEmail, otp: _code })
       });
-      setForgotStatus('success');
-      addToast('Please enter your new password', 'success');
-      setTimeout(() => {
-        setView('forgot-reset');
-        setForgotStatus('idle');
-      }, 500);
+      // 1. Orbit animation rotates smoothly first (1000ms)
+      await new Promise(r => setTimeout(r, 1000));
+      setForgotStatus('idle');
+
+      // 2. Seamlessly merge into the unified green input field immediately
+      setIsMergeSuccess(true);
+      addToast('OTP verified successfully', 'success');
+      
+      // 4. Intentionally keep merged green OTP field visible for 2000ms
+      await new Promise(r => setTimeout(r, 2000));
+      setView('forgot-reset');
+      setIsMergeSuccess(false);
     } catch (error: any) {
+      // 1. Orbit rotates first (1200ms)
+      await new Promise(r => setTimeout(r, 1200));
       const msg = error.message || 'Invalid or expired OTP';
       setForgotError(msg);
       addToast(msg, 'error');
       setForgotStatus('idle');
-      setOtp(['', '', '', '']);
-      otpInputRefs.current[0]?.focus();
+      
+      // 2. Keep digits visible in red during shake, then clear and focus first input
+      setTimeout(() => {
+        setOtp(['', '', '', '']);
+        otpInputRefs.current[0]?.focus();
+      }, 600);
     }
   };
 
@@ -188,7 +261,7 @@ export default function Login() {
         method: 'POST',
         body: JSON.stringify({ email: forgotEmail, purpose: 'forgot_password' })
       });
-      setResendTimer(120);
+      setResendTimer(15);
       addToast('OTP resent successfully', 'success');
       setForgotStatus('idle');
     } catch (error: any) {
@@ -384,7 +457,12 @@ export default function Login() {
                   className="flex flex-col items-center text-center"
                 >
                   <h1 className="font-serif text-[32px] mb-[12px] tracking-tight">Verify OTP</h1>
-                  <p className="text-[13px] text-graphite mb-[32px]">We've sent a 4-digit code to <br/><strong className="text-carbon font-semibold">{forgotEmail}</strong></p>
+                  <p className="text-[13px] text-graphite mb-[16px]">We've sent a 4-digit code to <br/><strong className="text-carbon font-semibold">{forgotEmail}</strong></p>
+                  
+                  <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-[12px] text-graphite font-medium px-3 py-1 bg-stone/50 dark:bg-stone/20 border border-smoke/70 rounded-full mb-3">
+                    <Clock className="w-3.5 h-3.5 text-graphite" />
+                    <span>OTP expires in 2 min</span>
+                  </div>
                   
                   <OrbitOtp 
                     otp={otp}
@@ -392,12 +470,22 @@ export default function Login() {
                     onKeyDown={handleOtpKeyDown}
                     onPaste={handleOtpPaste}
                     isLoading={forgotStatus === 'loading'}
-                    isSuccess={forgotStatus === 'success'}
+                    isSuccess={isMergeSuccess}
                     errorMsg={forgotError}
                     otpInputRefs={otpInputRefs}
                   />
 
-                  {forgotError && <p className="text-[12px] text-red-500 font-medium mt-[16px]">{forgotError}</p>}
+                  {forgotError && (
+                    <motion.div 
+                      initial={{ opacity: 0, y: -6, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{ duration: 0.25, ease: "easeOut" }}
+                      className="flex items-center justify-center gap-[6px] text-[12px] sm:text-[13px] text-red-500 font-medium mt-[16px] text-center"
+                    >
+                      <AlertCircle className="w-[15px] h-[15px] shrink-0" />
+                      <span>{forgotError}</span>
+                    </motion.div>
+                  )}
                   
                   <div className="mt-[24px] text-[13px] text-graphite">
                     Didn't receive the code?{' '}

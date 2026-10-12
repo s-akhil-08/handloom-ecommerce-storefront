@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Search, User, Heart, LogOut, Sun, Moon, Menu, X, Video, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
@@ -22,6 +22,7 @@ export default function Header() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [menuExitAnimation, setMenuExitAnimation] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [allProducts, setAllProducts] = useState<any[]>([]);
   const [suggestions, setSuggestions] = useState<any[]>([]);
@@ -32,6 +33,21 @@ export default function Header() {
   const [mobileCategoryFilter, setMobileCategoryFilter] = useState('');
   const [searchPanelBottomConstraint, setSearchPanelBottomConstraint] = useState(120);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Close mobile menu as soon as the target route has updated
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location.pathname, location.key]);
+
+  const navigateFromMobileMenu = (to: string, state?: any) => {
+    setMenuExitAnimation(false);
+    const targetPath = to.split('?')[0];
+    if (location.pathname === targetPath) {
+      setIsMobileMenuOpen(false);
+    }
+    navigate(to, { state });
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -573,13 +589,16 @@ export default function Header() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={menuExitAnimation ? { opacity: 0, transition: { duration: 0.15 } } : undefined}
             className="fixed inset-0 z-[100] bg-paper/95 backdrop-blur-md lg:hidden flex flex-col"
           >
             <div className="container-custom h-[72px] flex items-center justify-between border-b border-smoke relative">
               <button 
                 className="p-1 -ml-1 text-carbon hover:opacity-70 transition-opacity" 
-                onClick={() => setIsMobileMenuOpen(false)}
+                onClick={() => {
+                  setMenuExitAnimation(true);
+                  setIsMobileMenuOpen(false);
+                }}
                 aria-label="Close Menu"
               >
                 <X className="w-[20px] h-[20px]" />
@@ -595,13 +614,13 @@ export default function Header() {
               <nav className="flex flex-col gap-[16px]">
                 <div className="flex items-center justify-between pb-[4px]">
                   <span className="text-[11px] font-bold uppercase tracking-widest text-graphite">Categories</span>
-                  <Link 
-                    to="/products" 
-                    onClick={() => setIsMobileMenuOpen(false)} 
-                    className="text-[11px] font-bold uppercase tracking-widest text-carbon hover:underline"
+                  <button 
+                    type="button"
+                    onClick={() => navigateFromMobileMenu('/products')} 
+                    className="text-[11px] font-bold uppercase tracking-widest text-carbon hover:underline cursor-pointer"
                   >
                     View All ({categories.length})
-                  </Link>
+                  </button>
                 </div>
 
                 {categories.length > 5 && (
@@ -626,17 +645,17 @@ export default function Header() {
                     categories
                       .filter((cat) => cat.name.toLowerCase().includes(mobileCategoryFilter.toLowerCase()))
                       .map((cat) => (
-                        <Link 
+                        <button 
                           key={cat.id}
-                          to={`/products?category=${cat.id}`} 
+                          type="button"
                           onClick={() => {
-                            setIsMobileMenuOpen(false);
                             setMobileCategoryFilter('');
+                            navigateFromMobileMenu(`/products?category=${cat.id}`);
                           }} 
-                          className="text-[15px] font-bold tracking-wide hover:text-graphite transition-colors flex items-center justify-between"
+                          className="text-[15px] font-bold tracking-wide hover:text-graphite transition-colors flex items-center justify-between text-left cursor-pointer"
                         >
                           <span>{cat.name}</span>
-                        </Link>
+                        </button>
                       ))
                   )}
                 </div>
@@ -651,22 +670,40 @@ export default function Header() {
                       <User className="w-[18px] h-[18px]" />
                       <span className="text-[14px] font-bold">{user.name}</span>
                     </div>
-                    <Link to="/profile" state={{ activeTab: 'profile' }} onClick={() => setIsMobileMenuOpen(false)} className="text-[14px] text-graphite hover:text-carbon">Profile Details</Link>
-                    <Link to="/profile" state={{ activeTab: 'consultations' }} onClick={() => setIsMobileMenuOpen(false)} className="text-[14px] text-graphite hover:text-carbon">Consultations</Link>
                     <button 
+                      type="button"
+                      onClick={() => navigateFromMobileMenu('/profile', { activeTab: 'profile' })} 
+                      className="text-[14px] text-graphite hover:text-carbon text-left cursor-pointer"
+                    >
+                      Profile Details
+                    </button>
+                    <button 
+                      type="button"
+                      onClick={() => navigateFromMobileMenu('/profile', { activeTab: 'consultations' })} 
+                      className="text-[14px] text-graphite hover:text-carbon text-left cursor-pointer"
+                    >
+                      Consultations
+                    </button>
+                    <button 
+                      type="button"
                       onClick={() => {
+                        setMenuExitAnimation(false);
                         setIsMobileMenuOpen(false);
                         handleSignOut();
                       }}
-                      className="text-[14px] text-red-500 text-left mt-2"
+                      className="text-[14px] text-red-500 text-left mt-2 cursor-pointer"
                     >
                       Sign Out
                     </button>
                   </>
                 ) : (
-                  <Link to="/login" onClick={() => setIsMobileMenuOpen(false)} className="text-[16px] font-bold uppercase tracking-widest text-carbon flex items-center gap-2">
+                  <button 
+                    type="button"
+                    onClick={() => navigateFromMobileMenu('/login')} 
+                    className="text-[16px] font-bold uppercase tracking-widest text-carbon flex items-center gap-2 cursor-pointer text-left"
+                  >
                     <User className="w-[18px] h-[18px]" /> Login / Register
-                  </Link>
+                  </button>
                 )}
               </div>
             </div>

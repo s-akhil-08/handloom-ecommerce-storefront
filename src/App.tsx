@@ -13,6 +13,7 @@ import { useOnlineStatus } from './hooks/useOnlineStatus';
 import NotFoundPage from './pages/NotFoundPage';
 
 import Home from './pages/Home';
+import Profile from './pages/Profile';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 
 const GuestLimitPopup = lazy(() => import('./components/GuestLimitPopup'));
@@ -21,19 +22,18 @@ const VideoConsultation = lazy(() => import('./components/VideoConsultation'));
 const Products = lazy(() => import('./pages/Products'));
 const ProductDetails = lazy(() => import('./pages/ProductDetails'));
 const Wishlist = lazy(() => import('./pages/Wishlist'));
-const Profile = lazy(() => import('./pages/Profile'));
 const Login = lazy(() => import('./pages/Login'));
 const Signup = lazy(() => import('./pages/Signup'));
 const OtpVerification = lazy(() => import('./pages/OtpVerification'));
 
-import { ProductDetailsSkeleton, ProductsPageSkeleton, ProfileSkeleton } from './components/Skeletons';
+import { ProductDetailsSkeleton, ProductsPageSkeleton } from './components/Skeletons';
 
 function AnimatedRoutes() {
   const location = useLocation();
   
   return (
     <div className="flex-1 relative z-10">
-      <Routes location={location} key={location.pathname}>
+      <Routes location={location}>
         <Route path="/" element={<Home />} />
         <Route path="/products" element={
           <Suspense fallback={<ProductsPageSkeleton />}>
@@ -50,11 +50,7 @@ function AnimatedRoutes() {
             <Wishlist />
           </Suspense>
         } />
-        <Route path="/profile" element={
-          <Suspense fallback={<ProfileSkeleton />}>
-            <Profile />
-          </Suspense>
-        } />
+        <Route path="/profile" element={<Profile />} />
         <Route path="/login" element={
           <Suspense fallback={<div className="min-h-[500px]" />}>
             <Login />

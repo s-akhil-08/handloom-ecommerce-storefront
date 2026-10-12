@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Clock } from 'lucide-react';
 import PageTransition from '../components/PageTransition';
 import { OrbitOtp } from '../components/OrbitOtp';
 import { useAuth } from '../context/AuthContext';
@@ -19,9 +19,10 @@ export default function OtpVerification() {
   const [otp, setOtp] = useState<string[]>(['', '', '', '']);
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isMergeSuccess, setIsMergeSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
-  const [resendTimer, setResendTimer] = useState(120);
+  const [resendTimer, setResendTimer] = useState(15);
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
@@ -43,7 +44,7 @@ export default function OtpVerification() {
         method: 'POST',
         body: JSON.stringify({ email, purpose: 'register' })
       });
-      setResendTimer(120);
+      setResendTimer(15);
       addToast('OTP resent successfully', 'success');
     } catch (error: any) {
       const msg = error.message || 'Error resending OTP';
@@ -70,50 +71,124 @@ export default function OtpVerification() {
         body: JSON.stringify({ email, otp: code })
       });
       
-      await new Promise(r => setTimeout(r, 1200)); // Preserve animation
+      // 1. Orbit animation rotates smoothly first (1000ms)
+      await new Promise(r => setTimeout(r, 1000));
+      setIsLoading(false);
       
-      setIsSuccess(true);
+      // 2. Seamlessly merge into the unified green input field immediately
+      setIsMergeSuccess(true);
       if (data && data.tokens) {
         setAuthTokens(data.tokens.access, data.tokens.refresh);
       }
       addToast("Verification successful", "success");
+
+      // 4. Intentionally keep merged green OTP box clearly visible and held for 2000ms
+      await new Promise(r => setTimeout(r, 2000));
+
+      // 5. Fluid transition to the "Verification Successful" screen
+      setIsSuccess(true);
+
       setTimeout(() => {
         login(data.user.email, data.user.name || data.user.first_name || data.user.email, data.user.mobile);
         navigate('/');
-      }, 1500);
+      }, 2500);
     } catch (error: any) {
-      await new Promise(r => setTimeout(r, 500)); // Preserve animation
+      // 1. Orbit rotates first (1200ms)
+      await new Promise(r => setTimeout(r, 1200));
+      setIsLoading(false);
       const msg = error.message || 'Please enter the correct OTP';
       setErrorMsg(msg);
       addToast(msg, 'error');
-      setOtp(['', '', '', '']);
-      otpInputRefs.current[0]?.focus();
-    } finally {
-      setIsLoading(false);
+      
+      // 2. Keep digits visible in red during shake, then clear and focus first input
+      setTimeout(() => {
+        setOtp(['', '', '', '']);
+        otpInputRefs.current[0]?.focus();
+      }, 600);
     }
   };
 
-  const handleChange = (index: number, value: string) => {
+  const handleChange = (index: number, rawValue: string) => {
     if (isLoading || isSuccess) return;
-    if (value && !/^\d+$/.test(value)) return;
+    const digits = rawValue.replace(/\D/g, '');
     if (errorMsg) setErrorMsg(null);
 
-    const newOtp = [...otp];
-    newOtp[index] = value;
-    setOtp(newOtp);
-
-    if (value && index < 3) {
-      otpInputRefs.current[index + 1]?.focus();
+    if (!digits) {
+      const newOtp = [...otp];
+      newOtp[index] = '';
+      setOtp(newOtp);
+      return;
     }
 
-    if (index === 3 && value && newOtp.every(digit => digit !== '')) {
-      verifyOtp(newOtp.join(''));
+    if (digits.length === 1) {
+      const newOtp = [...otp];
+      newOtp[index] = digits;
+      setOtp(newOtp);
+
+      if (index < 3) {
+        setTimeout(() => {
+          const next = otpInputRefs.current[index + 1];
+          if (next) {
+            next.focus();
+            next.select();
+          }
+        }, 0);
+      }
+
+      if (index === 3 && newOtp.every(digit => digit !== '')) {
+        setTimeout(() => {
+          verifyOtp(newOtp.join(''));
+        }, 400);
+      }
+    } else {
+      const newOtp = [...otp];
+      let targetIndex = index;
+      for (let i = 0; i < digits.length && (index + i) < 4; i++) {
+        newOtp[index + i] = digits[i];
+        targetIndex = index + i;
+      }
+      setOtp(newOtp);
+
+      if (targetIndex < 3) {
+        setTimeout(() => {
+          const next = otpInputRefs.current[targetIndex + 1];
+          if (next) {
+            next.focus();
+            next.select();
+          }
+        }, 0);
+      } else {
+        setTimeout(() => {
+          otpInputRefs.current[3]?.focus();
+        }, 0);
+      }
+
+      if (newOtp.every(digit => digit !== '')) {
+        setTimeout(() => {
+          verifyOtp(newOtp.join(''));
+        }, 400);
+      }
     }
   };
 
   const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && !otp[index] && index > 0) {
+    if (e.key === 'Backspace') {
+      if (!otp[index] && index > 0) {
+        const newOtp = [...otp];
+        newOtp[index - 1] = '';
+        setOtp(newOtp);
+        setTimeout(() => {
+          const prev = otpInputRefs.current[index - 1];
+          if (prev) {
+            prev.focus();
+            prev.select();
+          }
+        }, 0);
+      }
+    } else if (e.key === 'ArrowLeft' && index > 0) {
       otpInputRefs.current[index - 1]?.focus();
+    } else if (e.key === 'ArrowRight' && index < 3) {
+      otpInputRefs.current[index + 1]?.focus();
     }
   };
 
@@ -151,10 +226,15 @@ export default function OtpVerification() {
                   className="flex flex-col items-center text-center"
                 >
                   <h1 className="font-serif text-[32px] mb-[12px] tracking-tight">Verify Email</h1>
-                  <p className="text-[13px] text-graphite mb-[32px]">
+                  <p className="text-[13px] text-graphite mb-[16px]">
                     We've sent a 4-digit code to <br/>
                     <strong className="text-carbon font-semibold">{email}</strong>
                   </p>
+
+                  <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-[12px] text-graphite font-medium px-3 py-1 bg-stone/50 dark:bg-stone/20 border border-smoke/70 rounded-full mb-3">
+                    <Clock className="w-3.5 h-3.5 text-graphite" />
+                    <span>OTP expires in 2 min</span>
+                  </div>
 
                   <OrbitOtp 
                     otp={otp}
@@ -162,19 +242,21 @@ export default function OtpVerification() {
                     onKeyDown={handleKeyDown}
                     onPaste={handlePaste}
                     isLoading={isLoading}
-                    isSuccess={isSuccess}
+                    isSuccess={isMergeSuccess}
                     errorMsg={errorMsg}
                     otpInputRefs={otpInputRefs}
                   />
 
                   {errorMsg && (
-                    <motion.p 
-                      initial={{ opacity: 0, y: -5 }} 
-                      animate={{ opacity: 1, y: 0 }} 
-                      className="text-[12px] text-red-500 mt-[16px] font-medium"
+                    <motion.div 
+                      initial={{ opacity: 0, y: -6, scale: 0.95 }} 
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{ duration: 0.25, ease: "easeOut" }}
+                      className="flex items-center justify-center gap-[6px] text-[12px] sm:text-[13px] text-red-500 mt-[16px] font-medium text-center"
                     >
-                      {errorMsg}
-                    </motion.p>
+                      <AlertCircle className="w-[15px] h-[15px] shrink-0" />
+                      <span>{errorMsg}</span>
+                    </motion.div>
                   )}
                   
                   <div className="mt-[24px] text-[13px] text-graphite">

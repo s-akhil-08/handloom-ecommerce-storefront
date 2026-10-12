@@ -36,7 +36,7 @@ export default function Footer() {
 
   return (
     <footer className="bg-stone/85 dark:bg-[#121217]/90 backdrop-blur-xl text-carbon dark:text-white pt-[72px] pb-[48px] w-full mt-[72px] border-t border-smoke/70 dark:border-white/10 shadow-2xl relative z-10">
-      <div className="container-custom max-w-[1100px] grid grid-cols-1 md:grid-cols-3 gap-[32px] md:gap-[70px] lg:gap-[100px]">
+      <div className="container-custom max-w-[1200px] grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] lg:grid-cols-[1.1fr_1fr_1.3fr] gap-[32px] md:gap-[40px] lg:gap-[64px]">
 
         <div>
           <h3 className="font-sans text-[13px] font-bold mb-[24px] uppercase tracking-wider text-carbon dark:text-white">SURYA TEJA HANDLOOM</h3>
@@ -80,24 +80,28 @@ export default function Footer() {
           </div>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <h3 className="font-sans text-[13px] font-bold mb-[24px] uppercase tracking-wider text-carbon dark:text-white">CUSTOMER SERVICE</h3>
           <div className="flex flex-col gap-[16px] font-sans text-[13px]">
             <div className="flex flex-col gap-[8px]">
               <span className="text-[15px] font-bold text-carbon dark:text-white">C. Santhosh Kumar</span>
               <a href="tel:+919885878551" className="flex items-center gap-[8px] text-graphite dark:text-zinc-200 hover:text-carbon dark:hover:text-white transition-colors group">
-                <Phone className="w-[14px] h-[14px] text-graphite dark:text-zinc-400 group-hover:text-carbon dark:group-hover:text-white transition-colors" />
-                +91 98858 78551
+                <Phone className="w-[14px] h-[14px] text-graphite dark:text-zinc-400 group-hover:text-carbon dark:group-hover:text-white transition-colors shrink-0" />
+                <span>+91 98858 78551</span>
               </a>
               <a href="tel:+919381513921" className="flex items-center gap-[8px] text-graphite dark:text-zinc-200 hover:text-carbon dark:hover:text-white transition-colors group">
-                <Phone className="w-[14px] h-[14px] text-graphite dark:text-zinc-400 group-hover:text-carbon dark:group-hover:text-white transition-colors" />
-                +91 93815 13921
+                <Phone className="w-[14px] h-[14px] text-graphite dark:text-zinc-400 group-hover:text-carbon dark:group-hover:text-white transition-colors shrink-0" />
+                <span>+91 93815 13921</span>
               </a>
             </div>
-            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=suryatejagadwalsareehouse@gmail.com" target="_blank" rel="noopener noreferrer"
-              className="flex w-full min-w-0 items-start gap-2 text-graphite dark:text-zinc-200 hover:text-carbon dark:hover:text-white transition-colors group">
-              <Mail className="mt-[2px] h-[14px] w-[14px] shrink-0 text-graphite dark:text-zinc-400 group-hover:text-carbon dark:group-hover:text-white transition-colors" />
-              <span className="min-w-0 break-all">
+            <a 
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=suryatejagadwalsareehouse@gmail.com" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-[8px] text-graphite dark:text-zinc-200 hover:text-carbon dark:hover:text-white transition-colors group max-w-full"
+            >
+              <Mail className="h-[14px] w-[14px] shrink-0 text-graphite dark:text-zinc-400 group-hover:text-carbon dark:group-hover:text-white transition-colors" />
+              <span className="whitespace-nowrap text-[11.5px] sm:text-[12.5px] md:text-[12px] lg:text-[13px]">
                 suryatejagadwalsareehouse@gmail.com
               </span>
             </a>
