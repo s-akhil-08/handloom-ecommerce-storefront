@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { useToast } from './ToastContext';
-import { fetchApi, clearAuthTokens } from '../api';
+import { fetchApi, clearAuthTokens, getAccessToken } from '../api';
 
 interface User {
   name: string;
@@ -30,6 +30,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useToast();
 
   const refreshUser = async () => {
+    if (!getAccessToken()) {
+      setUser(null);
+      return;
+    }
     try {
       const data = await fetchApi('/api/auth/me/');
       if (data && data.email) {
