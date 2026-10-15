@@ -7,8 +7,6 @@ import { ToastProvider } from './context/ToastContext';
 import { ThemeProvider } from './context/ThemeContext';
 import Header from './components/Header';
 import Footer from './components/Footer';
-import AmbientBackground from './components/AmbientBackground';
-
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import NotFoundPage from './pages/NotFoundPage';
 
@@ -16,6 +14,7 @@ import Home from './pages/Home';
 import Profile from './pages/Profile';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 
+const AmbientBackground = lazy(() => import('./components/AmbientBackground'));
 const GuestLimitPopup = lazy(() => import('./components/GuestLimitPopup'));
 const VideoConsultation = lazy(() => import('./components/VideoConsultation'));
 
@@ -92,6 +91,9 @@ function MainLayout() {
   );
 }
 
+const isLocalhost = typeof window !== 'undefined' && 
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
 export default function App() {
   return (
     <ThemeProvider>
@@ -100,12 +102,12 @@ export default function App() {
           <GuestLimitProvider>
             <WishlistProvider>
               <Router>
-                <SpeedInsights />
+                {!isLocalhost && <SpeedInsights scriptSrc="https://va.vercel-scripts.com/v1/speed-insights/script.js" />}
                 <Suspense fallback={null}>
                   <GuestLimitPopup />
                   <VideoConsultation />
+                  <AmbientBackground />
                 </Suspense>
-                <AmbientBackground />
                 <MainLayout />
               </Router>
             </WishlistProvider>

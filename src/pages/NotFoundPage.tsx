@@ -10,7 +10,6 @@ import {
   ShieldAlert,
   Lock,
 } from 'lucide-react';
-import AmbientBackground from '../components/AmbientBackground';
 
 export interface NotFoundPageProps {
   forcedType?: '404' | 'offline' | 'server_error' | 'forbidden' | 'unauthorized' | 'generic';
@@ -208,8 +207,6 @@ export default function NotFoundPage({
 
   return (
     <div className="fixed inset-0 min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto z-[999] bg-paper dark:bg-[#121214] selection:bg-carbon selection:text-paper">
-      {/* Background Fluid Surface */}
-      <AmbientBackground />
 
       {/* Main Glassmorphic Error / Offline Card */}
       <motion.div

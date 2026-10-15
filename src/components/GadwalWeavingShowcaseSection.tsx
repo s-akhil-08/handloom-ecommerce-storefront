@@ -179,7 +179,7 @@ export default function GadwalWeavingShowcaseSection() {
                     type="button"
                     onClick={() => setActiveIndex(idx)}
                     aria-label={`Go to slide ${idx + 1}`}
-                    className={`relative h-[8px] rounded-full overflow-hidden transition-all duration-300 ${
+                    className={`relative h-[8px] rounded-full overflow-hidden transition-colors duration-300 ${
                       isActive 
                         ? 'w-[24px] bg-carbon/20 dark:bg-white/20' 
                         : 'w-[8px] bg-carbon/35 dark:bg-white/30 hover:bg-carbon/60 dark:hover:bg-white/60'
