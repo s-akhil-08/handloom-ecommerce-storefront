@@ -170,7 +170,7 @@ export default function GadwalWeavingShowcaseSection() {
 
           {/* Pagination Indicator Row with High Contrast Progress Fill Matching Auto Scroll */}
           {imageList.length > 1 && (
-            <div className="flex items-center justify-center gap-[8px] mt-[16px]">
+            <div className="flex items-center justify-center gap-[6px] mt-[16px]">
               {imageList.map((_, idx) => {
                 const isActive = idx === activeIndex;
                 return (
@@ -179,22 +179,26 @@ export default function GadwalWeavingShowcaseSection() {
                     type="button"
                     onClick={() => setActiveIndex(idx)}
                     aria-label={`Go to slide ${idx + 1}`}
-                    className={`relative h-[8px] rounded-full overflow-hidden transition-colors duration-300 ${
-                      isActive 
-                        ? 'w-[24px] bg-carbon/20 dark:bg-white/20' 
-                        : 'w-[8px] bg-carbon/35 dark:bg-white/30 hover:bg-carbon/60 dark:hover:bg-white/60'
-                    }`}
+                    className="flex items-center justify-center min-w-[24px] min-h-[32px] py-[12px] cursor-pointer bg-transparent border-0 focus:outline-none"
                   >
-                    {isActive && (
-                      <motion.div
-                        key={activeIndex}
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: 1 }}
-                        transition={{ duration: 3.5, ease: 'linear' }}
-                        className="w-full h-full bg-carbon dark:bg-white rounded-full origin-left"
-                        style={{ transformOrigin: 'left center' }}
-                      />
-                    )}
+                    <span
+                      className={`relative h-[8px] rounded-full overflow-hidden transition-colors duration-300 block pointer-events-none ${
+                        isActive 
+                          ? 'w-[24px] bg-carbon/20 dark:bg-white/20' 
+                          : 'w-[8px] bg-carbon/35 dark:bg-white/30 hover:bg-carbon/60 dark:hover:bg-white/60'
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.div
+                          key={activeIndex}
+                          initial={{ scaleX: 0 }}
+                          animate={{ scaleX: 1 }}
+                          transition={{ duration: 3.5, ease: 'linear' }}
+                          className="w-full h-full bg-carbon dark:bg-white rounded-full origin-left"
+                          style={{ transformOrigin: 'left center' }}
+                        />
+                      )}
+                    </span>
                   </button>
                 );
               })}
