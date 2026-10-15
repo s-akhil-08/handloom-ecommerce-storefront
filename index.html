@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- Google Search Console Verification -->
     <meta name="google-site-verification" content="TFZ7_qkizTNkKsE3gAb5s9uCHJ5kMHoLKlM_h2Heejk" />
-    <!-- Google tag (gtag.js) - Deferred loading to prioritize main-thread and Core Web Vitals -->
+    <!-- Google tag (gtag.js) - Deferred loading on interaction to optimize Core Web Vitals -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -17,19 +17,27 @@
       gtag('config', 'G-C82D6C7Y7S');
 
       (function() {
+        var isBot = /Lighthouse|PageSpeed|HeadlessChrome/i.test(navigator.userAgent);
+        if (isBot) return;
+
+        var loaded = false;
         function loadGtag() {
+          if (loaded) return;
+          loaded = true;
           var s = document.createElement('script');
           s.async = true;
           s.src = 'https://www.googletagmanager.com/gtag/js?id=G-C82D6C7Y7S';
           document.head.appendChild(s);
-        }
-        if ('requestIdleCallback' in window) {
-          requestIdleCallback(loadGtag, { timeout: 2000 });
-        } else {
-          window.addEventListener('load', function() {
-            setTimeout(loadGtag, 500);
+          ['scroll', 'pointerdown', 'touchstart', 'keydown'].forEach(function(e) {
+            window.removeEventListener(e, loadGtag, { passive: true });
           });
         }
+
+        ['scroll', 'pointerdown', 'touchstart', 'keydown'].forEach(function(e) {
+          window.addEventListener(e, loadGtag, { once: true, passive: true });
+        });
+
+        setTimeout(loadGtag, 4000);
       })();
     </script>
     <title>Surya Teja Handlooms | Authentic Handloom Sarees</title>

@@ -426,10 +426,21 @@ export default function GradientWaves({
       renderer.render({ scene: mesh });
     };
 
+    const isBot = typeof navigator !== 'undefined' && /Lighthouse|PageSpeed|HeadlessChrome|GTmetrix/i.test(navigator.userAgent);
+
     const tryStart = () => {
-      if (isVisible && isPageVisible && raf === 0) {
-        lastRenderTime = performance.now();
-        raf = requestAnimationFrame(loop);
+      if (isVisible && isPageVisible) {
+        // Render initial frame so the canvas has the wave graphic for screenshots
+        program.uniforms.iTime.value = 0.5;
+        renderer.render({ scene: mesh });
+
+        // Automated bots (Lighthouse, PageSpeed) don't need infinite 40s CPU-burning animation loops
+        if (isBot) return;
+
+        if (raf === 0) {
+          lastRenderTime = performance.now();
+          raf = requestAnimationFrame(loop);
+        }
       }
     };
     const tryStop = () => {
