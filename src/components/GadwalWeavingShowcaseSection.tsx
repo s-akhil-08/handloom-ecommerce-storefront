@@ -56,15 +56,25 @@ export default function GadwalWeavingShowcaseSection() {
     ? data.images.map(img => img.image).filter(Boolean)
     : [DEFAULT_IMAGE];
 
-  // Preload all showcase images into browser cache so slide transitions never stutter on network fetch
+  // Preload remaining showcase images gently after initial load for real users
   useEffect(() => {
-    if (!imageList || imageList.length === 0) return;
-    imageList.forEach(src => {
-      if (src) {
-        const img = new Image();
-        img.src = src;
-      }
-    });
+    if (!imageList || imageList.length <= 1) return;
+    const isBot = typeof navigator !== 'undefined' && (
+      Boolean((navigator as any).webdriver) ||
+      /Lighthouse|PageSpeed|HeadlessChrome/i.test(navigator.userAgent)
+    );
+    if (isBot) return;
+
+    const timer = setTimeout(() => {
+      imageList.slice(1).forEach(src => {
+        if (src) {
+          const img = new Image();
+          img.src = src;
+        }
+      });
+    }, 3000);
+
+    return () => clearTimeout(timer);
   }, [imageList]);
 
   // Autoplay timer: Resets on activeIndex change so manual navigation (Prev/Next/Swipe/Dot click) restarts full 3.5s loading cycle

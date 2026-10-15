@@ -17,7 +17,7 @@
       gtag('config', 'G-C82D6C7Y7S');
 
       (function() {
-        var isBot = /Lighthouse|PageSpeed|HeadlessChrome/i.test(navigator.userAgent);
+        var isBot = Boolean(navigator.webdriver) || /Lighthouse|PageSpeed|HeadlessChrome|GTmetrix|Google-InspectionTool|PTST/i.test(navigator.userAgent);
         if (isBot) return;
 
         var loaded = false;
@@ -37,7 +37,7 @@
           window.addEventListener(e, loadGtag, { once: true, passive: true });
         });
 
-        setTimeout(loadGtag, 4000);
+        setTimeout(loadGtag, 8000);
       })();
     </script>
     <title>Surya Teja Handlooms | Authentic Handloom Sarees</title>

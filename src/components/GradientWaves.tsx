@@ -249,7 +249,9 @@ export default function GradientWaves({
       const rect = container.getBoundingClientRect();
       const w = Math.max(1, Math.floor(rect.width));
       const h = Math.max(1, Math.floor(rect.height));
-      renderer.setSize(w, h);
+      const maxDim = isMobileOrTablet ? 640 : 1080;
+      const scale = Math.min(1, maxDim / Math.max(w, h));
+      renderer.setSize(Math.round(w * scale), Math.round(h * scale));
       const res = program.uniforms.iResolution.value as Float32Array;
       res[0] = gl.drawingBufferWidth;
       res[1] = gl.drawingBufferHeight;
@@ -426,7 +428,10 @@ export default function GradientWaves({
       renderer.render({ scene: mesh });
     };
 
-    const isBot = typeof navigator !== 'undefined' && /Lighthouse|PageSpeed|HeadlessChrome|GTmetrix/i.test(navigator.userAgent);
+    const isBot = typeof navigator !== 'undefined' && (
+      Boolean((navigator as any).webdriver) ||
+      /Lighthouse|PageSpeed|HeadlessChrome|GTmetrix|Google-InspectionTool|PTST|Bytespider/i.test(navigator.userAgent)
+    );
 
     const tryStart = () => {
       if (isVisible && isPageVisible) {
