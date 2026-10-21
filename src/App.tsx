@@ -14,7 +14,7 @@ import Home from './pages/Home';
 import Profile from './pages/Profile';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 
-const AmbientBackground = lazy(() => import('./components/AmbientBackground'));
+import AmbientBackground from './components/AmbientBackground';
 const GuestLimitPopup = lazy(() => import('./components/GuestLimitPopup'));
 const VideoConsultation = lazy(() => import('./components/VideoConsultation'));
 
@@ -74,19 +74,21 @@ function AnimatedRoutes() {
 function MainLayout() {
   const isOnline = useOnlineStatus();
 
-  if (!isOnline) {
-    return (
-      <div className="flex-1 flex items-center justify-center min-h-screen relative z-10">
-        <NotFoundPage forcedType="offline" />
-      </div>
-    );
-  }
-
   return (
-    <div className="flex flex-col min-h-screen">
-      <Header />
-      <AnimatedRoutes />
-      <Footer />
+    <div className="flex flex-col min-h-screen relative z-10 overflow-x-hidden">
+      {/* Background Ambient Glow & GradientWaves matching teja_QR */}
+      <AmbientBackground />
+      {!isOnline ? (
+        <div className="flex-1 flex items-center justify-center min-h-screen">
+          <NotFoundPage forcedType="offline" />
+        </div>
+      ) : (
+        <>
+          <Header />
+          <AnimatedRoutes />
+          <Footer />
+        </>
+      )}
     </div>
   );
 }
@@ -106,7 +108,6 @@ export default function App() {
                 <Suspense fallback={null}>
                   <GuestLimitPopup />
                   <VideoConsultation />
-                  <AmbientBackground />
                 </Suspense>
                 <MainLayout />
               </Router>

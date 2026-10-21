@@ -6,36 +6,36 @@ export default function AmbientBackground() {
 
   return (
     <div
-      className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
+      className="fixed inset-0 pointer-events-none z-[-1] overflow-hidden"
       aria-hidden="true"
     >
       {/* Soft Ambient Radial Glow Orbs */}
-      <div className="absolute top-[-10%] left-[-10%] w-[55vw] h-[55vw] max-w-[650px] max-h-[650px] rounded-full bg-[var(--color-gold)]/15 dark:bg-[#5227FF]/15 blur-[60px] dark:blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[60vw] h-[60vw] max-w-[700px] max-h-[700px] rounded-full bg-[var(--color-gold)]/18 dark:bg-[#FF9FFC]/15 blur-[70px] dark:blur-[130px] pointer-events-none" />
+      <div className="absolute top-[-10%] left-[-10%] w-[55vw] h-[55vw] max-w-[650px] max-h-[650px] rounded-full bg-[var(--color-gold)]/10 dark:bg-[#5227FF]/15 blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[60vw] h-[60vw] max-w-[700px] max-h-[700px] rounded-full bg-[var(--color-gold)]/12 dark:bg-[#FF9FFC]/15 blur-[130px] pointer-events-none" />
 
-      {/* Dynamic Theme-Harmonized GradientWaves Component */}
+      {/* Dynamic Theme-Harmonized Sharp GradientWaves Component */}
       <div className="absolute inset-0 w-full h-full">
         <GradientWaves
-          horizonColor={isDark ? '#5227FF' : '#BFA175'}
-          waveColor={isDark ? '#FF9FFC' : '#8C612B'}
-          crestColor={isDark ? '#FFFFFF' : '#2C1A05'}
+          horizonColor={isDark ? '#5227FF' : '#EADEC9'}
+          waveColor={isDark ? '#FF9FFC' : '#C5A880'}
+          crestColor={isDark ? '#FFFFFF' : '#5E431B'}
           speed={0.35}
-          amplitude={2.4}
-          waveScale={0.58}
+          amplitude={2.6}
+          waveScale={0.62}
           waveRatio={0.9}
           swell={32}
           turbulence={18}
           tilt={1.11}
           zoom={1.0}
           height={5.4}
-          fogDepth={isDark ? 25 : 18}
-          detail="medium"
-          brightness={isDark ? 1.0 : 0.95}
-          opacity={isDark ? 1.0 : 1.0}
+          fogDepth={isDark ? 28 : 26}
+          detail="high"
+          brightness={isDark ? 1.0 : 1.05}
+          opacity={1.0}
           mouseInteraction={true}
           parallaxStrength={0.5}
-          grain={true}
-          grainIntensity={isDark ? 0.05 : 0.03}
+          grain={false}
+          grainIntensity={0.0}
         />
       </div>
     </div>

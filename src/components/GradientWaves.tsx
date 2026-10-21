@@ -32,11 +32,10 @@ const hexToRgb = (hex: string): [number, number, number] => {
   return [parseInt(result[1], 16) / 255, parseInt(result[2], 16) / 255, parseInt(result[3], 16) / 255];
 };
 
-const detailToSteps = (detail: string, isMobile = false): number => {
-  if (isMobile) return 38.0;
-  if (detail === 'low') return 38.0;
-  if (detail === 'high') return 75.0;
-  return 55.0;
+const detailToSteps = (detail: string): number => {
+  if (detail === 'low') return 40.0;
+  if (detail === 'high') return 110.0;
+  return 70.0;
 };
 
 const vertex = `#version 300 es
@@ -192,7 +191,7 @@ export default function GradientWaves({
     const isMobileOrTablet = typeof window !== 'undefined' && (
       'ontouchstart' in window || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) || window.innerWidth < 1024
     );
-    const maxDpr = isMobileOrTablet ? 1.0 : 1.25;
+    const maxDpr = isMobileOrTablet ? 1.5 : 2.0;
     const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
     const renderer = new Renderer({
@@ -228,7 +227,7 @@ export default function GradientWaves({
         uZoom: { value: 1.0 },
         uHeight: { value: 5.5 },
         uFogDepth: { value: 15 },
-        uSteps: { value: isMobileOrTablet ? 38.0 : 55.0 },
+        uSteps: { value: isMobileOrTablet ? 55.0 : 70.0 },
         uBrightness: { value: 1.0 },
         uOpacity: { value: 1.0 },
         uGrain: { value: 1.0 },
@@ -249,9 +248,7 @@ export default function GradientWaves({
       const rect = container.getBoundingClientRect();
       const w = Math.max(1, Math.floor(rect.width));
       const h = Math.max(1, Math.floor(rect.height));
-      const maxDim = isMobileOrTablet ? 640 : 1080;
-      const scale = Math.min(1, maxDim / Math.max(w, h));
-      renderer.setSize(Math.round(w * scale), Math.round(h * scale));
+      renderer.setSize(w, h);
       const res = program.uniforms.iResolution.value as Float32Array;
       res[0] = gl.drawingBufferWidth;
       res[1] = gl.drawingBufferHeight;
@@ -379,22 +376,11 @@ export default function GradientWaves({
     let isVisible = true;
     let isPageVisible = !document.hidden;
     const t0 = performance.now();
-    let lastRenderTime = 0;
-    const targetFps = isMobileOrTablet ? 30 : 40;
-    const frameInterval = 1000 / targetFps;
 
     // LERP speed: faster on mobile for snappy water-slosh feel
     const lerpSpeed = isMobileOrTablet ? 0.14 : 0.085;
 
     const loop = (t: number) => {
-      raf = requestAnimationFrame(loop);
-
-      // Frame rate limiter prevents GPU saturation and eliminates Long Tasks on the main thread
-      if (t - lastRenderTime < frameInterval) {
-        return;
-      }
-      lastRenderTime = t;
-
       program.uniforms.iTime.value = (t - t0) * 0.001;
 
       if (hasGyroData) {
@@ -426,27 +412,11 @@ export default function GradientWaves({
       mouseUniform[0] = currentMouse[0];
       mouseUniform[1] = currentMouse[1];
       renderer.render({ scene: mesh });
+      raf = requestAnimationFrame(loop);
     };
 
-    const isBot = typeof navigator !== 'undefined' && (
-      Boolean((navigator as any).webdriver) ||
-      /Lighthouse|PageSpeed|HeadlessChrome|GTmetrix|Google-InspectionTool|PTST|Bytespider/i.test(navigator.userAgent)
-    );
-
     const tryStart = () => {
-      if (isVisible && isPageVisible) {
-        // Render initial frame so the canvas has the wave graphic for screenshots
-        program.uniforms.iTime.value = 0.5;
-        renderer.render({ scene: mesh });
-
-        // Automated bots (Lighthouse, PageSpeed) don't need infinite 40s CPU-burning animation loops
-        if (isBot) return;
-
-        if (raf === 0) {
-          lastRenderTime = performance.now();
-          raf = requestAnimationFrame(loop);
-        }
-      }
+      if (isVisible && isPageVisible && raf === 0) raf = requestAnimationFrame(loop);
     };
     const tryStop = () => {
       if (raf !== 0) {
@@ -470,13 +440,9 @@ export default function GradientWaves({
     };
     document.addEventListener('visibilitychange', onVisibility);
 
-    // Yield initial startup slightly so page paints FCP/LCP before background loop begins
-    const startTimeout = setTimeout(() => {
-      tryStart();
-    }, 200);
+    tryStart();
 
     return () => {
-      clearTimeout(startTimeout);
       tryStop();
       if (resizeRaf !== null) cancelAnimationFrame(resizeRaf);
       ro.disconnect();
@@ -519,10 +485,9 @@ export default function GradientWaves({
     u.uTurbulence.value = turbulence;
     u.uTilt.value = tilt;
     u.uZoom.value = zoom;
-    const isMobileOrTablet = typeof window !== 'undefined' && (
-      'ontouchstart' in window || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) || window.innerWidth < 1024
-    );
-    u.uSteps.value = detailToSteps(detail, isMobileOrTablet);
+    u.uHeight.value = height;
+    u.uFogDepth.value = fogDepth;
+    u.uSteps.value = detailToSteps(detail);
     u.uBrightness.value = brightness;
     u.uOpacity.value = opacity;
     u.uGrain.value = grain ? 1.0 : 0.0;

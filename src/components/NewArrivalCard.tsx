@@ -117,14 +117,14 @@ export default function NewArrivalCard({ product, showDescription = true, priori
   };
 
   return (
-    <div className="group flex flex-col w-full card-hover bg-paper p-[16px] relative h-full rounded-md shadow-sm transition-all duration-300">
+    <div className="group flex flex-col w-full card-hover p-[18px] sm:p-[20px] relative h-full rounded-[24px] transition-all duration-400">
       <Link 
         to={targetUrl} 
         aria-label={`${product.name} - ${activeVariant.color}`} 
         className="flex flex-col flex-1 mb-[14px] text-left"
       >
         {/* Main Variant Display Image Container */}
-        <div className="relative w-full aspect-[3/4] bg-stone rounded-md overflow-hidden shadow-sm group/cardimg mb-[10px]">
+        <div className="relative w-full aspect-[3/4] bg-stone/40 dark:bg-stone/20 rounded-[16px] overflow-hidden shadow-inner group/cardimg mb-[12px]">
           {colorVariants.map((variant, idx) => {
             const isCurrent = idx === selectedVarIndex;
             return (

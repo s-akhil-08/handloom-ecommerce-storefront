@@ -6,8 +6,8 @@ export function Skeleton({ className = ' ' }: { className?: string }) {
 
 export function ProductCardSkeleton() {
   return (
-    <div className="flex flex-col w-full bg-paper p-[16px] relative h-full">
-      <div className="w-full aspect-[3/4] bg-stone rounded-md overflow-hidden relative mb-[16px]">
+    <div className="flex flex-col w-full bg-paper p-[18px] relative h-full rounded-[24px]">
+      <div className="w-full aspect-[3/4] bg-stone rounded-[16px] overflow-hidden relative mb-[16px]">
         <Skeleton className="w-full h-full" />
       </div>
       <div className="flex flex-col flex-1 space-y-2">
@@ -27,7 +27,7 @@ export function ProductCardSkeleton() {
 export function CategoryTileSkeleton() {
   return (
     <div className="w-[80vw] md:w-[320px] lg:w-[400px] shrink-0">
-      <Skeleton className="w-full aspect-[3/4] rounded-lg mb-[12px]" />
+      <Skeleton className="w-full aspect-[3/4] rounded-[24px] mb-[12px]" />
       <Skeleton className="h-[16px] w-[50%] mx-auto rounded" />
     </div>
   );

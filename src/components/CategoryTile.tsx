@@ -12,7 +12,7 @@ export default function CategoryTile({ id, name, image, priority = false }: Cate
   const isVideo = (url: string) => /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
 
   return (
-    <Link to={`/products?category=${id}`} aria-label={name} className="group relative block w-full aspect-[3/4] overflow-hidden rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300">
+    <Link to={`/products?category=${id}`} aria-label={name} className="group relative block w-full aspect-[3/4] overflow-hidden rounded-[24px] card-hover border border-white/60 dark:border-white/15 transition-all duration-400">
       {isVideo(image) ? (
         <video 
           src={image} 
@@ -47,7 +47,7 @@ export default function CategoryTile({ id, name, image, priority = false }: Cate
         />
       )}
       {/* Dark overlay & subtle gradient to ensure text stands out clearly in both light & dark mode */}
-      <div>className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/33 to-black/42 group-hover:from-black/75 group-hover:via-black/43 group-hover:to-black/52 transition-colors duration-300"</div>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/33 to-black/42 group-hover:from-black/75 group-hover:via-black/43 group-hover:to-black/52 transition-colors duration-300" />
       <div className="absolute inset-0 flex items-center justify-center p-4 text-center">
         <h2 className="text-white text-heading-lg font-sans tracking-heading-lg font-medium drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] group-hover:scale-105 transition-transform duration-300">
           {name}
