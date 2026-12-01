@@ -3,7 +3,7 @@ export const SECONDARY_API_URL = (import.meta.env.SECONDARY_API_URL || '').repla
 
 export const API_BASE_URL = PRIMARY_API_URL || SECONDARY_API_URL;
 
-const PRIMARY_TIMEOUT_MS = 5000;
+const PRIMARY_TIMEOUT_MS = 12000;
 const PRIMARY_COOLDOWN_MS = 60 * 1000;
 let primaryDownUntil = 0;
 
