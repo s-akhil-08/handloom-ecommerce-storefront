@@ -348,9 +348,9 @@ export default function ProductDetails() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-[48px] lg:gap-[64px]">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-[40px] lg:gap-[56px] items-start">
             {/* Gallery Section */}
-            <div className="w-full flex flex-col items-center">
+            <div className="w-full flex flex-col items-center lg:items-end">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={`gallery-${product.id}-${selectedVariant?.color || 'main'}`}
@@ -358,7 +358,7 @@ export default function ProductDetails() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.96 }}
                   transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="w-full flex flex-col md:flex-row gap-[16px] items-center md:items-start justify-center"
+                  className="w-full flex flex-col md:flex-row gap-[16px] items-center md:items-start justify-center lg:justify-end"
                 >
                   {/* Desktop Vertical Gallery Thumbnails */}
                   {activeGallery.length > 1 && (
@@ -385,7 +385,7 @@ export default function ProductDetails() {
                   )}
 
                   {/* Main Image Viewport & Mobile Controls */}
-                  <div className="w-full flex flex-col items-center flex-1 max-w-[380px]">
+                  <div className="w-full flex flex-col items-center flex-1 max-w-[380px] lg:max-w-[420px]">
                     <div 
                       ref={scrollContainerRef}
                       onScroll={handleScroll}
@@ -567,7 +567,7 @@ export default function ProductDetails() {
                   {/* Elevated Frosted Container for Product Description */}
                   <div className="mt-[8px] bg-white/60 dark:bg-white/[0.08] backdrop-blur-md border border-carbon/10 dark:border-white/15 p-[18px] rounded-xl shadow-xs">
                     <h3 className="text-[11px] font-bold uppercase tracking-widest text-carbon dark:text-white mb-[10px]">Product Details</h3>
-                    <p className="text-[13px] text-carbon dark:text-stone-100 font-normal leading-relaxed">
+                    <p className="text-[13px] text-carbon dark:text-stone-100 font-normal leading-relaxed whitespace-pre-line">
                       {product.description}
                     </p>
                   </div>
