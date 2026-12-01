@@ -8,6 +8,7 @@ const compressionPlugin = (viteCompression as any).default || viteCompression
 const imageOptimizerPlugin = (ViteImageOptimizer as any).default || ViteImageOptimizer
 
 export default defineConfig({
+  envPrefix: ['VITE_', 'PRIMARY_', 'SECONDARY_'],
   plugins: [
     react(), 
     tailwindcss(),

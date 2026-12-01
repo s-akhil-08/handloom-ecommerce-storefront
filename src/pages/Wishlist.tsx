@@ -38,7 +38,7 @@ export default function Wishlist() {
               </Link>
             </motion.div>
           ) : (
-            <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[16px] gap-y-[32px]">
+            <motion.div layout className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-[10px] sm:gap-[16px] gap-y-[20px] sm:gap-y-[32px]">
               <AnimatePresence mode="popLayout">
                 {items.map((product) => (
                   <motion.div

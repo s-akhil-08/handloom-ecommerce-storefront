@@ -1,9 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Loader2 } from 'lucide-react';
-import { useWishlist } from '../context/WishlistContext';
-import { useToast } from '../context/ToastContext';
-import { fetchApi } from '../api';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Product } from '../data/mockData';
 
 interface NewArrivalCardProps {
@@ -19,10 +16,6 @@ interface ColorVariantItem {
 }
 
 export default function NewArrivalCard({ product, showDescription = true, priority = false }: NewArrivalCardProps) {
-  const { isInWishlist, toggleWishlist } = useWishlist();
-  const { addToast } = useToast();
-  
-  const isWishlisted = isInWishlist(product.id);
   const [selectedVarIndex, setSelectedVarIndex] = useState(0);
 
   // Extract unique colors/variants, taking ONLY the first image for each available color
@@ -39,7 +32,7 @@ export default function NewArrivalCard({ product, showDescription = true, priori
           if (firstImg) {
             seenColors.add(colorKey);
             list.push({
-              id: v.id,
+              id: v.id ? String(v.id) : undefined,
               color: colorName,
               image: firstImg
             });
@@ -75,191 +68,177 @@ export default function NewArrivalCard({ product, showDescription = true, priori
 
   const targetUrl = useMemo(() => {
     const params = new URLSearchParams();
-    if (activeVariant.id) params.set('variant', activeVariant.id);
-    if (activeVariant.color && activeVariant.color !== 'Original') params.set('color', activeVariant.color);
+    if (activeVariant?.id) params.set('variant', activeVariant.id);
+    if (activeVariant?.color && activeVariant.color !== 'Original') params.set('color', activeVariant.color);
     const queryString = params.toString();
     return `/product/${product.id}${queryString ? `?${queryString}` : ''}`;
   }, [product.id, activeVariant]);
 
-  const handleWishlistToggle = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const success = toggleWishlist(product);
-    if (success && !isWishlisted) {
-      addToast("Added to wishlist", "success");
-    }
-  };
-
-  const [isContacting, setIsContacting] = useState(false);
-
-  const handleContactNow = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (isContacting) return;
-    
-    setIsContacting(true);
-    try {
-      const response = await fetchApi('/api/products/contact/', {
-        method: 'POST',
-        body: JSON.stringify({ product_id: product.id })
-      });
-      if (response.success && response.whatsapp_url) {
-        window.open(response.whatsapp_url, '_blank');
-      } else {
-        addToast(response.error || "Failed to initiate contact", "error");
-      }
-    } catch (error) {
-      console.error("Contact error:", error);
-      addToast("Failed to connect to WhatsApp. Please try again.", "error");
-    } finally {
-      setIsContacting(false);
-    }
-  };
-
   return (
-    <div className="group flex flex-col w-full card-hover p-[18px] sm:p-[20px] relative h-full rounded-[24px] transition-all duration-400">
-      <Link 
-        to={targetUrl} 
-        aria-label={`${product.name} - ${activeVariant.color}`} 
-        className="flex flex-col flex-1 mb-[14px] text-left"
-      >
-        {/* Main Variant Display Image Container */}
-        <div className="relative w-full aspect-[3/4] bg-stone/40 dark:bg-stone/20 rounded-[16px] overflow-hidden shadow-inner group/cardimg mb-[12px]">
-          {colorVariants.map((variant, idx) => {
-            const isCurrent = idx === selectedVarIndex;
-            return (
-              <div 
-                key={variant.id || idx}
-                className={`absolute inset-0 w-full h-full transition-opacity duration-200 ease-out ${
-                  isCurrent ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-                }`}
-              >
-                {isVideo(variant.image) ? (
-                  <video 
-                    src={variant.image} 
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 pointer-events-none"
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                  />
-                ) : (
-                  <img 
-                    src={variant.image} 
-                    alt={`${product.name} ${variant.color}`} 
-                    width={300}
-                    height={400}
-                    loading={priority && idx === 0 ? "eager" : "lazy"}
-                    decoding="async"
-                    sizes="(max-width: 640px) 260px, (max-width: 768px) 280px, 300px"
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 pointer-events-none"
-                  />
-                )}
-              </div>
-            );
-          })}
-
-          {/* New Arrival Badge */}
-          {product.isNewArrival && (
-            <div className="absolute top-[8px] left-[8px] bg-carbon/90 text-paper text-[9px] font-bold uppercase tracking-wider px-[8px] py-[3px] rounded z-20 backdrop-blur-sm">
-              New
+    <Link 
+      to={targetUrl} 
+      aria-label={`${product.name} - ${activeVariant.color}`} 
+      className="group flex flex-col w-full card-hover p-[18px] sm:p-[20px] relative h-full rounded-[24px] transition-all duration-400 text-left block cursor-pointer"
+    >
+      {/* Main Variant Display Image Container */}
+      <div className="relative w-full aspect-[3/4] bg-stone/40 dark:bg-stone/20 rounded-[16px] overflow-hidden shadow-inner group/cardimg mb-[12px]">
+        {colorVariants.map((variant, idx) => {
+          const isCurrent = idx === selectedVarIndex;
+          return (
+            <div 
+              key={variant.id || idx}
+              className={`absolute inset-0 w-full h-full transition-opacity duration-200 ease-out ${
+                isCurrent ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+              }`}
+            >
+              {isVideo(variant.image) ? (
+                <video 
+                  src={variant.image} 
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 pointer-events-none"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                />
+              ) : (
+                <img 
+                  src={variant.image} 
+                  alt={`${product.name} ${variant.color}`} 
+                  width={300}
+                  height={400}
+                  loading={priority && idx === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                  sizes="(max-width: 640px) 260px, (max-width: 768px) 280px, 300px"
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 pointer-events-none"
+                />
+              )}
             </div>
-          )}
-        </div>
+          );
+        })}
 
-        {/* Minimalist Color Swatch Selector Row (Displays 1 image per color) */}
-        {colorVariants.length > 1 && (
-          <div 
-            className="flex items-center justify-between gap-[8px] mb-[8px] py-[6px] px-[2px] min-h-[34px] select-none"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-            }}
-          >
-            <div className="flex items-center gap-[8px] py-[2px] px-[2px]">
-              {colorVariants.map((variant, idx) => {
-                const isSelected = idx === selectedVarIndex;
-                return (
-                  <button
-                    key={variant.id || idx}
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setSelectedVarIndex(idx);
-                    }}
-                    onMouseEnter={() => setSelectedVarIndex(idx)}
-                    aria-label={`Select ${variant.color} color variant`}
-                    title={variant.color}
-                    className={`relative w-[22px] h-[22px] rounded-full overflow-hidden border transition-all duration-200 cursor-pointer shrink-0 ${
-                      isSelected 
-                        ? 'border-2 border-carbon scale-110 shadow-md z-10' 
-                        : 'border-smoke hover:border-carbon opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    <img 
-                      src={variant.image} 
-                      alt={variant.color} 
-                      className="w-full h-full object-cover pointer-events-none rounded-full"
-                    />
-                  </button>
-                );
-              })}
-            </div>
-
-            <span className="text-[10px] uppercase font-bold text-graphite/80 tracking-wider truncate max-w-[120px] text-right">
-              {activeVariant.color}
-            </span>
+        {/* New Arrival Badge */}
+        {product.isNewArrival && (
+          <div className="absolute top-[8px] left-[8px] bg-carbon/90 dark:bg-white text-white dark:text-black text-[9px] font-extrabold uppercase tracking-wider px-[8px] py-[3px] rounded-[6px] z-20 backdrop-blur-sm shadow-sm border border-transparent dark:border-white/20">
+            New
           </div>
         )}
 
-        {/* Title & Brand Info */}
-        <div className="flex flex-col flex-1">
-          <h3 className="font-serif text-[17px] md:text-[19px] text-carbon leading-tight truncate mb-[4px]">
-            {product.name}
-          </h3>
-          <span className="font-sans font-bold text-[10px] text-graphite uppercase tracking-widest mb-[6px]">
-            {product.brand}
-          </span>
-          {showDescription && (
-            <span className="font-sans text-[12px] text-graphite line-clamp-2 leading-relaxed min-h-[36px]">
-              {product.description}
+        {/* In-Card Slide Navigation Arrows */}
+        {colorVariants.length > 1 && (
+          <div className="absolute inset-0 pointer-events-none z-20 flex items-center justify-between px-[6px] opacity-100 md:opacity-0 md:group-hover/cardimg:opacity-100 transition-opacity duration-200">
+            <span
+              role="button"
+              tabIndex={0}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setSelectedVarIndex(prev => (prev - 1 + colorVariants.length) % colorVariants.length);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setSelectedVarIndex(prev => (prev - 1 + colorVariants.length) % colorVariants.length);
+                }
+              }}
+              className="pointer-events-auto w-[28px] h-[28px] rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center shadow-md transition-all active:scale-95 cursor-pointer"
+              aria-label="Previous color variant"
+            >
+              <ChevronLeft className="w-[16px] h-[16px]" />
             </span>
-          )}
-        </div>
-      </Link>
-      
-      {/* Bottom Action Controls */}
-      <div className="mt-auto flex gap-[8px] relative z-10">
-        <button 
-          type="button"
-          onClick={handleContactNow}
-          disabled={isContacting}
-          className="flex-1 py-[8px] text-[10px] font-bold uppercase rounded border border-carbon bg-carbon text-paper hover:bg-carbon/90 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-75"
-        >
-          {isContacting ? (
-            <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              <span>Connecting...</span>
-            </>
-          ) : (
-            'Contact Now'
-          )}
-        </button>
-        
-        <button 
-          type="button"
-          onClick={handleWishlistToggle}
-          className={`w-[36px] flex items-center justify-center rounded border transition-all duration-300 ${
-            isWishlisted 
-              ? 'border-red-500 bg-red-50 text-red-500' 
-              : 'border-smoke text-carbon hover:border-carbon hover:bg-stone'
-          }`}
-          aria-label={`Add ${product.name} to wishlist`}
-        >
-          <Heart className={`w-[14px] h-[14px] transition-transform duration-300 ${isWishlisted ? 'fill-current scale-110' : 'scale-100 active:scale-90'}`} />
-        </button>
+
+            <span
+              role="button"
+              tabIndex={0}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setSelectedVarIndex(prev => (prev + 1) % colorVariants.length);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setSelectedVarIndex(prev => (prev + 1) % colorVariants.length);
+                }
+              }}
+              className="pointer-events-auto w-[28px] h-[28px] rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center shadow-md transition-all active:scale-95 cursor-pointer"
+              aria-label="Next color variant"
+            >
+              <ChevronRight className="w-[16px] h-[16px]" />
+            </span>
+          </div>
+        )}
       </div>
-    </div>
+
+      {/* Minimalist Color Swatch Selector Row (Displays 1 image per color) */}
+      {colorVariants.length > 1 && (
+        <div 
+          className="flex items-center justify-between gap-[8px] mb-[8px] py-[6px] px-[2px] min-h-[34px] select-none"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+        >
+          <div className="flex items-center gap-[8px] py-[2px] px-[2px]">
+            {colorVariants.map((variant, idx) => {
+              const isSelected = idx === selectedVarIndex;
+              return (
+                <span
+                  key={variant.id || idx}
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setSelectedVarIndex(idx);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setSelectedVarIndex(idx);
+                    }
+                  }}
+                  onMouseEnter={() => setSelectedVarIndex(idx)}
+                  aria-label={`Select ${variant.color} color variant`}
+                  title={variant.color}
+                  className={`relative w-[22px] h-[22px] rounded-full overflow-hidden border transition-all duration-200 cursor-pointer shrink-0 ${
+                    isSelected 
+                      ? 'border-2 border-carbon dark:border-white scale-110 shadow-md z-10' 
+                      : 'border-smoke hover:border-carbon dark:border-white/30 dark:hover:border-white opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <img 
+                    src={variant.image} 
+                    alt={variant.color} 
+                    className="w-full h-full object-cover pointer-events-none rounded-full"
+                  />
+                </span>
+              );
+            })}
+          </div>
+
+          <span className="text-[10px] uppercase font-bold text-graphite/80 dark:text-zinc-400 tracking-wider truncate max-w-[120px] text-right">
+            {activeVariant.color}
+          </span>
+        </div>
+      )}
+
+      {/* Title & Brand Info */}
+      <div className="flex flex-col flex-1 mt-auto">
+        <h3 className="font-serif text-[17px] md:text-[19px] text-carbon dark:text-white leading-tight truncate mb-[4px]">
+          {product.name}
+        </h3>
+        <span className="font-sans font-bold text-[10px] text-graphite dark:text-zinc-400 uppercase tracking-widest mb-[6px]">
+          {product.brand}
+        </span>
+        {showDescription && (
+          <span className="font-sans text-[12px] text-graphite dark:text-zinc-300 line-clamp-2 leading-relaxed min-h-[36px]">
+            {product.description}
+          </span>
+        )}
+      </div>
+    </Link>
   );
 }

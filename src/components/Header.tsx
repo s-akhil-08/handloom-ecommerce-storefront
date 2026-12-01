@@ -193,10 +193,10 @@ export default function Header() {
             : 'bg-paper/80 dark:bg-[#18181A]/85 backdrop-blur-lg border-b border-smoke/70 dark:border-stone/30 shadow-sm'
         }`}
       >
-        <div className="container-custom h-[72px] flex items-center justify-between relative">
+        <div className="container-custom h-[72px] grid grid-cols-[1fr_auto_1fr] items-center relative gap-[8px] sm:gap-[16px]">
           
           {/* Left: Hamburger & Category Nav */}
-          <div className="flex flex-1 items-center gap-[16px]">
+          <div className="flex items-center gap-[10px] xl:gap-[16px] min-w-0 pr-1 sm:pr-2 lg:pr-4">
             {/* Hamburger (Mobile) */}
             <button 
               className="lg:hidden p-1 -ml-1 text-carbon hover:opacity-70 transition-opacity" 
@@ -207,32 +207,35 @@ export default function Header() {
             </button>
             
             {/* Desktop Nav */}
-            <nav className="hidden lg:flex gap-[16px] xl:gap-[24px] items-center relative min-w-0 flex-1 overflow-hidden">
+            <nav className="hidden lg:flex items-center gap-[8px] xl:gap-[12px] min-w-0 flex-1">
               {loadingCats && categories.length === 0 ? (
                 <span className="text-[13px] text-graphite tracking-wide whitespace-nowrap">Loading...</span>
               ) : categories.length === 0 ? (
                 <span className="text-[13px] text-graphite tracking-wide whitespace-nowrap">No categories available</span>
               ) : (
                 <>
-                  {categories.slice(0, 3).map((cat) => (
-                    <Link 
-                      key={cat.id}
-                      to={`/products?category=${cat.id}`} 
-                      className="text-[13px] hover:text-graphite transition-colors tracking-wide whitespace-nowrap"
-                    >
-                      {cat.name}
-                    </Link>
-                  ))}
+                  <div className="flex items-center gap-[8px] xl:gap-[12px] min-w-0 flex-1 overflow-hidden">
+                    {categories.slice(0, 2).map((cat) => (
+                      <Link 
+                        key={cat.id}
+                        to={`/products?category=${cat.id}`} 
+                        className="text-[13px] hover:text-graphite transition-colors tracking-wide truncate min-w-0 flex-1 max-w-[140px] xl:max-w-[180px]"
+                        title={cat.name}
+                      >
+                        {cat.name}
+                      </Link>
+                    ))}
+                  </div>
                   
-                  {categories.length > 3 && (
+                  {categories.length > 2 && (
                     <div 
-                      className="relative group"
+                      className="relative group shrink-0"
                       onMouseEnter={() => setIsMoreCatsOpen(true)}
                       onMouseLeave={() => setIsMoreCatsOpen(false)}
                     >
                       <button 
                         onClick={() => setIsMoreCatsOpen(!isMoreCatsOpen)}
-                        className="flex items-center gap-[4px] text-[13px] font-medium hover:text-graphite transition-colors tracking-wide whitespace-nowrap py-2"
+                        className="flex items-center gap-[4px] text-[13px] font-medium hover:text-graphite transition-colors tracking-wide whitespace-nowrap py-2 shrink-0 cursor-pointer"
                       >
                         <span>More</span>
                         <ChevronDown className={`w-[14px] h-[14px] transition-transform duration-200 ${isMoreCatsOpen ? 'rotate-180' : ''}`} />
@@ -245,14 +248,15 @@ export default function Header() {
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 8, scale: 0.96 }}
                             transition={{ duration: 0.15 }}
-                            className="absolute left-0 top-full mt-1 w-[220px] bg-paper shadow-lg rounded-lg border border-smoke py-[8px] z-[100] max-h-[300px] overflow-y-auto"
+                            className="absolute left-0 top-full mt-1 w-[260px] bg-paper shadow-lg rounded-lg border border-smoke py-[8px] z-[100] max-h-[300px] overflow-y-auto"
                           >
-                            {categories.slice(3).map((cat) => (
+                            {categories.slice(2).map((cat) => (
                               <Link
                                 key={cat.id}
                                 to={`/products?category=${cat.id}`}
                                 onClick={() => setIsMoreCatsOpen(false)}
                                 className="block px-[16px] py-[8px] text-[13px] text-carbon hover:bg-stone/50 hover:text-carbon transition-colors truncate"
+                                title={cat.name}
                               >
                                 {cat.name}
                               </Link>
@@ -276,15 +280,19 @@ export default function Header() {
           </div>
 
           {/* Logo - Center */}
-        <div className="shrink-0 px-[12px] md:px-[20px] flex items-center justify-center h-full select-none">
-          <Link to="/" className="flex flex-col items-center justify-center">
-            <span className="text-wordmark uppercase tracking-widest text-[18px] md:text-[20px] leading-tight">SURYA TEJA</span>
-            <span className="font-serif italic text-[16px] md:text-[18px] text-graphite leading-tight">Handlooms</span>
-          </Link>
-        </div>
+          <div className="px-[8px] sm:px-[16px] flex items-center justify-center h-full select-none shrink-0">
+            <Link to="/" className="group flex flex-col items-center justify-center text-center">
+              <span className="font-serif text-[18px] sm:text-[20px] md:text-[22px] tracking-[0.16em] uppercase text-[#541520] dark:text-[#F3E5D8] leading-none transition-colors whitespace-nowrap">
+                SURYA TEJA
+              </span>
+              <span className="font-sans text-[8.5px] sm:text-[9.5px] md:text-[10px] font-medium tracking-[0.32em] uppercase text-[#9E7D46] dark:text-[#D4B37F] leading-none mt-[4px] pl-[0.32em] transition-colors whitespace-nowrap">
+                GADWAL SAREES
+              </span>
+            </Link>
+          </div>
 
           {/* Right: Utilities */}
-          <div className="flex items-center justify-end gap-[16px] md:gap-[24px] flex-1">
+          <div className="flex items-center justify-end gap-[12px] sm:gap-[16px] xl:gap-[20px] min-w-0 pl-1 sm:pr-0">
             
             {/* Theme Toggle */}
             <button 
@@ -604,9 +612,13 @@ export default function Header() {
                 <X className="w-[20px] h-[20px]" />
               </button>
               
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center">
-                <span className="text-wordmark uppercase tracking-widest text-[18px] leading-tight">SURYA TEJA</span>
-                <span className="font-serif italic text-[16px] text-graphite leading-tight">Handlooms</span>
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center text-center">
+                <span className="font-serif text-[18px] sm:text-[20px] tracking-[0.16em] uppercase text-[#541520] dark:text-[#F3E5D8] leading-none">
+                  SURYA TEJA
+                </span>
+                <span className="font-sans text-[8.5px] sm:text-[9px] font-medium tracking-[0.32em] uppercase text-[#9E7D46] dark:text-[#D4B37F] leading-none mt-[4px] pl-[0.32em]">
+                  GADWAL SAREES
+                </span>
               </div>
             </div>
             
@@ -636,11 +648,11 @@ export default function Header() {
                   </div>
                 )}
 
-                <div className="max-h-[220px] overflow-y-auto pr-[4px] flex flex-col gap-[14px] scrollbar-thin">
+                <div className="max-h-[260px] overflow-y-auto pr-[4px] flex flex-col gap-[12px] scrollbar-thin">
                   {loadingCats && categories.length === 0 ? (
-                    <span className="text-[15px] text-graphite tracking-wide">Loading categories...</span>
+                    <span className="text-[14px] text-graphite tracking-wide">Loading categories...</span>
                   ) : categories.length === 0 ? (
-                    <span className="text-[15px] text-graphite tracking-wide">No categories available</span>
+                    <span className="text-[14px] text-graphite tracking-wide">No categories available</span>
                   ) : (
                     categories
                       .filter((cat) => cat.name.toLowerCase().includes(mobileCategoryFilter.toLowerCase()))
@@ -652,9 +664,10 @@ export default function Header() {
                             setMobileCategoryFilter('');
                             navigateFromMobileMenu(`/products?category=${cat.id}`);
                           }} 
-                          className="text-[15px] font-bold tracking-wide hover:text-graphite transition-colors flex items-center justify-between text-left cursor-pointer"
+                          className="text-[14px] font-semibold tracking-wide hover:text-graphite transition-colors flex items-center justify-between text-left cursor-pointer w-full py-1 border-b border-smoke/30 last:border-b-0"
                         >
-                          <span>{cat.name}</span>
+                          <span className="break-words line-clamp-2 pr-2">{cat.name}</span>
+                          <span className="text-graphite text-[12px] shrink-0 font-normal">→</span>
                         </button>
                       ))
                   )}

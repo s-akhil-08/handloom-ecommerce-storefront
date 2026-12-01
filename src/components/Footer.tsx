@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Phone, Mail, ArrowRight } from 'lucide-react';
+import { InstagramIcon, YouTubeIcon } from './SocialIcons';
 import { fetchApi } from '../api';
 import { useTheme } from '../context/ThemeContext';
 
@@ -121,15 +122,39 @@ export default function Footer() {
           </p>
         </div>
 
-        <a
-          href={`https://surya-teja-socials.vercel.app/?theme=${isDark ? 'dark' : 'light'}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-[8px] px-[18px] py-[9px] rounded-full border border-carbon/20 dark:border-white/20 text-[11px] font-bold uppercase tracking-widest text-carbon dark:text-white bg-black/5 dark:bg-white/10 hover:bg-carbon hover:text-paper dark:hover:bg-white dark:hover:text-black transition-all duration-300 group shadow-xs hover:shadow-md"
-        >
-          <span>Visit Social Hub</span>
-          <ArrowRight className="w-[12px] h-[12px] group-hover:translate-x-1 transition-transform" />
-        </a>
+        <div className="flex flex-wrap items-center gap-[12px]">
+          <a
+            href="https://www.instagram.com/suryatejagadwalsarees/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Follow us on Instagram"
+            className="inline-flex items-center gap-[8px] px-[18px] py-[9px] rounded-full bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white text-[12px] font-bold tracking-wide shadow-md hover:shadow-lg hover:scale-105 transition-all duration-300 group"
+          >
+            <InstagramIcon size={16} className="text-white group-hover:scale-110 transition-transform" />
+            <span>Instagram</span>
+          </a>
+
+          <a
+            href="https://www.youtube.com/@suryatejagadwalsarees"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Subscribe on YouTube"
+            className="inline-flex items-center gap-[8px] px-[18px] py-[9px] rounded-full bg-[#FF0000] text-white text-[12px] font-bold tracking-wide shadow-md hover:shadow-lg hover:scale-105 transition-all duration-300 group"
+          >
+            <YouTubeIcon size={16} className="text-white group-hover:scale-110 transition-transform" />
+            <span>YouTube</span>
+          </a>
+
+          <a
+            href={`https://surya-teja-socials.vercel.app/?theme=${isDark ? 'dark' : 'light'}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-[6px] px-[14px] py-[8px] rounded-full border border-carbon/20 dark:border-white/20 text-[11px] font-semibold text-graphite dark:text-zinc-300 hover:text-carbon dark:hover:text-white hover:border-carbon/50 dark:hover:border-white/50 bg-transparent hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 group"
+          >
+            <span>All Channels (Social Hub)</span>
+            <ArrowRight className="w-[11px] h-[11px] group-hover:translate-x-1 transition-transform" />
+          </a>
+        </div>
       </div>
     </footer>
   );

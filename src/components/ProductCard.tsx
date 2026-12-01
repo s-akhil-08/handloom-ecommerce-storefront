@@ -118,14 +118,14 @@ export default function ProductCard({ product, showDescription = true, priority 
   };
 
   return (
-    <div className="group flex flex-col w-full card-hover p-[18px] sm:p-[20px] relative h-full rounded-[24px] transition-all duration-400">
+    <div className="group flex flex-col w-full card-hover p-[10px] sm:p-[16px] md:p-[20px] relative h-full rounded-[16px] sm:rounded-[24px] transition-all duration-400">
       <Link 
         to={targetUrl} 
         aria-label={`${product.name} - ${activeVariant?.color || ''}`} 
-        className="flex flex-col flex-1 mb-[14px] text-left"
+        className="flex flex-col flex-1 mb-[10px] sm:mb-[14px] text-left"
       >
         {/* Main Image Display Container */}
-        <div className="relative w-full aspect-[3/4] bg-stone/40 dark:bg-stone/20 rounded-[16px] overflow-hidden shadow-inner group/cardimg mb-[12px]">
+        <div className="relative w-full aspect-[3/4] bg-stone/40 dark:bg-stone/20 rounded-[12px] sm:rounded-[16px] overflow-hidden shadow-inner group/cardimg mb-[8px] sm:mb-[12px]">
           {colorVariants.map((variant, idx) => {
             const isCurrent = idx === selectedVarIndex;
             return (
@@ -174,7 +174,7 @@ export default function ProductCard({ product, showDescription = true, priority 
 
           {/* New Arrival Tag Badge */}
           {product.isNewArrival && (
-            <div className="absolute top-[8px] left-[8px] bg-carbon/90 text-paper text-[9px] font-bold uppercase tracking-wider px-[8px] py-[3px] rounded z-20 backdrop-blur-sm">
+            <div className="absolute top-[8px] left-[8px] bg-carbon/90 dark:bg-white text-white dark:text-black text-[9px] font-extrabold uppercase tracking-wider px-[8px] py-[3px] rounded-[6px] z-20 backdrop-blur-sm shadow-sm border border-transparent dark:border-white/20">
               New
             </div>
           )}
@@ -259,25 +259,25 @@ export default function ProductCard({ product, showDescription = true, priority 
         
         {/* Title & Description */}
         <div className="flex flex-col flex-1">
-          <h3 className="font-serif text-[17px] md:text-[19px] text-carbon leading-tight truncate mb-[4px]">{product.name}</h3>
-          <span className="font-sans font-bold text-[10px] text-graphite uppercase tracking-widest mb-[6px]">{product.brand}</span>
+          <h3 className="font-serif text-[14px] sm:text-[17px] md:text-[19px] text-carbon leading-snug truncate mb-[2px] sm:mb-[4px]">{product.name}</h3>
+          <span className="font-sans font-bold text-[9px] sm:text-[10px] text-graphite uppercase tracking-widest mb-[4px] sm:mb-[6px]">{product.brand}</span>
           {showDescription && (
-            <span className="font-sans text-[12px] text-graphite line-clamp-2 leading-relaxed min-h-[36px]">{product.description}</span>
+            <span className="font-sans text-[11px] sm:text-[12px] text-graphite line-clamp-2 leading-relaxed min-h-[30px] sm:min-h-[36px]">{product.description}</span>
           )}
         </div>
       </Link>
       
       {/* Bottom Action Bar */}
-      <div className="mt-auto flex gap-[8px] relative z-10">
+      <div className="mt-auto flex gap-[6px] sm:gap-[8px] relative z-10">
         <button 
           type="button"
           onClick={handleContactNow}
           disabled={isContacting}
-          className="flex-1 py-[8px] text-[10px] font-bold uppercase rounded border border-carbon bg-carbon text-paper hover:bg-carbon/90 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-75"
+          className="flex-1 py-[6px] sm:py-[8px] px-1 sm:px-2 text-[9px] sm:text-[10px] font-bold uppercase rounded border border-carbon bg-carbon text-paper hover:bg-carbon/90 transition-colors flex items-center justify-center gap-1 disabled:opacity-75"
         >
           {isContacting ? (
             <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 className="w-3 h-3 animate-spin" />
               <span>Connecting...</span>
             </>
           ) : (
@@ -288,14 +288,14 @@ export default function ProductCard({ product, showDescription = true, priority 
         <button 
           type="button"
           onClick={handleWishlistToggle}
-          className={`w-[36px] flex items-center justify-center rounded border transition-all duration-300 ${
+          className={`w-[30px] sm:w-[36px] h-[30px] sm:h-[34px] shrink-0 flex items-center justify-center rounded border transition-all duration-300 ${
             isWishlisted 
               ? 'border-red-500 bg-red-50 text-red-500' 
               : 'border-smoke text-carbon hover:border-carbon hover:bg-stone'
           }`}
           aria-label={`Add ${product.name} to wishlist`}
         >
-          <Heart className={`w-[14px] h-[14px] transition-transform duration-300 ${isWishlisted ? 'fill-current scale-110' : 'scale-100 active:scale-90'}`} />
+          <Heart className={`w-[13px] sm:w-[14px] h-[13px] sm:h-[14px] transition-transform duration-300 ${isWishlisted ? 'fill-current scale-110' : 'scale-100 active:scale-90'}`} />
         </button>
       </div>
     </div>

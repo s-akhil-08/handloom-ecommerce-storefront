@@ -1,12 +1,33 @@
-export const PRIMARY_API_URL = (import.meta.env.VITE_PRIMARY_API_URL || import.meta.env.PRIMARY_API_URL || import.meta.env.VITE_API_BASE_URL || 'https://backend-application-q9i2.onrender.com').replace(/\/$/, '');
-export const SECONDARY_API_URL = (import.meta.env.VITE_SECONDARY_API_URL || import.meta.env.SECONDARY_API_URL || 'https://backend-application-beta.vercel.app').replace(/\/$/, '');
+export const PRIMARY_API_URL = (import.meta.env.PRIMARY_API_URL || '').replace(/\/$/, '');
+export const SECONDARY_API_URL = (import.meta.env.SECONDARY_API_URL || '').replace(/\/$/, '');
 
-export const API_BASE_URL = PRIMARY_API_URL;
+export const API_BASE_URL = PRIMARY_API_URL || SECONDARY_API_URL;
 
-// Silent background pre-warm to wake up serverless backend instance immediately on site load
-if (typeof window !== 'undefined') {
+const PRIMARY_TIMEOUT_MS = 5000;
+const PRIMARY_COOLDOWN_MS = 60 * 1000;
+let primaryDownUntil = 0;
+
+// Silent background pre-warm to wake up backend instance immediately on site load
+if (typeof window !== 'undefined' && PRIMARY_API_URL) {
   setTimeout(() => {
-    fetch(`${PRIMARY_API_URL}/api/categories/`, { method: 'HEAD', credentials: 'include' }).catch(() => {});
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), PRIMARY_TIMEOUT_MS);
+    fetch(`${PRIMARY_API_URL}/api/categories/`, {
+      method: 'HEAD',
+      credentials: 'include',
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (res.status >= 500 || res.status === 429) {
+          primaryDownUntil = Date.now() + PRIMARY_COOLDOWN_MS;
+        }
+      })
+      .catch(() => {
+        primaryDownUntil = Date.now() + PRIMARY_COOLDOWN_MS;
+      })
+      .finally(() => {
+        clearTimeout(timer);
+      });
   }, 0);
 }
 
@@ -52,18 +73,122 @@ function isSecondaryEndpoint(endpoint: string): boolean {
     '/change-email',
     '/confirm-change',
     '/register',
-    '/consultation'
+    '/consultation',
   ];
-  return secondaryKeywords.some(keyword => endpoint.includes(keyword));
+  return secondaryKeywords.some((keyword) => endpoint.includes(keyword));
+}
+
+function isTransientPrimaryFailure(status: number, contentType: string): boolean {
+  if (status >= 500 || status === 429) return true;
+  // Render cold-start / maintenance pages return HTML instead of JSON
+  if (!contentType.includes('application/json')) return true;
+  return false;
+}
+
+async function fetchWithTimeout(
+  url: string,
+  options: RequestInit,
+  headers: Record<string, string>,
+  timeoutMs?: number
+): Promise<Response> {
+  if (!timeoutMs || timeoutMs <= 0) {
+    return fetch(url, {
+      credentials: 'include',
+      ...options,
+      headers,
+    });
+  }
+
+  const controller = new AbortController();
+  const externalSignal = options.signal;
+  let timedOut = false;
+
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  try {
+    return await fetch(url, {
+      credentials: 'include',
+      ...options,
+      headers,
+      signal: controller.signal,
+    });
+  } catch (err) {
+    if (timedOut) {
+      throw new Error('PRIMARY_TIMEOUT');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
+  }
+}
+
+async function parseApiResponse(response: Response) {
+  if (!response.ok) {
+    let errorMsg = `API error: ${response.status}`;
+
+    try {
+      const errData = await response.json();
+      if (errData.error) {
+        errorMsg =
+          typeof errData.error === 'string'
+            ? errData.error
+            : Array.isArray(errData.error)
+              ? errData.error[0]
+              : JSON.stringify(errData.error);
+      } else if (errData.detail) {
+        errorMsg = errData.detail;
+      } else if (typeof errData === 'object' && Object.keys(errData).length > 0) {
+        const val = Object.values(errData)[0];
+        if (Array.isArray(val)) {
+          errorMsg = val[0];
+        } else if (typeof val === 'string') {
+          errorMsg = val;
+        } else {
+          errorMsg = JSON.stringify(val);
+        }
+      }
+    } catch {
+      // Ignore invalid JSON error bodies
+    }
+
+    if (response.status === 401) {
+      clearAuthTokens();
+    }
+
+    throw new Error(errorMsg);
+  }
+
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    await response.text();
+    throw new Error('Server returned an unexpected response format.');
+  }
+
+  return response.json();
 }
 
 interface CacheEntry {
-  data: any;
+  data: unknown;
   timestamp: number;
 }
 
 const apiCache = new Map<string, CacheEntry>();
-const pendingRequests = new Map<string, Promise<any>>();
+const pendingRequests = new Map<string, Promise<unknown>>();
 const CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes
 
 export function clearApiCache() {
@@ -86,67 +211,58 @@ export async function fetchApi(endpoint: string, options: RequestInit = {}) {
       return pendingRequests.get(cacheKey);
     }
   } else {
-    // Clear GET cache when mutations occur
     apiCache.clear();
   }
 
   const token = getAccessToken();
-  const headers = {
+  const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    ...options.headers,
-  } as Record<string, string>;
+    ...(options.headers as Record<string, string> | undefined),
+  };
 
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  // Route to secondary backend for OTP / updates / consultation; primary for everything else
-  const baseUrl = isSecondaryEndpoint(endpoint) ? SECONDARY_API_URL : PRIMARY_API_URL;
-  const url = `${baseUrl}${endpoint}`;
+  const preferSecondary = isSecondaryEndpoint(endpoint);
+  const canFallbackToSecondary =
+    Boolean(SECONDARY_API_URL) && SECONDARY_API_URL !== PRIMARY_API_URL;
+  const primaryInCooldown = canFallbackToSecondary && Date.now() < primaryDownUntil;
+  const useSecondaryFirst =
+    (preferSecondary && Boolean(SECONDARY_API_URL)) ||
+    (primaryInCooldown && canFallbackToSecondary) ||
+    (!PRIMARY_API_URL && Boolean(SECONDARY_API_URL));
 
   const requestPromise = (async () => {
     try {
-      const response = await fetch(url, {
-        credentials: 'include', // Sends HttpOnly cookies when available
-        ...options,
-        headers,
-      });
+      let response: Response;
 
-      if (!response.ok) {
-        let errorMsg = `API error: ${response.status}`;
-
+      if (useSecondaryFirst) {
+        response = await fetchWithTimeout(`${SECONDARY_API_URL}${endpoint}`, options, headers);
+      } else {
         try {
-          const errData = await response.json();
-          if (errData.error) {
-            errorMsg = typeof errData.error === 'string' ? errData.error : (Array.isArray(errData.error) ? errData.error[0] : JSON.stringify(errData.error));
-          } else if (errData.detail) {
-            errorMsg = errData.detail;
-          } else if (typeof errData === 'object' && Object.keys(errData).length > 0) {
-            const val = Object.values(errData)[0];
-            if (Array.isArray(val)) {
-              errorMsg = val[0];
-            } else if (typeof val === 'string') {
-              errorMsg = val;
-            } else {
-              errorMsg = JSON.stringify(val);
-            }
+          response = await fetchWithTimeout(
+            `${PRIMARY_API_URL}${endpoint}`,
+            options,
+            headers,
+            canFallbackToSecondary ? PRIMARY_TIMEOUT_MS : undefined
+          );
+          const contentType = response.headers.get('content-type') || '';
+          if (canFallbackToSecondary && isTransientPrimaryFailure(response.status, contentType)) {
+            primaryDownUntil = Date.now() + PRIMARY_COOLDOWN_MS;
+            response = await fetchWithTimeout(`${SECONDARY_API_URL}${endpoint}`, options, headers);
           }
-        } catch (e) {}
-
-        if (response.status === 401) {
-          clearAuthTokens();
+        } catch (err) {
+          if (options.signal?.aborted || !canFallbackToSecondary) {
+            throw err;
+          }
+          // Primary failed (network/CORS/timeout/cold start) -> silently fall back to secondary
+          primaryDownUntil = Date.now() + PRIMARY_COOLDOWN_MS;
+          response = await fetchWithTimeout(`${SECONDARY_API_URL}${endpoint}`, options, headers);
         }
-
-        throw new Error(errorMsg);
       }
 
-      const contentType = response.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) {
-        await response.text();
-        throw new Error('Server returned an unexpected response format.');
-      }
-
-      const data = await response.json();
+      const data = await parseApiResponse(response);
       if (isCacheable) {
         apiCache.set(cacheKey, { data, timestamp: Date.now() });
       }

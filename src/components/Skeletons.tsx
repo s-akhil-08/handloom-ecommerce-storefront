@@ -6,19 +6,19 @@ export function Skeleton({ className = ' ' }: { className?: string }) {
 
 export function ProductCardSkeleton() {
   return (
-    <div className="flex flex-col w-full bg-paper p-[18px] relative h-full rounded-[24px]">
-      <div className="w-full aspect-[3/4] bg-stone rounded-[16px] overflow-hidden relative mb-[16px]">
+    <div className="flex flex-col w-full bg-paper p-[10px] sm:p-[18px] relative h-full rounded-[16px] sm:rounded-[24px]">
+      <div className="w-full aspect-[3/4] bg-stone rounded-[12px] sm:rounded-[16px] overflow-hidden relative mb-[10px] sm:mb-[16px]">
         <Skeleton className="w-full h-full" />
       </div>
-      <div className="flex flex-col flex-1 space-y-2">
-        <Skeleton className="h-[20px] w-[80%] rounded" />
-        <Skeleton className="h-[12px] w-[35%] rounded mb-1" />
-        <Skeleton className="h-[14px] w-[95%] rounded" />
-        <Skeleton className="h-[14px] w-[65%] rounded" />
+      <div className="flex flex-col flex-1 space-y-1.5 sm:space-y-2">
+        <Skeleton className="h-[16px] sm:h-[20px] w-[80%] rounded" />
+        <Skeleton className="h-[10px] sm:h-[12px] w-[35%] rounded mb-1" />
+        <Skeleton className="h-[12px] sm:h-[14px] w-[95%] rounded" />
+        <Skeleton className="h-[12px] sm:h-[14px] w-[65%] rounded" />
       </div>
-      <div className="mt-auto pt-[16px] flex gap-[8px] relative z-10">
-        <Skeleton className="h-[34px] flex-1 rounded" />
-        <Skeleton className="h-[34px] w-[36px] rounded" />
+      <div className="mt-auto pt-[10px] sm:pt-[16px] flex gap-[6px] sm:gap-[8px] relative z-10">
+        <Skeleton className="h-[30px] sm:h-[34px] flex-1 rounded" />
+        <Skeleton className="h-[30px] sm:h-[34px] w-[30px] sm:w-[36px] rounded" />
       </div>
     </div>
   );

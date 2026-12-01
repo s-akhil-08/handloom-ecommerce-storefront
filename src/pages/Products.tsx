@@ -13,6 +13,7 @@ import NotFoundPage from './NotFoundPage';
 export default function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const isNewArrival = searchParams.get('isNewArrival') === 'true' || searchParams.get('newArrivals') === 'true';
   const categoryId = searchParams.get('category') || '';
   const sortParam = searchParams.get('sort') || '-createdAt';
   const pageParam = searchParams.get('page');
@@ -41,6 +42,7 @@ export default function Products() {
     }
     try {
       const queryParams = new URLSearchParams();
+      if (isNewArrival) queryParams.set('isNewArrival', 'true');
       if (categoryId) queryParams.set('category', categoryId);
       if (sortParam) queryParams.set('sort', sortParam);
       queryParams.set('page', currentPage.toString());
@@ -52,13 +54,21 @@ export default function Products() {
       ]);
 
       if (productsData && typeof productsData === 'object' && 'results' in productsData) {
-        setProducts(productsData.results || []);
-        setTotalCount(productsData.count || 0);
-        setTotalPages(productsData.total_pages || Math.ceil((productsData.count || 0) / pageSize) || 1);
+        let results = productsData.results || [];
+        if (isNewArrival && results.some((p: Product) => p.isNewArrival !== undefined)) {
+          results = results.filter((p: Product) => p.isNewArrival);
+        }
+        setProducts(results);
+        setTotalCount(productsData.count || results.length);
+        setTotalPages(productsData.total_pages || Math.ceil((productsData.count || results.length) / pageSize) || 1);
       } else if (Array.isArray(productsData)) {
-        setProducts(productsData);
-        setTotalCount(productsData.length);
-        setTotalPages(Math.ceil(productsData.length / pageSize) || 1);
+        let results = productsData;
+        if (isNewArrival && results.some((p: Product) => p.isNewArrival !== undefined)) {
+          results = results.filter((p: Product) => p.isNewArrival);
+        }
+        setProducts(results);
+        setTotalCount(results.length);
+        setTotalPages(Math.ceil(results.length / pageSize) || 1);
       } else {
         setProducts([]);
         setTotalCount(0);
@@ -121,7 +131,7 @@ export default function Products() {
         setLoading(false);
       }
     }
-  }, [categoryId, sortParam, currentPage, pageSize, addToast]);
+  }, [isNewArrival, categoryId, sortParam, currentPage, pageSize, addToast]);
 
   useEffect(() => {
     let isMounted = true;
@@ -230,7 +240,7 @@ export default function Products() {
             animate={{ opacity: 1, y: 0 }}
             className="text-display !mt-0 !mb-[32px]"
           >
-            {category ? `${category.name}'S FASHION` : 'ALL PIECES'}
+            {isNewArrival ? (category ? `${category.name} - NEW ARRIVALS` : 'NEW ARRIVALS') : category ? category.name : 'ALL PIECES'}
           </motion.h1>
 
           {/* Scalable Filters & Sorting Control Bar */}
@@ -248,7 +258,9 @@ export default function Products() {
                   onChange={(e) => handleParamChange('category', e.target.value)}
                   className="bg-transparent text-[12px] font-medium text-carbon outline-none cursor-pointer pr-1"
                 >
-                  <option value="" className="bg-[var(--color-paper)] text-[var(--color-carbon)]">All Categories</option>
+                  <option value="" className="bg-[var(--color-paper)] text-[var(--color-carbon)]">
+                    {isNewArrival ? 'All New Arrivals' : 'All Categories'}
+                  </option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id} className="bg-[var(--color-paper)] text-[var(--color-carbon)]">
                       {c.name}
@@ -289,7 +301,7 @@ export default function Products() {
           </div>
 
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[16px] gap-y-[32px]">
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-[10px] sm:gap-[16px] gap-y-[20px] sm:gap-y-[32px]">
               {Array.from({ length: pageSize > 12 ? 12 : pageSize }).map((_, i) => (
                 <ProductCardSkeleton key={i} />
               ))}
@@ -301,7 +313,7 @@ export default function Products() {
           ) : (
             <>
               {/* Product Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[16px] gap-y-[32px]">
+              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-[10px] sm:gap-[16px] gap-y-[20px] sm:gap-y-[32px]">
                 {products.map((product, i) => (
                   <motion.div
                     key={product.id}
