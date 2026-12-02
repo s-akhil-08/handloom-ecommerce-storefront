@@ -4,6 +4,7 @@ import { Phone, Mail, ArrowRight } from 'lucide-react';
 import { InstagramIcon, YouTubeIcon } from './SocialIcons';
 import { fetchApi } from '../api';
 import { useTheme } from '../context/ThemeContext';
+import { buildCategoryPath } from '../utils/seoUrl';
 
 export default function Footer() {
   const { isDark } = useTheme();
@@ -59,7 +60,7 @@ export default function Footer() {
                   {displayedCategories.map((cat) => (
                     <li key={cat.id}>
                       <Link 
-                        to={`/products?category=${cat.id}`} 
+                        to={buildCategoryPath(cat)} 
                         className="text-graphite dark:text-zinc-200 hover:text-carbon dark:hover:text-white hover:translate-x-1 transition-all duration-300 inline-block font-medium truncate max-w-full"
                         title={cat.name}
                       >

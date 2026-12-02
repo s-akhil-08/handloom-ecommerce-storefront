@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import SmoothImage from './SmoothImage';
+import { buildCategoryPath } from '../utils/seoUrl';
 
 interface CategoryTileProps {
   id: string;
@@ -13,7 +14,7 @@ export default function CategoryTile({ id, name, image, priority = false }: Cate
 
   return (
     <Link 
-      to={`/products?category=${id}`} 
+      to={buildCategoryPath({ id, name })} 
       aria-label={name} 
       className="group relative block w-full aspect-[3/4] overflow-hidden rounded-[24px] card-hover border border-white/60 dark:border-white/15 transition-all duration-400"
     >

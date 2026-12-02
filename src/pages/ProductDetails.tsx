@@ -14,9 +14,13 @@ import { ProductDetailsSkeleton, ProductCardSkeleton } from '../components/Skele
 import { fetchApi } from '../api';
 import SmoothImage from '../components/SmoothImage';
 import GooeyPagination from '../components/GooeyPagination';
+import SEO from '../components/SEO';
+import { buildProductPath, buildCategoryPath, extractProductId } from '../utils/seoUrl';
+import { getProductSchema, getBreadcrumbSchema } from '../utils/seoSchemas';
 
 export default function ProductDetails() {
-  const { id } = useParams();
+  const { id: rawIdParam } = useParams();
+  const id = extractProductId(rawIdParam);
   const navigate = useNavigate();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToast } = useToast();
@@ -54,6 +58,11 @@ export default function ProductDetails() {
         setActiveImageIndex(0);
         incrementViewCount();
         setLoading(false);
+
+        const canonicalPath = buildProductPath(prodData);
+        if (window.location.pathname !== canonicalPath) {
+          navigate(`${canonicalPath}${window.location.search}`, { replace: true });
+        }
 
         const actualCatId = typeof prodData.category === 'object' ? (prodData.category as any)?.id : prodData.category;
         const categoryToUse = actualCatId || predictedCatId;
@@ -255,7 +264,7 @@ export default function ProductDetails() {
         scrollContainerRef.current.scrollTo({ left: 0, behavior: 'smooth' });
       }
     } else if (v.id && v.id !== product?.id) {
-      navigate(`/product/${v.id}`);
+      navigate(buildProductPath({ id: v.id, name: product?.name }));
     }
   };
 
@@ -337,8 +346,43 @@ export default function ProductDetails() {
 
   const isVideo = (url: string) => /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
 
+  const productSeoPath = buildProductPath(product);
+  const prodCatId = typeof product.category === 'object' ? (product.category as any)?.id : product.category;
+  const prodCatName = typeof product.category === 'object' ? (product.category as any)?.name : (product as any)?.categoryName;
+  const prodCatPath = prodCatId ? buildCategoryPath({ id: prodCatId, name: prodCatName }) : '/products';
+  const prodSeoDesc = (product.description || `${product.name} — Authentic handcrafted handloom saree from Surya Teja Handlooms.`)
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 160);
+
   return (
     <PageTransition>
+      <SEO
+        title={product.name}
+        description={prodSeoDesc}
+        path={productSeoPath}
+        image={selectedVariant?.image || product.image}
+        type="product"
+        jsonLd={[
+          getProductSchema(
+            {
+              id: String(product.id),
+              name: product.name,
+              brand: product.brand,
+              description: prodSeoDesc,
+              image: selectedVariant?.image || product.image,
+              images: product.images,
+              categoryName: prodCatName,
+            },
+            productSeoPath
+          ),
+          getBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            ...(prodCatName ? [{ name: prodCatName, path: prodCatPath }] : [{ name: 'Products', path: '/products' }]),
+            { name: product.name, path: productSeoPath },
+          ]),
+        ]}
+      />
       <main className="w-full">
         <div className="container-custom py-[48px]">
           {/* Breadcrumb */}
@@ -681,7 +725,8 @@ export default function ProductDetails() {
                   <button 
                     onClick={() => {
                       const catId = typeof product.category === 'object' ? (product.category as any)?.id : product.category;
-                      navigate(catId ? `/products?category=${catId}` : '/products');
+                      const catName = typeof product.category === 'object' ? (product.category as any)?.name : (product as any)?.categoryName;
+                      navigate(catId ? buildCategoryPath({ id: catId, name: catName }) : '/products');
                     }}
                     className="px-[24px] py-[12px] bg-carbon text-paper border border-carbon rounded text-[11px] hover:bg-carbon/90 transition-colors font-semibold uppercase tracking-wider shadow-sm flex items-center gap-[8px] group"
                   >

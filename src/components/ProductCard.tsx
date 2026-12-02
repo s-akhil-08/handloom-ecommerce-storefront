@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext';
 import { fetchApi } from '../api';
 import type { Product } from '../data/mockData';
 import SmoothImage from './SmoothImage';
+import { buildProductPath } from '../utils/seoUrl';
 
 interface ProductCardProps {
   product: Product;
@@ -79,8 +80,8 @@ export default function ProductCard({ product, showDescription = true, priority 
     if (activeVariant?.id) params.set('variant', activeVariant.id);
     if (activeVariant?.color && activeVariant.color !== 'Original') params.set('color', activeVariant.color);
     const queryString = params.toString();
-    return `/product/${product.id}${queryString ? `?${queryString}` : ''}`;
-  }, [product.id, activeVariant]);
+    return buildProductPath(product, queryString);
+  }, [product, activeVariant]);
 
   const handleWishlistToggle = (e: React.MouseEvent) => {
     e.preventDefault();

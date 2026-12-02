@@ -39,6 +39,11 @@ function AnimatedRoutes() {
             <Products />
           </Suspense>
         } />
+        <Route path="/products/:categorySlug" element={
+          <Suspense fallback={<ProductsPageSkeleton />}>
+            <Products />
+          </Suspense>
+        } />
         <Route path="/product/:id" element={
           <Suspense fallback={<ProductDetailsSkeleton />}>
             <ProductDetails />

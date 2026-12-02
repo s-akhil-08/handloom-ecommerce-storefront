@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Product } from '../data/mockData';
+import { buildProductPath } from '../utils/seoUrl';
 
 interface NewArrivalCardProps {
   product: Product;
@@ -71,8 +72,8 @@ export default function NewArrivalCard({ product, showDescription = true, priori
     if (activeVariant?.id) params.set('variant', activeVariant.id);
     if (activeVariant?.color && activeVariant.color !== 'Original') params.set('color', activeVariant.color);
     const queryString = params.toString();
-    return `/product/${product.id}${queryString ? `?${queryString}` : ''}`;
-  }, [product.id, activeVariant]);
+    return buildProductPath(product, queryString);
+  }, [product, activeVariant]);
 
   return (
     <Link 

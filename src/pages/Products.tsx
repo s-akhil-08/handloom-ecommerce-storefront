@@ -1,20 +1,25 @@
 import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import ProductCard from '../components/ProductCard';
 import { ProductCardSkeleton } from '../components/Skeletons';
 import PageTransition from '../components/PageTransition';
+import SEO from '../components/SEO';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Filter, ArrowUpDown } from 'lucide-react';
 import { fetchApi } from '../api';
 import { useToast } from '../context/ToastContext';
 import type { Product, Category } from '../data/mockData';
 import NotFoundPage from './NotFoundPage';
+import { buildCategoryPath, extractCategoryId } from '../utils/seoUrl';
+import { getBreadcrumbSchema } from '../utils/seoSchemas';
 
 export default function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { categorySlug } = useParams<{ categorySlug?: string }>();
+  const navigate = useNavigate();
 
   const isNewArrival = searchParams.get('isNewArrival') === 'true' || searchParams.get('newArrivals') === 'true';
-  const categoryId = searchParams.get('category') || '';
+  const categoryId = extractCategoryId(categorySlug) || searchParams.get('category') || '';
   const sortParam = searchParams.get('sort') || '-createdAt';
   const pageParam = searchParams.get('page');
   const pageSizeParam = searchParams.get('page_size');
@@ -169,9 +174,33 @@ export default function Products() {
     );
   }
 
-  const category = categories.find(c => c.id === categoryId);
+  const category = categories.find(c => String(c.id) === String(categoryId));
+
+  // Canonicalize legacy ?category=<id> or bare /products/<id> URLs to SEO slug URL
+  useEffect(() => {
+    if (!category || !categoryId) return;
+    const canonicalBase = buildCategoryPath(category);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete('category');
+    const qs = nextParams.toString();
+    const target = `${canonicalBase}${qs ? `?${qs}` : ''}`;
+    if (window.location.pathname !== canonicalBase || searchParams.has('category')) {
+      navigate(target, { replace: true });
+    }
+  }, [category, categoryId, searchParams, navigate]);
 
   const handleParamChange = (key: string, value: string) => {
+    if (key === 'category') {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('category');
+      nextParams.set('page', '1');
+      const selectedCat = categories.find(c => String(c.id) === String(value));
+      const basePath = value && selectedCat ? buildCategoryPath(selectedCat) : (value ? `/products/${encodeURIComponent(value)}` : '/products');
+      const qs = nextParams.toString();
+      navigate(`${basePath}${qs ? `?${qs}` : ''}`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     setSearchParams(prev => {
       const newParams = new URLSearchParams(prev);
       if (value) {
@@ -225,8 +254,27 @@ export default function Products() {
   const startItem = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const endItem = Math.min(totalCount, currentPage * pageSize);
 
+  const seoPath = category ? buildCategoryPath(category) : '/products';
+  const seoTitle = isNewArrival
+    ? (category ? `${category.name} New Arrivals` : 'New Arrivals - Handloom Sarees')
+    : (category ? `${category.name} Collection` : 'All Handloom Sarees');
+  const seoDesc = category
+    ? `Shop authentic ${category.name} crafted by traditional artisans at Surya Teja Handlooms. Worldwide shipping available.`
+    : 'Browse our complete collection of authentic Gadwal, Cotton Silk, Gajji Silk, Modal Silk, and Semi-Gadwal handloom sarees.';
+
   return (
     <PageTransition>
+      <SEO
+        title={seoTitle}
+        description={seoDesc}
+        path={seoPath}
+        image={category?.image}
+        jsonLd={getBreadcrumbSchema([
+          { name: 'Home', path: '/' },
+          { name: 'Products', path: '/products' },
+          ...(category ? [{ name: category.name, path: seoPath }] : []),
+        ])}
+      />
       <main className="w-full">
         <div className="container-custom py-10 lg:py-16">
           <div className="mb-[24px]">

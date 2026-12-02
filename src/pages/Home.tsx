@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import PageTransition from '../components/PageTransition';
+import SEO from '../components/SEO';
 import CategoryTile from '../components/CategoryTile';
 import NewArrivalCard from '../components/NewArrivalCard';
 import { MoveRight, ArrowRight } from 'lucide-react';
@@ -207,6 +208,11 @@ export default function Home() {
 
   return (
     <PageTransition>
+      <SEO
+        title="Surya Teja Handlooms | Authentic Handloom Sarees"
+        description="Surya Teja Handlooms offers authentic, handcrafted handloom sarees including Cotton Silk, Gajji Silk, Modal Silk, and Semi-Gadwal sarees crafted by traditional artisans."
+        path="/"
+      />
       <main className="w-full">
         {/* New Arrivals Rail */}
         {(loadingNewArrivals || showNewArrivalsOnHome) && (

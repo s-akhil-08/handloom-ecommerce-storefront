@@ -8,6 +8,7 @@ import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/ThemeContext';
 import { fetchApi } from '../api';
 import SmoothImage from './SmoothImage';
+import { buildCategoryPath, buildProductPath } from '../utils/seoUrl';
 
 export default function Header() {
   const { user, logout, isLoading } = useAuth();
@@ -218,7 +219,7 @@ export default function Header() {
                     {categories.slice(0, 2).map((cat) => (
                       <Link 
                         key={cat.id}
-                        to={`/products?category=${cat.id}`} 
+                        to={buildCategoryPath(cat)} 
                         className="text-[13px] hover:text-graphite transition-colors tracking-wide truncate min-w-0 flex-1 max-w-[140px] xl:max-w-[180px]"
                         title={cat.name}
                       >
@@ -253,7 +254,7 @@ export default function Header() {
                             {categories.slice(2).map((cat) => (
                               <Link
                                 key={cat.id}
-                                to={`/products?category=${cat.id}`}
+                                to={buildCategoryPath(cat)}
                                 onClick={() => setIsMoreCatsOpen(false)}
                                 className="block px-[16px] py-[8px] text-[13px] text-carbon hover:bg-stone/50 hover:text-carbon transition-colors truncate"
                                 title={cat.name}
@@ -398,7 +399,7 @@ export default function Header() {
                               suggestions.map(p => (
                                 <Link 
                                   key={p.id} 
-                                  to={`/product/${p.id}`} 
+                                  to={buildProductPath(p)} 
                                   onClick={() => {
                                     setIsSearchOpen(false);
                                     setSearchQuery('');
@@ -556,7 +557,7 @@ export default function Header() {
                           suggestions.map(p => (
                             <Link 
                               key={p.id} 
-                              to={`/product/${p.id}`} 
+                              to={buildProductPath(p)} 
                               onClick={() => {
                                 setIsSearchOpen(false);
                                 setSearchQuery('');
@@ -662,7 +663,7 @@ export default function Header() {
                           type="button"
                           onClick={() => {
                             setMobileCategoryFilter('');
-                            navigateFromMobileMenu(`/products?category=${cat.id}`);
+                            navigateFromMobileMenu(buildCategoryPath(cat));
                           }} 
                           className="text-[14px] font-semibold tracking-wide hover:text-graphite transition-colors flex items-center justify-between text-left cursor-pointer w-full py-1 border-b border-smoke/30 last:border-b-0"
                         >
