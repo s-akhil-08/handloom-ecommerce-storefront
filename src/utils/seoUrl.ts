@@ -1,4 +1,9 @@
-export const SITE_URL = 'https://surya-teja-gadwal-sarees.vercel.app';
+const rawSiteUrl =
+  (import.meta.env.SITE_URL as string | undefined) ||
+  (typeof window !== 'undefined' ? window.location.origin : '') ||
+  'https://surya-teja-gadwal-sarees.vercel.app';
+
+export const SITE_URL = rawSiteUrl.trim().replace(/\/+$/, '');
 export const SITE_NAME = 'Surya Teja Handlooms';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/Surya-Teja-4.svg`;
 
