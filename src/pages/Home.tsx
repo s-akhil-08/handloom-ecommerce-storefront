@@ -6,7 +6,7 @@ import CategoryTile from '../components/CategoryTile';
 import NewArrivalCard from '../components/NewArrivalCard';
 import { MoveRight, ArrowRight } from 'lucide-react';
 import { ProductCardSkeleton } from '../components/Skeletons';
-import { fetchApi } from '../api';
+import { fetchApi, getCachedApiSync } from '../api';
 import { useToast } from '../context/ToastContext';
 import type { Product, Category } from '../data/mockData';
 import { useHorizontalMouseScroll } from '../hooks/useHorizontalMouseScroll';
@@ -15,13 +15,36 @@ import NotFoundPage from './NotFoundPage';
 import GadwalWeavingShowcaseSection from '../components/GadwalWeavingShowcaseSection';
 
 export default function Home() {
-  const [newArrivals, setNewArrivals] = useState<Product[]>([]);
-  const [totalNewArrivals, setTotalNewArrivals] = useState<number>(0);
-  const [showNewArrivalsOnHome, setShowNewArrivalsOnHome] = useState<boolean>(true);
-  const [homeCardsLimit, setHomeCardsLimit] = useState<number>(5);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loadingCategories, setLoadingCategories] = useState(true);
-  const [loadingNewArrivals, setLoadingNewArrivals] = useState(true);
+  const cachedNewArrivals = getCachedApiSync('/api/new-arrivals/');
+  const cachedCategories = getCachedApiSync('/api/categories/');
+
+  const initialShowOnHome = cachedNewArrivals ? cachedNewArrivals?.show_on_home !== false : true;
+  const initialLimit =
+    typeof cachedNewArrivals?.home_cards_limit === 'number' && cachedNewArrivals.home_cards_limit > 0
+      ? cachedNewArrivals.home_cards_limit
+      : 5;
+  const initialNewArrivalsList: Product[] = Array.isArray(cachedNewArrivals?.results)
+    ? cachedNewArrivals.results
+    : Array.isArray(cachedNewArrivals)
+      ? cachedNewArrivals
+      : [];
+  const initialCategoriesList: Category[] = Array.isArray(cachedCategories)
+    ? cachedCategories
+    : Array.isArray(cachedCategories?.results)
+      ? cachedCategories.results
+      : [];
+
+  const [newArrivals, setNewArrivals] = useState<Product[]>(
+    initialShowOnHome ? initialNewArrivalsList.slice(0, initialLimit) : []
+  );
+  const [totalNewArrivals, setTotalNewArrivals] = useState<number>(
+    typeof cachedNewArrivals?.count === 'number' ? cachedNewArrivals.count : initialNewArrivalsList.length
+  );
+  const [showNewArrivalsOnHome, setShowNewArrivalsOnHome] = useState<boolean>(initialShowOnHome);
+  const [homeCardsLimit, setHomeCardsLimit] = useState<number>(initialLimit);
+  const [categories, setCategories] = useState<Category[]>(initialCategoriesList);
+  const [loadingCategories, setLoadingCategories] = useState(!cachedCategories);
+  const [loadingNewArrivals, setLoadingNewArrivals] = useState(!cachedNewArrivals);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showErrorPage, setShowErrorPage] = useState(false);
   const [errorStatusCode, setErrorStatusCode] = useState<number | string>(500);
@@ -55,7 +78,7 @@ export default function Home() {
     }
   }, [categories]);
 
-  const hasLoadedRef = useRef(false);
+  const hasLoadedRef = useRef(Boolean(cachedNewArrivals && cachedCategories));
 
   const loadData = useCallback(async (isSilent = false) => {
     if (!isSilent) {
@@ -172,7 +195,7 @@ export default function Home() {
 
   useEffect(() => {
     let isMounted = true;
-    loadData(false);
+    loadData(Boolean(cachedNewArrivals && cachedCategories));
 
     // Gentle background refresh every 60 seconds
     const pollInterval = setInterval(() => {

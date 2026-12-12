@@ -3,32 +3,54 @@ export const SECONDARY_API_URL = (import.meta.env.SECONDARY_API_URL || '').repla
 
 export const API_BASE_URL = PRIMARY_API_URL || SECONDARY_API_URL;
 
-const PRIMARY_TIMEOUT_MS = 12000;
+const PRIMARY_TIMEOUT_MS = 4500;
+const HEDGE_DELAY_MS = 1400;
 const PRIMARY_COOLDOWN_MS = 60 * 1000;
 let primaryDownUntil = 0;
 
-// Silent background pre-warm to wake up backend instance immediately on site load
-if (typeof window !== 'undefined' && PRIMARY_API_URL) {
-  setTimeout(() => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), PRIMARY_TIMEOUT_MS);
-    fetch(`${PRIMARY_API_URL}/api/categories/`, {
-      method: 'HEAD',
-      credentials: 'include',
-      signal: controller.signal,
-    })
-      .then((res) => {
-        if (res.status >= 500 || res.status === 429) {
-          primaryDownUntil = Date.now() + PRIMARY_COOLDOWN_MS;
-        }
-      })
-      .catch(() => {
-        primaryDownUntil = Date.now() + PRIMARY_COOLDOWN_MS;
-      })
-      .finally(() => {
-        clearTimeout(timer);
-      });
-  }, 0);
+// Persistent browser cache helpers for instant first-paint on public catalog GETs
+const STORAGE_CACHE_PREFIX = 'teja_api_cache_v1:';
+const STORAGE_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
+
+function isPublicCatalogEndpoint(endpoint: string): boolean {
+  return (
+    endpoint === '/api/categories/' ||
+    endpoint === '/api/new-arrivals/' ||
+    endpoint === '/api/showcase/' ||
+    endpoint.startsWith('/api/products/')
+  );
+}
+
+export function getCachedApiSync(endpoint: string): any | null {
+  const mem = apiCache.get(endpoint);
+  if (mem && Date.now() - mem.timestamp < STORAGE_CACHE_TTL_MS) {
+    return mem.data;
+  }
+  if (typeof window === 'undefined' || !isPublicCatalogEndpoint(endpoint)) {
+    return null;
+  }
+  try {
+    const raw = localStorage.getItem(`${STORAGE_CACHE_PREFIX}${endpoint}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CacheEntry;
+    if (parsed && typeof parsed.timestamp === 'number' && Date.now() - parsed.timestamp < STORAGE_CACHE_TTL_MS) {
+      apiCache.set(endpoint, parsed);
+      return parsed.data;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return null;
+}
+
+function writePersistentCache(endpoint: string, data: unknown) {
+  if (typeof window === 'undefined' || !isPublicCatalogEndpoint(endpoint)) return;
+  try {
+    const entry: CacheEntry = { data, timestamp: Date.now() };
+    localStorage.setItem(`${STORAGE_CACHE_PREFIX}${endpoint}`, JSON.stringify(entry));
+  } catch {
+    // Ignore quota / privacy mode errors
+  }
 }
 
 // Token Storage - Persists authentication session across page reloads
@@ -194,6 +216,20 @@ const CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes
 export function clearApiCache() {
   apiCache.clear();
   pendingRequests.clear();
+  if (typeof window !== 'undefined') {
+    try {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(STORAGE_CACHE_PREFIX)) {
+          keysToRemove.push(k);
+        }
+      }
+      keysToRemove.forEach((k) => localStorage.removeItem(k));
+    } catch {
+      // Ignore storage clear errors
+    }
+  }
 }
 
 export async function fetchApi(endpoint: string, options: RequestInit = {}) {
@@ -239,6 +275,81 @@ export async function fetchApi(endpoint: string, options: RequestInit = {}) {
 
       if (useSecondaryFirst) {
         response = await fetchWithTimeout(`${SECONDARY_API_URL}${endpoint}`, options, headers);
+      } else if (method === 'GET' && canFallbackToSecondary) {
+        // Hedged GET race: start Primary, and if it hasn't responded in HEDGE_DELAY_MS,
+        // race Secondary in parallel so slow cold-starts never block page load.
+        response = await new Promise<Response>((resolve, reject) => {
+          let settled = false;
+          let hedgeTimer: ReturnType<typeof setTimeout> | null = null;
+          let secondaryStarted = false;
+          let primaryErr: unknown = null;
+          let primaryDone = false;
+          let secondaryDone = false;
+
+          const finishSuccess = (res: Response) => {
+            if (settled) return;
+            settled = true;
+            if (hedgeTimer) clearTimeout(hedgeTimer);
+            resolve(res);
+          };
+
+          const finishFailure = (err: unknown) => {
+            if (settled) return;
+            settled = true;
+            if (hedgeTimer) clearTimeout(hedgeTimer);
+            reject(err);
+          };
+
+          const launchSecondary = () => {
+            if (secondaryStarted || settled) return;
+            secondaryStarted = true;
+            fetchWithTimeout(`${SECONDARY_API_URL}${endpoint}`, options, headers)
+              .then((secRes) => {
+                secondaryDone = true;
+                if (secRes.ok || primaryDone) {
+                  finishSuccess(secRes);
+                }
+              })
+              .catch((secErr) => {
+                secondaryDone = true;
+                if (primaryDone) {
+                  finishFailure(primaryErr || secErr);
+                }
+              });
+          };
+
+          hedgeTimer = setTimeout(launchSecondary, HEDGE_DELAY_MS);
+
+          fetchWithTimeout(`${PRIMARY_API_URL}${endpoint}`, options, headers, PRIMARY_TIMEOUT_MS)
+            .then((priRes) => {
+              primaryDone = true;
+              const ct = priRes.headers.get('content-type') || '';
+              if (isTransientPrimaryFailure(priRes.status, ct)) {
+                primaryDownUntil = Date.now() + PRIMARY_COOLDOWN_MS;
+                if (!secondaryStarted) {
+                  launchSecondary();
+                } else if (secondaryDone) {
+                  finishSuccess(priRes);
+                }
+                return;
+              }
+              finishSuccess(priRes);
+            })
+            .catch((err) => {
+              primaryDone = true;
+              primaryErr = err;
+              if (options.signal?.aborted) {
+                finishFailure(err);
+                return;
+              }
+              primaryDownUntil = Date.now() + PRIMARY_COOLDOWN_MS;
+              if (!secondaryStarted) {
+                launchSecondary();
+              } else if (secondaryDone) {
+                finishFailure(err);
+              }
+            });
+        });
       } else {
         try {
           response = await fetchWithTimeout(
@@ -265,6 +376,7 @@ export async function fetchApi(endpoint: string, options: RequestInit = {}) {
       const data = await parseApiResponse(response);
       if (isCacheable) {
         apiCache.set(cacheKey, { data, timestamp: Date.now() });
+        writePersistentCache(cacheKey, data);
       }
       return data;
     } finally {

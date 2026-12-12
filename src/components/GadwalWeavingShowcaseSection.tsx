@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { fetchApi } from '../api';
+import { fetchApi, getCachedApiSync } from '../api';
 import SmoothImage from './SmoothImage';
 import { ShowcaseSectionSkeleton } from './Skeletons';
 
@@ -26,8 +26,9 @@ interface ShowcaseData {
 const DEFAULT_IMAGE = "https://uytbsuhxcnswyeiybnyd.supabase.co/storage/v1/object/public/product-images/home-Image.webp";
 
 export default function GadwalWeavingShowcaseSection() {
-  const [data, setData] = useState<ShowcaseData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const cachedShowcase = getCachedApiSync('/api/showcase/');
+  const [data, setData] = useState<ShowcaseData | null>(cachedShowcase);
+  const [loading, setLoading] = useState(!cachedShowcase);
   const [activeIndex, setActiveIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
 
