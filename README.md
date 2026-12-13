@@ -1,32 +1,43 @@
-# React + TypeScript + Vite
+# Surya Teja Handlooms — E-Commerce Storefront
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A high-performance, responsive React + TypeScript storefront built for **Surya Teja Handlooms**, showcasing traditional Gadwal, Cotton Silk, Gajji Silk, and Semi-Gadwal handloom sarees with dynamic SEO routing, interactive color/variant previews, video consultation booking, and WhatsApp product inquiries.
 
-Currently, two official plugins are available:
+## Key Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Dynamic SEO Architecture**: Slug-based category and product routes (`/products/:categorySlug`, `/product/:slug--:id`), canonical tags, Open Graph/Twitter metadata, `sitemap.xml`, `robots.txt`, and `Product` / `BreadcrumbList` JSON-LD structured data.
+- **Resilient & Fast Data Layer**:
+  - **1.4s Hedged API Failover**: Races a secondary backend automatically if the primary backend is slow or cold-starting.
+  - **Persistent Stale-While-Revalidate Cache**: Hydrates catalog sections (`localStorage` + in-memory cache) for near-instant repeat loads without skeleton flashes.
+- **Interactive Product Experience**: Multi-color variant switching, high-resolution zoomable image/video gallery (`react-zoom-pan-pinch`), wishlist management, and direct WhatsApp inquiry integration.
+- **User Accounts & Consultations**: Email OTP signup/login, password reset, profile management, and live video consultation scheduling.
+- **Modern UI & Performance**: Built with React 19, Vite, Tailwind CSS v4, Framer Motion, WebGL (`ogl`) ambient effects, code-splitting, Brotli/Gzip compression, and build-time image optimization.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Framework**: React 19, TypeScript, Vite
+- **Styling & Motion**: Tailwind CSS v4, Framer Motion, Lucide React
+- **Routing**: React Router v7
+- **Media & Graphics**: `react-zoom-pan-pinch`, `ogl`, `three`
 
-## Expanding the Oxlint configuration
+## Getting Started
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+2. **Configure environment variables**:
+   ```bash
+   cp .env.example .env
+   ```
+   Update `PRIMARY_API_URL`, `SECONDARY_API_URL`, and `SITE_URL` in `.env`.
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+3. **Run development server**:
+   ```bash
+   npm run dev
+   ```
+
+4. **Build for production**:
+   ```bash
+   npm run build
+   ```

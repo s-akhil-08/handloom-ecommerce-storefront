@@ -462,9 +462,6 @@ export default function Header() {
                       <Link to="/profile" state={{ activeTab: 'profile' }} onClick={() => setIsProfileOpen(false)} className="flex items-center gap-[12px] px-[16px] py-[10px] text-[13px] hover:bg-stone/30 transition-colors">
                         <User className="w-[14px] h-[14px]" /> Profile Details
                       </Link>
-                      {/* <Link to="/profile" state={{ activeTab: 'addresses' }} onClick={() => setIsProfileOpen(false)} className="flex items-center gap-[12px] px-[16px] py-[10px] text-[13px] hover:bg-stone/30 transition-colors">
-                        <MapPin className="w-[14px] h-[14px]" /> Addresses
-                      </Link> */}
                       <Link to="/profile" state={{ activeTab: 'consultations' }} onClick={() => setIsProfileOpen(false)} className="flex items-center gap-[12px] px-[16px] py-[10px] text-[13px] hover:bg-stone/30 transition-colors">
                         <Video className="w-[14px] h-[14px]" /> Consultations
                       </Link>
